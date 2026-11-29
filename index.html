@@ -558,7 +558,8 @@ a.btn { text-decoration: none; display: inline-block; color: var(--paper); }
             <input id="name" class="big" type="text" autocomplete="off" maxlength="40" placeholder="Ví dụ: Lan Anh">
           </div>
 
-          <div class="field">
+          <!-- Photo field kept but hidden: a photo cannot travel inside the QR link. -->
+          <div class="field" hidden>
             <span class="legend">Hình người nhận</span>
             <div class="photo-pick">
               <div class="photo-thumb" id="photoThumb"><span>Chưa có hình</span></div>
@@ -605,7 +606,7 @@ a.btn { text-decoration: none; display: inline-block; color: var(--paper); }
           </div>
 
           <div class="btn-row">
-            <button type="button" class="btn primary" id="saveBtn">Lưu thiệp &amp; tạo QR</button>
+            <button type="button" class="btn primary" id="saveBtn">Tạo link &amp; QR</button>
             <button type="button" class="btn" id="viewBtn">Xem như người nhận</button>
           </div>
           <div class="btn-row">
@@ -616,27 +617,11 @@ a.btn { text-decoration: none; display: inline-block; color: var(--paper); }
         </form>
 
         <section class="saved" aria-labelledby="savedTitle">
-          <div class="eyebrow" id="savedTitle">Thiệp đã lưu &amp; mã QR</div>
-          <div class="gh" id="ghBox" hidden>
-            <span class="legend">Kết nối GitHub · bấm Lưu là thiệp tự lên web</span>
-            <div class="field">
-              <label for="ghRepo">Repo</label>
-              <input id="ghRepo" type="text" autocomplete="off" spellcheck="false" placeholder="ten-ban/ten-repo">
-            </div>
-            <div class="field">
-              <label for="ghToken">Token GitHub</label>
-              <input id="ghToken" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
-            </div>
-            <div class="btn-row">
-              <button type="button" class="btn small" id="ghConnect">Lưu &amp; kiểm tra kết nối</button>
-              <button type="button" class="btn link" id="ghForget">Xóa token khỏi máy này</button>
-            </div>
-            <p class="status" id="ghStatus" aria-live="polite">Token chỉ lưu trong trình duyệt này, không nằm trong thiệp hay trên web.</p>
-          </div>
+          <div class="eyebrow" id="savedTitle">Link &amp; mã QR</div>
           <div class="field">
-            <label for="siteUrl">Địa chỉ web người nhận (GitHub Pages)</label>
+            <label for="siteUrl">Địa chỉ web thiệp</label>
             <input id="siteUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://ten-ban.github.io/thiep/">
-            <span class="hint-row" id="siteHint">Mã QR sẽ dẫn tới địa chỉ này. Để trống thì dẫn tới trang Claude.</span>
+            <span class="hint-row" id="siteHint">Mã QR sẽ mở thiệp ở địa chỉ này.</span>
           </div>
           <div class="qr-box" id="qrBox" hidden>
             <canvas id="qrCanvas" width="720" height="1000" role="img" aria-label="Mã QR dẫn tới trang thiệp"></canvas>
@@ -644,11 +629,10 @@ a.btn { text-decoration: none; display: inline-block; color: var(--paper); }
             <code class="qr-link" id="qrLink"></code>
             <div class="btn-row">
               <button type="button" class="btn small" id="copyLink">Sao chép link</button>
-              <button type="button" class="btn small" id="saveQR">Tải mã QR (PNG)</button>
-              <button type="button" class="btn small primary" id="saveJson">Tải file thiệp (.json)</button>
-              <a class="btn small" id="openCard" href="#" target="_blank" rel="noopener">Mở trang thiệp</a>
+              <button type="button" class="btn small" id="saveQR">Tải mã QR (PNG)</button>              <a class="btn small" id="openCard" href="#" target="_blank" rel="noopener">Mở trang thiệp</a>
             </div>
           </div>
+          <div class="legend">Thiệp đã tạo trên máy này</div>
           <ul class="saved-list" id="savedList"></ul>
           <p class="empty" id="savedEmpty"></p>
         </section>
@@ -742,8 +726,7 @@ a.btn { text-decoration: none; display: inline-block; color: var(--paper); }
 (() => {
 'use strict';
 const $ = (s) => document.querySelector(s);
-// Canonical page source, captured before this script changes anything; used to republish the page when a card is saved.
-const TEMPLATE = [...document.querySelectorAll('[data-keep]')].map((el) => el.id === 'cards-data' ? null : el.outerHTML);
+// STATE.cards: the cards made on this computer (kept in this browser only, as a list for the editor).
 let STATE = { cards: {} };
 try {
   const s = JSON.parse(document.getElementById('cards-data')?.textContent || '{}');
@@ -1456,255 +1439,127 @@ function render(opts = {}) {
   if (viewMode === 'edit') scheduleQR();
 }
 
-/* ═════════ Admin / recipient modes, saved cards ═════════ */
-// The public address of this card page. Each saved card opens at BASE_URL#<card id>.
-const BASE_URL = 'https://claude.ai/artifact/3L4qLSEhrNcC4xRdqioucf';
-// Hosts where this same file runs as the recipient website (card only, read from cards/<id>.json).
-// Using your own domain for GitHub Pages? Add it here, e.g. ['github.io', 'thiep.example.com'].
-const VIEWER_HOSTS = ['github.io'];
-const isSite = VIEWER_HOSTS.some((h) => location.hostname === h || location.hostname.endsWith('.' + h));
-const isLocal = !isSite && (location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname));
-// site = recipient website; siteadmin = the same website opened at #quan-ly (needs a GitHub token to save).
-let role = isSite ? (location.hash === '#quan-ly' ? 'siteadmin' : 'site') : isLocal ? 'local' : 'pending';
+/* ═════════ Editor and recipient views ═════════ */
+// One file, two views. Opened normally it is the editor. Opened with #t=... (the link inside the QR code)
+// it shows only the card, rebuilt from the text packed into that link. Nothing is uploaded or stored online.
+// Address the QR code opens when the editor runs from a file on this computer:
+const DEFAULT_SITE = 'https://s1mple8254.github.io/mylove/';
+const onWeb = /^https?:$/.test(location.protocol) && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 let viewMode = 'edit';                      // edit | preview | card | none
 let currentPhoto = '', editingId = '', selectedId = '';
-let artifactApi = null, downloadsApi = null;
 const LS_SEL = 'thiep-sao-troi:selected', LS_EDIT = 'thiep-sao-troi:editing';
 const LS_SITE = 'thiep-sao-troi:site', LS_CARDS = 'thiep-sao-troi:cards';
 let siteUrl = '';
-const siteTried = {};
+const lsGet = (k) => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
+const lsSet = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch {} };
+const cardOf = (id) => (id && Object.prototype.hasOwnProperty.call(STATE.cards, id)) ? STATE.cards[id] : null;
+const say = (msg) => { $('#saveStatus').textContent = msg; };
+
 function normSite(u) {
   u = (u || '').trim();
   if (!/^https:\/\/[^\s/]+/.test(u)) return '';
   u = u.split('#')[0];
   return u.endsWith('/') || /\.html?$/.test(u) ? u : u + '/';
 }
-// The address a card opens at: the recipient website when set, else this Claude page.
-function cardUrl(id) {
-  if (role === 'site' || role === 'siteadmin') return location.origin + location.pathname + '#' + id;
-  if (siteUrl) return siteUrl + '#' + id;
-  if (ghCan() && gh.repo) {
-    const [o, r] = gh.repo.toLowerCase().split('/');
-    return (r === `${o}.github.io` ? `https://${o}.github.io/` : `https://${o}.github.io/${r}/`) + '#' + id;
-  }
-  return BASE_URL + '#' + id;
+// The page a QR code opens: this website itself, or (from a file on this computer) the address in the editor.
+function siteBase() {
+  if (onWeb) return location.origin + location.pathname;
+  return siteUrl || DEFAULT_SITE;
 }
 
-/* ═════════ GitHub connection: saving a card commits cards/<id>.json to the repo ═════════ */
-// The token lives only in this browser's localStorage. It is never put in the page, a card file or a commit.
-const LS_GH = 'thiep-sao-troi:github';
-let gh = { repo: '', token: '', branch: 'main' };
-const ghSha = {};
-const ghCan = () => role === 'local' || role === 'siteadmin';
-const ghReady = () => ghCan() && /^[\w.-]+\/[\w.-]+$/.test(gh.repo) && gh.token.length > 10;
-function ghLoadCfg() {
-  try { const c = JSON.parse(localStorage.getItem(LS_GH) || '{}'); gh = { repo: c.repo || '', token: c.token || '', branch: c.branch || 'main' }; } catch {}
-  if (!gh.repo && isSite) {
-    const owner = location.hostname.split('.')[0], repo = location.pathname.split('/').filter(Boolean)[0];
-    gh.repo = repo && !/\.html?$/.test(repo) ? `${owner}/${repo}` : `${owner}/${owner}.github.io`;
-  }
-}
-function ghSaveCfg() { try { localStorage.setItem(LS_GH, JSON.stringify(gh)); } catch {} }
-async function ghApi(path, opts = {}) {
-  const url = `https://api.github.com/repos/${gh.repo}${path ? '/' + path : ''}`;
-  const headers = { Accept: 'application/vnd.github+json', Authorization: `Bearer ${gh.token}`, 'X-GitHub-Api-Version': '2022-11-28' };
-  if (opts.body) headers['Content-Type'] = 'application/json';
-  const r = await fetch(url, { ...opts, headers, cache: 'no-store' });
-  if (r.status === 404 && !opts.method) return { status: 404, data: null };
-  let data = null;
-  try { data = await r.json(); } catch {}
-  if (!r.ok) { const e = new Error((data && data.message) || r.statusText); e.status = r.status; throw e; }
-  return { status: r.status, data };
-}
-const b64enc = (str) => {
-  const b = new TextEncoder().encode(str); let s = '';
-  for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
-  return btoa(s);
+/* Pack a card into the link: JSON → deflate (when the browser can) → base64url. */
+const toB64u = (bytes) => {
+  let s = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 };
-const b64dec = (b64) => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, '')), (c) => c.charCodeAt(0)));
-function ghErr(e) {
-  const s = e && e.status;
-  return s === 401 ? 'Token sai hoặc đã hết hạn. Tạo token mới rồi dán lại.'
-    : s === 403 ? 'Token chưa có quyền ghi. Khi tạo token, chọn đúng repo và quyền Contents: Read and write.'
-    : s === 404 ? 'Không thấy repo. Kiểm tra lại tên dạng ten-ban/ten-repo.'
-    : s === 409 || s === 422 ? 'GitHub vừa có thay đổi khác. Bấm lưu lại lần nữa.'
-    : 'Chưa kết nối được GitHub. Kiểm tra mạng rồi thử lại.';
+const fromB64u = (s) => {
+  s = s.replace(/-/g, '+').replace(/_/g, '/');
+  while (s.length % 4) s += '=';
+  return Uint8Array.from(atob(s), (ch) => ch.charCodeAt(0));
+};
+async function pipeBytes(bytes, stream) {
+  return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
 }
-const ref = () => `ref=${encodeURIComponent(gh.branch)}`;
-async function ghCheck() {
-  const r = await ghApi('');
-  if (r.status === 404) { const e = new Error('repo'); e.status = 404; throw e; }
-  if (r.data && r.data.permissions && !r.data.permissions.push) { const e = new Error('push'); e.status = 403; throw e; }
-  if (r.data && r.data.default_branch) gh.branch = r.data.default_branch;
-}
-async function ghLoadCards() {
-  const { data } = await ghApi(`contents/cards?${ref()}`);
-  const files = Array.isArray(data) ? data.filter((f) => /^sn-[a-z0-9-]+\.json$/.test(f.name)).slice(0, 60) : [];
-  const got = await Promise.all(files.map(async (f) => {
+async function packCard(c) {
+  const raw = new TextEncoder().encode(JSON.stringify([1, c.name, c.day, c.month, c.year, c.from, c.wish]));
+  if (typeof CompressionStream === 'function') {
     try {
-      const r = await ghApi(`contents/cards/${f.name}?${ref()}`);
-      const c = r.data && cleanCard(JSON.parse(b64dec(r.data.content)));
-      return c ? [f.name.slice(0, -5), c, r.data.sha] : null;
-    } catch { return null; }
-  }));
-  for (const k of Object.keys(STATE.cards)) delete STATE.cards[k];
-  for (const g of got) if (g) { STATE.cards[g[0]] = g[1]; ghSha[g[0]] = g[2]; }
-  return got.filter(Boolean).length;
+      const z = await pipeBytes(raw, new CompressionStream('deflate-raw'));
+      if (z.length < raw.length) return 'z' + toB64u(z);
+    } catch {}
+  }
+  return 'j' + toB64u(raw);
 }
-async function ghPut(id, rec) {
-  const path = `contents/cards/${id}.json`;
-  let sha = ghSha[id];
-  if (!sha) { const r = await ghApi(`${path}?${ref()}`); sha = r.data && r.data.sha; }
-  const body = { message: `Lưu thiệp ${id}`, content: b64enc(JSON.stringify(rec)), branch: gh.branch };
-  if (sha) body.sha = sha;
-  const r = await ghApi(path, { method: 'PUT', body: JSON.stringify(body) });
-  ghSha[id] = r.data && r.data.content && r.data.content.sha;
+async function unpackCard(code) {
+  const bytes = fromB64u(code.slice(1));
+  const raw = code[0] === 'z' ? await pipeBytes(bytes, new DecompressionStream('deflate-raw')) : bytes;
+  const a = JSON.parse(new TextDecoder().decode(raw));
+  if (!Array.isArray(a) || a[0] !== 1) return null;
+  return cleanCard({ name: a[1], day: a[2], month: a[3], year: a[4], from: a[5], wish: a[6] });
 }
-async function ghDelete(id) {
-  const path = `contents/cards/${id}.json`;
-  let sha = ghSha[id];
-  if (!sha) { const r = await ghApi(`${path}?${ref()}`); sha = r.data && r.data.sha; }
-  if (sha) await ghApi(path, { method: 'DELETE', body: JSON.stringify({ message: `Xóa thiệp ${id}`, sha, branch: gh.branch }) });
-  delete ghSha[id];
-}
+async function cardLink(c) { return siteBase() + '#t=' + await packCard(c); }
+const linkCode = () => (location.hash.startsWith('#t=') ? location.hash.slice(3) : '');
+
 function cleanCard(c) {
   if (!c || typeof c !== 'object') return null;
   const out = {
     name: String(c.name || '').slice(0, 40), day: +c.day, month: +c.month, year: +c.year,
-    from: String(c.from || '').slice(0, 40), wish: String(c.wish || '').slice(0, 600),
-    photo: validPhoto(c.photo), updated: +c.updated || 0,
+    from: String(c.from || '').slice(0, 40), wish: String(c.wish || '').slice(0, 600), updated: +c.updated || 0,
   };
   return validate(out) ? null : out;
 }
+// The list of cards made on this computer is only a convenience: each link already carries its card.
 function persistLocal() {
-  try { localStorage.setItem(LS_CARDS, JSON.stringify(STATE.cards)); return true; }
-  catch { say('Bộ nhớ trình duyệt đã đầy. Xóa bớt thiệp cũ hoặc dùng hình nhỏ hơn.'); return false; }
+  try { localStorage.setItem(LS_CARDS, JSON.stringify(STATE.cards)); }
+  catch { say('Trình duyệt này không lưu được danh sách, nhưng link và mã QR vẫn dùng bình thường.'); }
 }
-function saveFile(filename, data, okMsg) {
-  const blob = data instanceof Blob ? data : new Blob([data], { type: 'application/json' });
-  if (downloadsApi) {
-    downloadsApi.save({ filename, data: blob }).then(() => say(okMsg),
-      (e) => say(e && e.code === 'declined' ? 'Đã hủy tải.' : 'Trang này chưa tải file được.'));
-    return;
-  }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename;
-  document.body.append(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  say(okMsg);
-}
-const lsGet = (k) => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
-const lsSet = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch {} };
-const validPhoto = (p) => (typeof p === 'string' && p.startsWith('data:image/')) ? p : '';
-const cardOf = (id) => (id && Object.prototype.hasOwnProperty.call(STATE.cards, id)) ? STATE.cards[id] : null;
-const say = (msg) => { $('#saveStatus').textContent = msg; };
-
-const RESET = ':root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}';
-// Tags are assembled from pieces so this script never contains a literal page tag
-// (the publishing host would mistake one for the real end of the page).
-const T = (s) => '<' + s + '>';
-function buildDocument(state) {
-  const json = JSON.stringify(state).replace(/</g, '\\u003c');
-  const dataTag = T('script type="application/json" id="cards-data" data-keep') + json + T('/' + 'script');
-  const body = TEMPLATE.map((t) => t === null ? dataTag : t).join('\n');
-  return T('!doctype html') + T('html') + T('head') + T('meta charset=utf8')
-    + T('meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"')
-    + T('style') + RESET + T('/style') + T('/' + 'head') + T('bo' + 'dy') + body + T('/' + 'body') + T('/' + 'html');
-}
-if (isLocal) window.__buildDocument = buildDocument; // lets a local test check the saved page
 function makeId(name) {
   const slug = plain(name || 'thiep').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24) || 'thiep';
   let id;
   do { id = `sn-${slug}-${Math.random().toString(36).slice(2, 6)}`; } while (cardOf(id));
   return id;
 }
-async function compressImage(file) {
-  const url = URL.createObjectURL(file);
-  try {
-    const img = new Image();
-    await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
-    const s = Math.min(1, 900 / Math.max(img.naturalWidth, img.naturalHeight));
-    const c = document.createElement('canvas');
-    c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
-    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    return c.toDataURL('image/jpeg', .82);
-  } finally { URL.revokeObjectURL(url); }
-}
 function fillForm(c) {
   form.name.value = c.name || ''; form.day.value = c.day ? String(c.day) : ''; form.month.value = c.month ? String(c.month) : '';
   form.year.value = c.year ? String(c.year) : ''; form.from.value = c.from || ''; form.wish.value = c.wish || '';
 }
-function restoreDraft() {
-  const d = loadDraft() || DEFAULTS;
-  fillForm(d); currentPhoto = validPhoto(d.photo);
-}
+function restoreDraft() { fillForm(loadDraft() || DEFAULTS); currentPhoto = ''; }
 function updateSaveLabel() {
-  const b = $('#saveBtn');
-  b.textContent = editingId && cardOf(editingId) ? 'Lưu thay đổi' : 'Lưu thiệp & tạo QR';
-  b.disabled = !(role === 'admin' || role === 'local' || role === 'siteadmin');
-  b.title = role === 'pending' ? 'Đang kiểm tra quyền chỉnh sửa' : '';
+  $('#saveBtn').textContent = editingId && cardOf(editingId) ? 'Cập nhật link & QR' : 'Tạo link & QR';
 }
 
-async function detectRole() {
-  if (role === 'local' || role === 'site' || role === 'siteadmin') return;
-  for (let i = 0; i < 30 && typeof window.claude?.use !== 'function'; i++) await new Promise((r) => setTimeout(r, 100));
-  if (typeof window.claude?.use !== 'function') { role = 'guest'; return; }
-  const [art, usr, dl] = await Promise.all([window.claude.use('artifact'), window.claude.use('user'), window.claude.use('downloads')]);
-  artifactApi = art; downloadsApi = dl;
-  const canEdit = usr ? ((await usr.canEdit()) || (await usr.isOwner())) : false;
-  role = art && canEdit ? 'admin' : 'guest';
-}
-
+let openToken = 0;
 function applyMode() {
-  const id = decodeURIComponent(location.hash.slice(1));
+  const code = linkCode();
   const app = $('#app'), back = $('#backBtn');
-  // Recipient website: fetch cards/<id>.json once, then show it like any saved card.
-  if (role === 'site' && id && !cardOf(id) && !siteTried[id] && /^[a-z0-9-]{3,64}$/.test(id)) {
-    siteTried[id] = true;
+  if (code) {
+    // Recipient: show only the card packed into the link.
+    const my = ++openToken;
     viewMode = 'none'; app.classList.add('solo'); back.hidden = true;
     $('#card').hidden = true; $('#notice').hidden = false; $('#noticeText').textContent = 'Đang mở thiệp…';
-    // GitHub Pages can take a minute to publish a new file; the raw copy in the repo shows up sooner.
-    const owner = location.hostname.split('.')[0], seg = location.pathname.split('/').filter(Boolean)[0];
-    const repo = seg && !/\.html?$/.test(seg) ? seg : `${owner}.github.io`;
-    const raw = `https://raw.githubusercontent.com/${owner}/${repo}/HEAD/cards/${id}.json`;
-    fetch(`cards/${id}.json`, { cache: 'no-cache' })
-      .then((r) => (r.ok ? r : fetch(raw, { cache: 'no-cache' })))
-      .then((r) => (r.ok ? r.json() : null))
-      .then((c) => { const ok = cleanCard(c); if (ok) STATE.cards[id] = ok; }, () => {})
-      .finally(applyMode);
+    unpackCard(code).catch(() => null).then((card) => {
+      if (my !== openToken) return;
+      if (!card) { $('#noticeText').textContent = 'Link thiệp này bị thiếu hoặc hỏng. Hãy quét lại mã QR hoặc xin lại đường link.'; return; }
+      viewMode = 'card';
+      fillForm(card); currentPhoto = '';
+      $('#card').hidden = false; $('#notice').hidden = true;
+      document.title = card.name ? `Sinh nhật ${card.name}` : 'Thiệp Sao Trời';
+      last.sign = -1; render({ animate: true });
+      drawSmallQR(location.href, card);
+    });
     return;
   }
-  const card = cardOf(id);
-  // While the role is still being checked, show the editor and live preview as usual; a confirmed guest gets the notice.
-  const isAdmin = role === 'admin' || role === 'local' || role === 'pending' || role === 'siteadmin';
-  if (card) {
-    viewMode = 'card';
-    fillForm(card); currentPhoto = validPhoto(card.photo);
-    app.classList.add('solo');
-    $('#card').hidden = false; $('#notice').hidden = true;
-    back.hidden = !isAdmin; back.textContent = '← Về trang quản lý';
-    document.title = card.name ? `Sinh nhật ${card.name}` : 'Thiệp Sao Trời';
-    last.sign = -1; render({ animate: true });
-    drawSmallQR(id, card);
-    return;
-  }
+  openToken++;
   $('#footQr').hidden = true;
   document.title = 'Thiệp Sao Trời';
-  if (isAdmin) {
-    if (viewMode === 'card' || viewMode === 'none') restoreDraft();
-    viewMode = 'edit';
-    app.classList.remove('solo'); back.hidden = true;
-    $('#card').hidden = false; $('#notice').hidden = true;
-    render({ animate: true });
-    renderSaved();
-    requestAnimationFrame(buildRuneFrame);
-  } else {
-    viewMode = 'none';
-    app.classList.add('solo'); back.hidden = true;
-    $('#card').hidden = true; $('#notice').hidden = false;
-    $('#noticeText').textContent = role === 'pending' ? 'Đang mở thiệp…'
-      : id ? 'Không tìm thấy thiệp này. Có thể đường link đã cũ hoặc thiệp đã bị xóa.'
-      : 'Hãy mở thiệp bằng mã QR hoặc đường link riêng bạn nhận được.';
-  }
+  if (viewMode === 'card' || viewMode === 'none') restoreDraft();
+  viewMode = 'edit';
+  app.classList.remove('solo'); back.hidden = true;
+  $('#card').hidden = false; $('#notice').hidden = true;
+  render({ animate: true });
+  renderSaved();
+  requestAnimationFrame(buildRuneFrame);
 }
 function enterPreview() {
   viewMode = 'preview';
@@ -1716,96 +1571,38 @@ function enterPreview() {
 }
 function exitSolo() {
   if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
-  if (viewMode === 'card') { location.hash = role === 'siteadmin' ? 'quan-ly' : ''; return; }
+  if (viewMode === 'card') { location.hash = ''; return; }
   viewMode = 'edit';
   $('#app').classList.remove('solo'); $('#backBtn').hidden = true;
   requestAnimationFrame(buildRuneFrame);
   $('#viewBtn').focus();
 }
 
-async function publishState(next, busyMsg) {
-  if (role !== 'admin' || !artifactApi) {
-    say(role === 'local'
-      ? 'Bản mở trên máy chỉ để xem thử. Muốn lưu thiệp và tạo QR thật, mở trang qua link Claude của bạn.'
-      : 'Trang này chỉ để xem, bạn không có quyền lưu.');
-    return;
-  }
-  $('#saveBtn').disabled = true; say(busyMsg);
-  try {
-    await artifactApi.publish(buildDocument(next));
-    say('Đã lưu. Trang đang tải lại với thiệp mới…');
-  } catch (e) {
-    const code = e && e.code;
-    say(code === 'conflict' ? 'Trang vừa có bản mới hơn nên đang tải lại. Tải xong bạn bấm lưu lại nhé.'
-      : code === 'too_large' ? 'Trang đã quá nặng. Xóa bớt thiệp cũ hoặc dùng hình nhỏ hơn rồi lưu lại.'
-      : code === 'rate_limited' ? 'Lưu hơi dày. Đợi khoảng một phút rồi thử lại.'
-      : ['not_writer', 'not_granted', 'not_declared', 'consent_required', 'capability_disabled', 'capability_removed'].includes(code)
-        ? 'Trang này chỉ để xem, bạn không có quyền lưu.'
-      : 'Chưa lưu được vì lỗi kết nối. Thử lại sau ít phút.');
-    updateSaveLabel();
-  }
-}
-async function saveCard() {
+function saveCard() {
   const v = readForm(), err = validate(v);
   if (err) { say(err); form.day.focus(); return; }
   const wasEditing = !!cardOf(editingId);
   const id = wasEditing ? editingId : makeId(v.name);
-  const rec = { name: v.name, day: v.day, month: v.month, year: v.year, from: v.from, wish: v.wish, photo: currentPhoto, updated: Date.now() };
-  lsSet(LS_SEL, id); lsSet(LS_EDIT, id);
-  if (ghReady()) {
-    $('#saveBtn').disabled = true; say('Đang đưa thiệp lên GitHub…');
-    try {
-      await ghPut(id, rec);
-      STATE.cards[id] = rec; selectedId = id; editingId = id;
-      renderSaved();
-      say('Đã lưu lên GitHub. Đợi khoảng 1 phút để web cập nhật rồi hãy quét mã.');
-    } catch (e) { say(ghErr(e)); }
-    updateSaveLabel();
-    return;
-  }
-  if (role === 'siteadmin') { say('Điền repo và token ở mục “Kết nối GitHub” rồi bấm lưu lại.'); $('#ghToken').focus(); return; }
-  if (role === 'local') {
-    STATE.cards[id] = rec;
-    if (!persistLocal()) { delete STATE.cards[id]; return; }
-    selectedId = id; editingId = id;
-    updateSaveLabel(); renderSaved();
-    say('Đã lưu trên máy này. Bấm “Tải file thiệp (.json)” rồi đưa file lên thư mục cards/ trên GitHub.');
-    return;
-  }
-  const next = JSON.parse(JSON.stringify(STATE));
-  next.cards[id] = rec;
-  next.settings = { ...(next.settings || {}), siteUrl };
-  await publishState(next, wasEditing ? 'Đang lưu thay đổi…' : 'Đang lưu thiệp…');
+  STATE.cards[id] = { name: v.name, day: v.day, month: v.month, year: v.year, from: v.from, wish: v.wish, updated: Date.now() };
+  selectedId = id; editingId = id; lsSet(LS_SEL, id); lsSet(LS_EDIT, id);
+  say(wasEditing
+    ? 'Đã cập nhật. Nội dung nằm ngay trong link nên link và mã QR đã đổi theo, nhớ gửi mã mới.'
+    : 'Đã tạo link và mã QR. Quét thử hoặc bấm “Mở trang thiệp” để xem.');
+  persistLocal();
+  updateSaveLabel(); renderSaved();
 }
 function deleteCard(id) {
-  if (selectedId === id) { lsSet(LS_SEL, ''); }
-  if (editingId === id) { lsSet(LS_EDIT, ''); }
-  if (ghReady()) {
-    say('Đang xóa thiệp trên GitHub…');
-    ghDelete(id).then(() => {
-      delete STATE.cards[id];
-      if (selectedId === id) selectedId = '';
-      if (editingId === id) { editingId = ''; updateSaveLabel(); }
-      renderSaved(); say('Đã xóa thiệp trên GitHub. Mã QR của thiệp này sẽ không mở được nữa.');
-    }, (e) => say(ghErr(e)));
-    return;
-  }
-  if (role === 'local') {
-    delete STATE.cards[id]; persistLocal();
-    if (selectedId === id) selectedId = '';
-    if (editingId === id) { editingId = ''; updateSaveLabel(); }
-    renderSaved(); say('Đã xóa thiệp trên máy này. Nhớ xóa cả file .json trên GitHub nếu đã đưa lên.');
-    return;
-  }
-  const next = JSON.parse(JSON.stringify(STATE));
-  delete next.cards[id];
-  publishState(next, 'Đang xóa thiệp…');
+  delete STATE.cards[id]; persistLocal();
+  if (selectedId === id) { selectedId = ''; lsSet(LS_SEL, ''); }
+  if (editingId === id) { editingId = ''; lsSet(LS_EDIT, ''); updateSaveLabel(); }
+  renderSaved();
+  say('Đã xóa khỏi danh sách trên máy này. Link đã gửi đi vẫn mở được, vì nội dung nằm trong link.');
 }
 function editCard(id) {
   const c = cardOf(id); if (!c) return;
-  fillForm(c); currentPhoto = validPhoto(c.photo);
+  fillForm(c); currentPhoto = '';
   editingId = id; selectedId = id; lsSet(LS_EDIT, id); lsSet(LS_SEL, id);
-  updateSaveLabel(); say(`Đang sửa thiệp của ${c.name || 'người nhận'}. Bấm “Lưu thay đổi” khi xong.`);
+  updateSaveLabel(); say(`Đang sửa thiệp của ${c.name || 'người nhận'}. Bấm “Cập nhật link & QR” khi xong.`);
   render({ animate: true }); renderSaved();
   form.name.focus();
 }
@@ -1821,9 +1618,7 @@ function renderSaved() {
   const list = $('#savedList');
   list.innerHTML = '';
   const ids = Object.keys(STATE.cards).sort((a, b) => (STATE.cards[b].updated || 0) - (STATE.cards[a].updated || 0));
-  $('#savedEmpty').textContent = ids.length ? ''
-    : role === 'siteadmin' && !ghReady() ? 'Kết nối GitHub ở trên để xem và lưu thiệp.'
-    : 'Chưa có thiệp nào. Điền thông tin rồi bấm “Lưu thiệp & tạo QR”.';
+  $('#savedEmpty').textContent = ids.length ? '' : 'Chưa có thiệp nào. Điền thông tin rồi bấm “Tạo link & QR”.';
   const mk = (label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn link'; b.textContent = label; b.addEventListener('click', fn); return b; };
   for (const id of ids) {
     const c = STATE.cards[id];
@@ -1857,10 +1652,17 @@ function cardInfo(c) {
   const cc = canChi(solarToLunar(c.day, c.month, c.year).year);
   return { sign, sk, season: SEASONS[sk], cc, mon: MONTHS[c.month - 1] };
 }
+// The link carries the whole card, so long wishes make bigger codes. Use the strongest error correction
+// that keeps the code at a scannable size (the zodiac emblem in the middle relies on it).
 function qrMatrix(text) {
   if (typeof window.qrcode !== 'function') return null;
-  const q = window.qrcode(0, 'H'); q.addData(text); q.make();
-  return { n: q.getModuleCount(), dark: (r, c) => q.isDark(r, c) };
+  for (const ecl of ['H', 'Q', 'M', 'L']) {
+    try {
+      const q = window.qrcode(0, ecl); q.addData(text); q.make();
+      if (q.getModuleCount() <= 89 || ecl === 'L') return { n: q.getModuleCount(), dark: (r, c) => q.isDark(r, c) };
+    } catch {}
+  }
+  return null;
 }
 function rrect(ctx, x, y, w, h, r) {
   ctx.beginPath(); ctx.moveTo(x + r, y);
@@ -1956,8 +1758,8 @@ async function drawQRCard(cv, url, c) {
   ctx.fillText(toRunes(nm), W / 2, H - 60);
   spacing(ctx, '0px');
 }
-async function drawSmallQR(id, c) {
-  const m = qrMatrix(cardUrl(id));
+async function drawSmallQR(url, c) {
+  const m = qrMatrix(url);
   if (!m) { $('#footQr').hidden = true; return; }
   const info = cardInfo(c), th = QR_THEME[info.sk], cv = $('#qrSmall'), ctx = cv.getContext('2d');
   await fontsFor(info);
@@ -1966,102 +1768,48 @@ async function drawSmallQR(id, c) {
   drawQRCode(ctx, m, 24, 24, 272, th, info);
   $('#footQr').hidden = false;
 }
-let qrTimer = 0;
+let qrTimer = 0, qrRun = 0;
 function scheduleQR() { clearTimeout(qrTimer); qrTimer = setTimeout(updateQRBox, 350); }
 async function updateQRBox() {
-  const box = $('#qrBox');
+  const my = ++qrRun, box = $('#qrBox');
   const saved = cardOf(selectedId);
   let c = saved;
   if (!c) { const v = readForm(); if (validate(v)) { box.hidden = true; return; } c = v; }
+  const url = await cardLink(c);
+  if (my !== qrRun) return;
   box.hidden = false;
-  const url = saved ? cardUrl(selectedId) : '';
-  $('#qrLink').textContent = saved ? url : 'Lưu thiệp để có đường link riêng.';
-  $('#qrState').textContent = !saved ? 'Bản xem trước: thiệp chưa lưu nên mã này chưa mở được.'
-    : siteUrl ? `Mã QR của thiệp gửi ${c.name || 'người nhận'}, dẫn tới web người nhận. Nhớ đưa file ${selectedId}.json lên thư mục cards/ thì mã mới mở được.`
-    : `Mã QR của thiệp gửi ${c.name || 'người nhận'}, dẫn tới trang Claude này. Điền địa chỉ web GitHub ở trên để mã dẫn sang web người nhận.`;
-  $('#copyLink').hidden = !saved; $('#openCard').hidden = !saved; $('#saveJson').hidden = !saved;
-  if (saved) $('#openCard').href = url;
-  await drawQRCard($('#qrCanvas'), saved ? url : cardUrl('sn-xem-truoc'), c);
+  $('#qrLink').textContent = url;
+  $('#openCard').href = url;
+  $('#qrState').textContent = saved
+    ? `Mã QR thiệp gửi ${c.name || 'người nhận'}. Quét là mở thẳng thiệp, không thấy khung nhập.`
+    : 'Mã này đã dùng được. Bấm “Tạo link & QR” để giữ thiệp trong danh sách bên dưới.';
+  await drawQRCard($('#qrCanvas'), url, c);
 }
 
 function setupAdmin() {
-  if (role === 'local') {
-    try {
-      const saved = JSON.parse(localStorage.getItem(LS_CARDS) || '{}');
-      for (const [k, c] of Object.entries(saved)) { const ok = cleanCard(c); if (ok) STATE.cards[k] = ok; }
-    } catch {}
-  }
-  // GitHub connection (file on this computer, or the website opened at #quan-ly).
-  ghLoadCfg();
-  $('#ghBox').hidden = !ghCan();
-  $('#siteUrl').closest('.field').hidden = role === 'siteadmin';
-  $('#ghRepo').value = gh.repo;
-  const ghStatus = (m) => { $('#ghStatus').textContent = m; };
-  const showToken = () => { $('#ghToken').placeholder = gh.token ? 'Đã lưu token trên máy này' : 'github_pat_…'; };
-  showToken();
-  const ghRefresh = async (announce) => {
-    if (!ghReady()) { if (announce) ghStatus('Điền repo và token rồi bấm lưu.'); return; }
-    ghStatus('Đang kết nối GitHub…');
-    try {
-      await ghCheck();
-      const n = await ghLoadCards();
-      ghStatus(`Đã kết nối ${gh.repo}. Đang có ${n} thiệp trên GitHub.`);
-      if (selectedId && !cardOf(selectedId)) selectedId = '';
-      if (editingId && !cardOf(editingId)) { editingId = ''; updateSaveLabel(); }
-      renderSaved();
-    } catch (e) { ghStatus(ghErr(e)); }
-  };
-  $('#ghConnect').addEventListener('click', () => {
-    gh.repo = $('#ghRepo').value.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$|\/+$/g, '');
-    $('#ghRepo').value = gh.repo;
-    const t = $('#ghToken').value.trim();
-    if (t) gh.token = t;
-    $('#ghToken').value = '';
-    ghSaveCfg(); showToken();
-    ghRefresh(true);
-    updateQRBox();
-  });
-  $('#ghForget').addEventListener('click', () => {
-    gh.token = ''; ghSaveCfg(); showToken();
-    ghStatus('Đã xóa token khỏi máy này. Muốn lưu thiệp lại thì dán token mới.');
-  });
-  if (ghReady()) ghRefresh(false);
-
-  siteUrl = normSite(lsGet(LS_SITE)) || normSite(STATE.settings && STATE.settings.siteUrl);
+  try {
+    const saved = JSON.parse(localStorage.getItem(LS_CARDS) || '{}');
+    for (const [k, c] of Object.entries(saved)) { const ok = cleanCard(c); if (ok) STATE.cards[k] = ok; }
+  } catch {}
+  // The web address field only matters when the editor runs from a file on this computer.
+  siteUrl = normSite(lsGet(LS_SITE));
   const siteInput = $('#siteUrl');
-  siteInput.value = siteUrl;
+  siteInput.closest('.field').hidden = onWeb;
+  siteInput.value = siteUrl || DEFAULT_SITE;
   siteInput.addEventListener('change', () => {
     const v = siteInput.value.trim();
     const n = normSite(v);
     $('#siteHint').textContent = v && !n ? 'Địa chỉ cần bắt đầu bằng https://, ví dụ https://ten-ban.github.io/thiep/'
-      : 'Mã QR sẽ dẫn tới địa chỉ này. Để trống thì dẫn tới trang Claude.';
+      : 'Mã QR sẽ mở thiệp ở địa chỉ này.';
     siteInput.setAttribute('aria-invalid', v && !n ? 'true' : 'false');
     if (v && !n) return;
-    siteUrl = n; siteInput.value = n; lsSet(LS_SITE, n);
+    siteUrl = n; siteInput.value = n || DEFAULT_SITE; lsSet(LS_SITE, n);
     updateQRBox();
-  });
-  $('#saveJson').addEventListener('click', () => {
-    const c = cardOf(selectedId); if (!c) return;
-    saveFile(`${selectedId}.json`, JSON.stringify(c), `Đã tải ${selectedId}.json. Đưa file này vào thư mục cards/ trên GitHub.`);
   });
   editingId = cardOf(lsGet(LS_EDIT)) ? lsGet(LS_EDIT) : '';
   selectedId = cardOf(lsGet(LS_SEL)) ? lsGet(LS_SEL) : '';
   $('#saveBtn').addEventListener('click', saveCard);
   $('#newBtn').addEventListener('click', newCard);
-  $('#photo').addEventListener('change', async (e) => {
-    const f = e.target.files && e.target.files[0];
-    e.target.value = '';
-    if (!f) return;
-    if (!f.type.startsWith('image/')) { $('#photoHint').textContent = 'Chỉ nhận file hình (JPG, PNG, WebP).'; return; }
-    try {
-      currentPhoto = await compressImage(f);
-      $('#photoHint').textContent = 'Hình được tự thu nhỏ trước khi lưu vào thiệp.';
-      render();
-    } catch {
-      $('#photoHint').textContent = 'Không đọc được hình này. Thử hình JPG hoặc PNG khác nhé.';
-    }
-  });
-  $('#photoClear').addEventListener('click', () => { currentPhoto = ''; render(); });
   $('#copyLink').addEventListener('click', () => {
     const text = $('#qrLink').textContent;
     const pick = () => { const r = document.createRange(); r.selectNodeContents($('#qrLink')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); say('Đã chọn sẵn link, bấm Ctrl+C để sao chép.'); };
@@ -2069,35 +1817,25 @@ function setupAdmin() {
     else pick();
   });
   $('#saveQR').addEventListener('click', () => {
-    const name = `qr-${selectedId || 'xem-truoc'}.png`;
-    $('#qrCanvas').toBlob(async (blob) => {
+    const name = `qr-${selectedId || 'thiep'}.png`;
+    $('#qrCanvas').toBlob((blob) => {
       if (!blob) return;
-      if (downloadsApi) {
-        try { await downloadsApi.save({ filename: name, data: blob }); say('Đã tải mã QR.'); }
-        catch (e) { say(e && e.code === 'declined' ? 'Đã hủy tải.' : 'Trang này chưa tải file được. Bạn có thể chụp màn hình mã QR.'); }
-      } else {
-        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
-        document.body.append(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-      }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      say('Đã tải mã QR.');
     }, 'image/png');
   });
   window.addEventListener('hashchange', applyMode);
   updateSaveLabel();
   applyMode();
-  detectRole().then(() => {
-    updateSaveLabel();
-    if (viewMode === 'card') $('#backBtn').hidden = role !== 'admin';
-    else if (role === 'guest') applyMode();
-    else renderSaved();
-  });
 }
 
 /* ═════════ Wire up ═════════ */
 function init() {
   const draft = loadDraft() || DEFAULTS;
   Object.keys(form).forEach((k) => { form[k].value = draft[k] ?? DEFAULTS[k]; });
-  currentPhoto = validPhoto(draft.photo);
+  currentPhoto = '';
   buildWheel();
   render({ animate: true });
   buildRuneFrame();
