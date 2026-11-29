@@ -1,0 +1,1974 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-keep>Thiệp Sao Trời</title>
+<meta name="claude:viewport-fit-sides" content="cover" data-keep>
+<link rel="preconnect" href="https://fonts.googleapis.com" data-keep>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin data-keep>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,300;1,400;1,500&family=Noto+Sans+Runic&family=Noto+Sans+Symbols:wght@400;500&display=swap" data-keep>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700&text=子丑寅卯辰巳午未申酉戌亥&display=swap" data-keep>
+<style data-keep>
+@property --sky-a { syntax: '<color>'; inherits: true; initial-value: #0a1222; }
+@property --sky-b { syntax: '<color>'; inherits: true; initial-value: #1a2a48; }
+@property --season { syntax: '<color>'; inherits: true; initial-value: #bcd6f0; }
+@property --el { syntax: '<color>'; inherits: true; initial-value: #f0936a; }
+@property --gem { syntax: '<color>'; inherits: true; initial-value: #40c4c0; }
+
+/* Layout: a rune-framed composer column on the left; a living night-sky birthday card fills the right and re-tunes itself to the birth date. Stacks on narrow screens. */
+:root {
+  color-scheme: dark;
+  --ink: #0b0c15;
+  --ink-2: #11131e;
+  --ink-3: #181a28;
+  --paper: #ece4d2;
+  --paper-dim: #bdb4a2;
+  --muted: #8d889b;
+  --gold: #d6b36e;
+  --gold-dim: rgba(214, 179, 110, .28);
+  --gold-faint: rgba(214, 179, 110, .12);
+  --seal: #b3392c;
+  --danger: #f08b7a;
+
+  --sky-a: #0a1222;
+  --sky-b: #1a2a48;
+  --season: #bcd6f0;
+  --el: #f0936a;
+  --gem: #40c4c0;
+  --st-fg: #f5f8fd;
+  --st-dim: #cdd8ea;
+  --st-panel: rgba(26, 38, 66, .6);
+
+  --f-display: 'Cormorant Garamond', 'Iowan Old Style', 'Times New Roman', serif;
+  --f-body: 'Be Vietnam Pro', 'Segoe UI', system-ui, sans-serif;
+  --f-rune: 'Noto Sans Runic', 'Segoe UI Historic', 'Segoe UI Symbol', sans-serif;
+  --f-han: 'Noto Serif TC', 'Noto Serif CJK TC', 'PMingLiU', 'SimSun', serif;
+  --f-sym: 'Noto Sans Symbols', 'Segoe UI Symbol', 'Apple Symbols', sans-serif;
+
+  --ease: cubic-bezier(.65, 0, .25, 1);
+}
+@property --st-fg { syntax: '<color>'; inherits: true; initial-value: #f4f7fc; }
+@property --st-dim { syntax: '<color>'; inherits: true; initial-value: #c9d4e6; }
+@property --st-panel { syntax: '<color>'; inherits: true; initial-value: rgba(30, 44, 74, .5); }
+/* Season palettes for the card: sky gradient (b = top, a = bottom), text, dim text, accent, reading panel. */
+.app[data-season="xuan"] { --sky-a: #efb7c4; --sky-b: #fff2ea; --season: #a8264f; --st-fg: #3a1825; --st-dim: #6e4152; --st-panel: rgba(255, 246, 242, .72); }
+.app[data-season="ha"]   { --sky-a: #8fcbe0; --sky-b: #f3f9ea; --season: #b52d16; --st-fg: #0f2636; --st-dim: #3c5a6b; --st-panel: rgba(246, 251, 250, .72); }
+.app[data-season="thu"]  { --sky-a: #e2995c; --sky-b: #fbe8cc; --season: #8a3510; --st-fg: #301707; --st-dim: #66391c; --st-panel: rgba(255, 244, 228, .72); }
+.app[data-season="dong"] { --sky-a: #24365a; --sky-b: #7d96bf; --season: #e6eefc; --st-fg: #f5f8fd; --st-dim: #cdd8ea; --st-panel: rgba(26, 38, 66, .6); }
+
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--f-body);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+* { box-sizing: border-box; }
+
+.app {
+  display: grid;
+  grid-template-columns: minmax(340px, 430px) minmax(0, 1fr);
+  height: 100%;
+  transition: --sky-a 1.4s ease, --sky-b 1.4s ease, --season 1.4s ease, --el 1.2s ease, --gem 1.2s ease, --st-fg 1.4s ease, --st-dim 1.4s ease, --st-panel 1.4s ease;
+}
+
+/* ───────── Composer ───────── */
+.composer {
+  background: var(--ink-2);
+  overflow-y: auto;
+  padding-block: 22px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: 16px;
+  border-right: 1px solid var(--gold-faint);
+}
+.frame {
+  position: relative;
+  min-height: 100%;
+}
+.rune-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+.rune-frame .line { fill: none; stroke: var(--gold-dim); stroke-width: 1; }
+.rune-frame .line.strong { stroke: var(--gold); stroke-opacity: .55; }
+.rune-frame text {
+  font-family: var(--f-rune);
+  font-size: 13px;
+  fill: var(--gold);
+  letter-spacing: 3px;
+}
+.rune-frame .knot { fill: var(--ink-2); stroke: var(--gold); stroke-width: 1; }
+.rune-frame .knot-dot { fill: var(--gold); }
+
+.composer-inner {
+  position: relative;
+  padding: 52px 40px 46px;
+  display: grid;
+  gap: 26px;
+}
+.eyebrow {
+  font-size: 11px;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 500;
+}
+.composer h1 {
+  font-family: var(--f-display);
+  font-weight: 500;
+  font-size: 2.35rem;
+  line-height: 1.05;
+  margin: 6px 0 10px;
+  text-wrap: balance;
+}
+.composer h1 em { font-style: italic; font-weight: 400; color: var(--gold); }
+.lede { color: var(--paper-dim); font-size: 13.5px; margin: 0; max-width: 34ch; }
+
+form { display: grid; gap: 22px; }
+.field { display: grid; gap: 6px; min-width: 0; }
+.field label, .legend {
+  font-size: 11px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 500;
+}
+.field input, .field select, .field textarea {
+  font: inherit;
+  color: var(--paper);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--gold-dim);
+  padding: 8px 0 9px;
+  border-radius: 0;
+  width: 100%;
+  transition: border-color .2s;
+}
+.field input.big {
+  font-family: var(--f-display);
+  font-size: 1.7rem;
+  font-style: italic;
+  padding-top: 2px;
+}
+.field select { appearance: none; cursor: pointer; background-image: linear-gradient(45deg, transparent 50%, var(--gold) 50%), linear-gradient(-45deg, transparent 50%, var(--gold) 50%); background-size: 5px 5px; background-position: right 6px center, right 1px center; background-repeat: no-repeat; padding-right: 18px; }
+.field select option { background: var(--ink-3); color: var(--paper); }
+.field textarea {
+  border: 1px solid var(--gold-dim);
+  padding: 12px 14px;
+  min-height: 150px;
+  resize: vertical;
+  line-height: 1.6;
+  font-family: var(--f-display);
+  font-size: 1.12rem;
+}
+.field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--gold); }
+.field input::placeholder, .field textarea::placeholder { color: #5f5b6b; }
+.field [aria-invalid="true"] { border-color: var(--danger); }
+
+.date-row { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 14px; }
+.date-row input { font-variant-numeric: tabular-nums; }
+.hint-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 12px; color: var(--muted); }
+.error { color: var(--danger); font-size: 12.5px; min-height: 1.2em; margin: 0; }
+.counter { font-variant-numeric: tabular-nums; }
+
+.btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
+button {
+  font: inherit;
+  cursor: pointer;
+}
+.btn {
+  border: 1px solid var(--gold-dim);
+  background: transparent;
+  color: var(--paper);
+  padding: 9px 16px;
+  font-size: 13px;
+  letter-spacing: .02em;
+  transition: border-color .2s, background .2s, color .2s;
+}
+.btn:hover { border-color: var(--gold); }
+.btn.primary { background: var(--gold); color: var(--ink); border-color: var(--gold); font-weight: 500; }
+.btn.primary:hover { background: #e5c789; }
+.btn.link { border: 0; padding: 0; color: var(--gold); font-size: 12px; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--gold-dim); }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+.reading {
+  border-top: 1px solid var(--gold-faint);
+  padding-top: 18px;
+  display: grid;
+  gap: 8px;
+}
+.reading dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; font-size: 13px; }
+.reading dt { color: var(--muted); }
+.reading dd { margin: 0; color: var(--paper); }
+.rune-note { font-size: 12px; color: var(--muted); }
+.rune-note b { color: var(--gold); font-weight: 500; letter-spacing: .08em; }
+
+/* ───────── Stage ───────── */
+.stage {
+  position: relative;
+  overflow: hidden;
+  /* Inside the card, text tokens follow the season so the wish stays readable on every sky. */
+  --paper: var(--st-fg);
+  --paper-dim: var(--st-dim);
+  --muted: var(--st-dim);
+  --gold: var(--season);
+  color: var(--st-fg);
+  background:
+    radial-gradient(70% 50% at 85% 8%, color-mix(in srgb, var(--sky-b) 80%, #fff), transparent 70%),
+    linear-gradient(180deg, var(--sky-b) 0%, var(--sky-a) 100%);
+}
+#sky, #tree { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.stage-scroll {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  container-type: inline-size;
+}
+.card {
+  position: relative;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding-block: 34px 48px;
+  padding-left: max(28px, env(safe-area-inset-left, 0px));
+  padding-right: max(28px, env(safe-area-inset-right, 0px));
+  display: grid;
+  gap: 38px;
+}
+.meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-size: 11px;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--season) 75%, var(--paper));
+  border-bottom: 1px solid color-mix(in srgb, var(--season) 25%, transparent);
+  padding-bottom: 12px;
+}
+.meta span:last-child { font-variant-numeric: tabular-nums; }
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  gap: 28px 40px;
+  align-items: center;
+}
+.hero-text { display: grid; gap: 18px; min-width: 0; }
+.greet {
+  font-family: var(--f-display);
+  font-style: italic;
+  font-size: 1.35rem;
+  color: var(--season);
+  margin: 0;
+}
+.name {
+  font-family: var(--f-display);
+  font-weight: 500;
+  font-style: italic;
+  font-size: clamp(3rem, 7.2cqi, 6.6rem);
+  line-height: .95;
+  margin: 0;
+  letter-spacing: -.01em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.name .w { white-space: nowrap; display: inline-block; }
+.name .ch { display: inline-block; }
+.name.reveal .ch { animation: rise .9s var(--ease) both; animation-delay: calc(var(--i) * 45ms + 150ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(.35em); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+
+.name-runes {
+  font-family: var(--f-rune);
+  color: var(--gold);
+  letter-spacing: .35em;
+  font-size: 15px;
+  opacity: .85;
+  overflow-wrap: anywhere;
+}
+.age-row { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+.age {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-family: var(--f-display);
+}
+.age .num { font-size: 4.2rem; line-height: .9; font-weight: 500; color: var(--paper); font-variant-numeric: lining-nums; }
+.age .unit { font-size: 1.25rem; font-style: italic; color: var(--paper-dim); }
+.when {
+  font-size: 12px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--season);
+  border-left: 1px solid color-mix(in srgb, var(--season) 40%, transparent);
+  padding-left: 14px;
+  line-height: 1.6;
+}
+.when small { display: block; color: var(--muted); letter-spacing: .06em; text-transform: none; font-size: 12.5px; }
+
+.seal {
+  width: 64px; height: 64px;
+  flex: none;
+  display: grid; place-items: center;
+  background: var(--seal);
+  color: #f6e8d8;
+  font-family: var(--f-han);
+  font-weight: 700;
+  font-size: 38px;
+  line-height: 1;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 3px var(--seal), inset 0 0 0 4.5px rgba(246,232,216,.75);
+  filter: url(#rough);
+  transform: rotate(-4deg);
+}
+.seal.small { width: 52px; height: 52px; font-size: 30px; }
+
+.sign-line {
+  font-family: var(--f-display);
+  font-size: 1.3rem;
+  font-style: italic;
+  color: color-mix(in srgb, var(--el) 55%, var(--paper));
+  margin: 0;
+  max-width: 34ch;
+  text-wrap: pretty;
+}
+.wish-card {
+  display: grid;
+  gap: 10px;
+  padding: 18px 22px 18px 20px;
+  background: var(--st-panel);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-left: 2px solid var(--season);
+  border-radius: 2px 6px 6px 2px;
+  max-width: 46ch;
+}
+.wish {
+  font-family: var(--f-display);
+  font-size: 1.32rem;
+  font-weight: 500;
+  line-height: 1.55;
+  margin: 0;
+  max-width: 40ch;
+  color: var(--paper);
+  white-space: pre-line;
+  text-wrap: pretty;
+}
+.wish::first-letter {
+  font-size: 3.1em;
+  float: left;
+  line-height: .82;
+  padding: .06em .1em 0 0;
+  color: var(--season);
+  font-weight: 500;
+}
+.signature { font-family: var(--f-display); font-style: italic; color: var(--paper-dim); font-size: 1.15rem; margin: 0; }
+.signature:empty { display: none; }
+
+/* Wheel */
+.wheel-wrap { position: relative; width: 100%; max-width: 460px; justify-self: center; }
+.wheel { width: 100%; height: auto; display: block; overflow: visible; }
+.wheel .ring { fill: none; stroke: var(--paper); stroke-opacity: .32; stroke-width: 1; }
+.wheel .ring.faint { stroke-opacity: .14; }
+.wheel .ring.dots { stroke-dasharray: 1 5; stroke-opacity: .5; stroke-linecap: round; }
+.wheel .tick { stroke: var(--paper); stroke-opacity: .3; stroke-width: 1; }
+.wheel .tick.major { stroke-opacity: .6; }
+.wheel .divider { stroke: var(--paper); stroke-opacity: .22; stroke-width: 1; }
+.wheel .glyph { font-family: var(--f-sym); font-size: 19px; fill: var(--paper); fill-opacity: .55; text-anchor: middle; dominant-baseline: central; transition: fill .8s, fill-opacity .8s; }
+.wheel .glyph.on { fill: color-mix(in srgb, var(--el) 65%, var(--st-fg)); fill-opacity: 1; }
+.wheel .hl { fill: var(--el); fill-opacity: .14; stroke: var(--el); stroke-opacity: .7; stroke-width: 1; transition: fill .8s, stroke .8s; }
+.wheel .disc { fill: #121a2e; fill-opacity: .86; stroke: var(--paper); stroke-opacity: .3; }
+.wheel .dial-bg { fill: var(--st-panel); }
+.wheel .pointer { fill: var(--el); }
+#dial { transform-origin: 200px 200px; transform-box: view-box; transition: transform 1.8s var(--ease); }
+#ticks { transform-origin: 200px 200px; transform-box: view-box; animation: spin 240s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.wheel .ghost { font-family: var(--f-sym); font-size: 170px; fill: var(--el); fill-opacity: .07; text-anchor: middle; dominant-baseline: central; }
+.wheel .c-line { stroke: var(--el); stroke-opacity: .75; stroke-width: 1.1; stroke-linecap: round; fill: none; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.wheel .c-line.draw { animation: draw .9s var(--ease) both; animation-delay: var(--d); }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.wheel .star { fill: #fff8ea; transform-box: fill-box; transform-origin: center; }
+.wheel .star.pop { animation: pop .6s var(--ease) both, twinkle 3.2s ease-in-out infinite; animation-delay: var(--d), calc(var(--d) + .6s); }
+.wheel .star-glow { fill: var(--el); fill-opacity: .22; }
+@keyframes pop { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+.wheel .label { font-family: var(--f-body); font-size: 8.5px; letter-spacing: 3px; fill: #fff8ea; fill-opacity: .6; text-transform: uppercase; }
+
+/* Almanac */
+.almanac {
+  background: var(--st-panel);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid color-mix(in srgb, var(--season) 25%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--season) 25%, transparent);
+}
+.cell {
+  padding: 22px 20px 24px;
+  display: grid;
+  grid-template-rows: auto 56px auto 1fr;
+  gap: 10px;
+  min-width: 0;
+  border-left: 1px solid color-mix(in srgb, var(--season) 18%, transparent);
+}
+.cell:first-child { border-left: 0; }
+.cell .k { font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+.cell .vis { display: flex; align-items: center; }
+.cell .t { font-family: var(--f-display); font-size: 1.55rem; line-height: 1.1; margin: 0; }
+.cell .t i { color: var(--paper-dim); font-size: .8em; }
+.cell .d { font-size: 12.5px; color: var(--paper-dim); margin: 0; line-height: 1.55; }
+.cell .d b { color: var(--paper); font-weight: 500; }
+.big-glyph { font-family: var(--f-sym); font-size: 44px; line-height: 1; color: color-mix(in srgb, var(--el) 65%, var(--st-fg)); }
+.gem { width: 52px; height: 46px; }
+.season-icon { width: 48px; height: 48px; color: var(--season); }
+
+.foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px 24px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--muted);
+}
+.foot .runes { font-family: var(--f-rune); color: var(--gold); letter-spacing: .3em; overflow-wrap: anywhere; min-width: 0; }
+
+/* Photo, saving, QR */
+.photo-pick { display: flex; gap: 16px; align-items: center; }
+.photo-thumb { width: 64px; height: 80px; flex: none; border: 1px dashed var(--gold-dim); border-radius: 999px 999px 8px 8px; overflow: hidden; display: grid; place-items: center; text-align: center; color: var(--muted); font-size: 10.5px; line-height: 1.3; padding: 4px; }
+.photo-thumb.has { border-style: solid; padding: 0; }
+.photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-actions { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; min-width: 0; }
+.photo-actions .hint { flex-basis: 100%; font-size: 12px; color: var(--muted); }
+#photo:focus-visible + label { outline: 2px solid var(--gold); outline-offset: 3px; }
+label.btn { cursor: pointer; display: inline-block; }
+.btn.small { padding: 6px 12px; font-size: 12.5px; }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+a.btn { text-decoration: none; display: inline-block; color: var(--paper); }
+.status { font-size: 12.5px; color: var(--paper-dim); min-height: 1.2em; margin: 0; }
+.saved { border-top: 1px solid var(--gold-faint); padding-top: 18px; display: grid; gap: 14px; }
+.qr-box { display: grid; gap: 10px; }
+.qr-box canvas { width: 100%; max-width: 300px; height: auto; display: block; }
+.qr-state { font-size: 12.5px; color: var(--paper-dim); margin: 0; }
+.qr-link { font-size: 12px; color: var(--gold); overflow-wrap: anywhere; background: var(--ink-3); padding: 8px 10px; user-select: all; }
+.saved-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.saved-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; padding: 10px 12px; border: 1px solid transparent; }
+.saved-list li.on { border-color: var(--gold-dim); background: var(--gold-faint); }
+.saved-list .who { font-family: var(--f-display); font-size: 1.2rem; font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.saved-list .when2 { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.saved-list .acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 12px; grid-row: span 2; }
+.empty { font-size: 13px; color: var(--muted); margin: 0; }
+.empty:empty { display: none; }
+
+.id-row { display: flex; align-items: flex-end; gap: 24px; min-width: 0; }
+.id-text { display: grid; gap: 12px; min-width: 0; }
+.portrait { width: 132px; flex: none; aspect-ratio: 4 / 5; max-width: 40%; border-radius: 999px 999px 10px 10px; padding: 5px; background: var(--st-panel); box-shadow: 0 0 0 1px color-mix(in srgb, var(--season) 55%, transparent); }
+.portrait img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 999px 999px 7px 7px; }
+.foot-qr { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--muted); }
+.foot-qr canvas { width: 92px; height: 92px; display: block; }
+.notice { position: relative; min-height: 100%; display: grid; place-items: center; text-align: center; padding: 40px 24px; }
+.notice p { font-family: var(--f-display); font-size: 1.7rem; font-style: italic; max-width: 24ch; margin: 0; color: var(--paper); text-wrap: balance; }
+
+/* Recipient view */
+.back {
+  position: fixed;
+  top: calc(14px + env(safe-area-inset-top, 0px));
+  left: calc(14px + env(safe-area-inset-left, 0px));
+  z-index: 5;
+  background: var(--st-panel);
+  color: var(--st-fg);
+  border-color: color-mix(in srgb, var(--st-fg) 35%, transparent);
+  backdrop-filter: blur(6px);
+}
+.app.solo { grid-template-columns: minmax(0, 1fr); }
+.app.solo .composer { display: none; }
+
+/* Container sizes for the card */
+@container (max-width: 820px) {
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .wheel-wrap { max-width: 400px; order: -1; }
+  .almanac { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cell:nth-child(3) { border-left: 0; }
+  .cell:nth-child(n+3) { border-top: 1px solid color-mix(in srgb, var(--season) 18%, transparent); }
+}
+@container (max-width: 460px) {
+  .card { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); gap: 28px; }
+  .almanac { grid-template-columns: minmax(0, 1fr); }
+  .cell { border-left: 0; }
+  .cell + .cell { border-top: 1px solid color-mix(in srgb, var(--season) 18%, transparent); }
+  .age .num { font-size: 3.4rem; }
+  .wish { font-size: 1.2rem; }
+}
+
+/* Narrow screens: stack */
+@media (max-width: 900px) {
+  html, body { height: auto; }
+  .app { display: block; height: auto; }
+  .composer { overflow: visible; border-right: 0; border-bottom: 1px solid var(--gold-faint); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .composer-inner { padding: 46px 30px 40px; }
+  .stage { min-height: 100vh; }
+  .stage-scroll { position: relative; inset: auto; overflow: visible; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" data-keep>
+  <filter id="rough">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4"/>
+  </filter>
+  <linearGradient id="gemGrad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#ffffff" stop-opacity=".85"/>
+    <stop offset=".45" stop-color="currentColor" stop-opacity="1"/>
+    <stop offset="1" stop-color="#000000" stop-opacity=".45"/>
+  </linearGradient>
+</svg>
+
+<div class="app" id="app" data-season="dong" data-keep>
+  <aside class="composer" aria-label="Soạn thiệp">
+    <div class="frame" id="frame">
+      <svg class="rune-frame" id="runeFrame" aria-hidden="true"></svg>
+      <div class="composer-inner">
+        <header>
+          <div class="eyebrow">Xưởng thiệp sao trời</div>
+          <h1>Viết một lời chúc <em>dưới bầu trời</em> của họ</h1>
+          <p class="lede">Thiệp bên cạnh tự đổi theo ngày sinh: cung hoàng đạo, con giáp âm lịch, tháng sinh và mùa.</p>
+        </header>
+
+        <form id="form" novalidate>
+          <div class="field">
+            <label for="name">Tên người nhận</label>
+            <input id="name" class="big" type="text" autocomplete="off" maxlength="40" placeholder="Ví dụ: Lan Anh">
+          </div>
+
+          <div class="field">
+            <span class="legend">Hình người nhận</span>
+            <div class="photo-pick">
+              <div class="photo-thumb" id="photoThumb"><span>Chưa có hình</span></div>
+              <div class="photo-actions">
+                <input id="photo" type="file" accept="image/*" class="sr">
+                <label class="btn small" for="photo">Chọn hình</label>
+                <button type="button" class="btn link" id="photoClear" hidden>Bỏ hình</button>
+                <span class="hint" id="photoHint">Hình được tự thu nhỏ trước khi lưu vào thiệp.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="field" role="group" aria-labelledby="dobLegend">
+            <span class="legend" id="dobLegend">Ngày sinh (dương lịch)</span>
+            <div class="date-row">
+              <div class="field">
+                <label for="day" class="sr">Ngày</label>
+                <input id="day" type="number" inputmode="numeric" min="1" max="31" placeholder="dd">
+              </div>
+              <div class="field">
+                <label for="month" class="sr">Tháng</label>
+                <input id="month" type="number" inputmode="numeric" min="1" max="12" placeholder="mm">
+              </div>
+              <div class="field">
+                <label for="year" class="sr">Năm</label>
+                <input id="year" type="number" inputmode="numeric" min="1900" placeholder="yyyy">
+              </div>
+            </div>
+            <p class="error" id="dateError" aria-live="polite"></p>
+          </div>
+
+          <div class="field">
+            <label for="from">Người gửi</label>
+            <input id="from" type="text" autocomplete="off" maxlength="40" placeholder="Để trống nếu muốn ẩn danh">
+          </div>
+
+          <div class="field">
+            <div class="hint-row">
+              <label for="wish">Lời chúc</label>
+              <button type="button" class="btn link" id="suggest">Gợi ý lời chúc khác</button>
+            </div>
+            <textarea id="wish" maxlength="600" placeholder="Viết điều bạn muốn họ đọc vào ngày sinh nhật…"></textarea>
+            <div class="hint-row"><span>Xuống dòng sẽ được giữ nguyên trên thiệp.</span><span class="counter" id="counter">0/600</span></div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn primary" id="saveBtn">Lưu thiệp &amp; tạo QR</button>
+            <button type="button" class="btn" id="viewBtn">Xem như người nhận</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn link" id="replayBtn">Phát lại hiệu ứng</button>
+            <button type="button" class="btn link" id="newBtn">Bắt đầu thiệp mới</button>
+          </div>
+          <p class="status" id="saveStatus" aria-live="polite"></p>
+        </form>
+
+        <section class="saved" aria-labelledby="savedTitle">
+          <div class="eyebrow" id="savedTitle">Thiệp đã lưu &amp; mã QR</div>
+          <div class="field">
+            <label for="siteUrl">Địa chỉ web người nhận (GitHub Pages)</label>
+            <input id="siteUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://ten-ban.github.io/thiep/">
+            <span class="hint-row" id="siteHint">Mã QR sẽ dẫn tới địa chỉ này. Để trống thì dẫn tới trang Claude.</span>
+          </div>
+          <div class="qr-box" id="qrBox" hidden>
+            <canvas id="qrCanvas" width="720" height="1000" role="img" aria-label="Mã QR dẫn tới trang thiệp"></canvas>
+            <p class="qr-state" id="qrState"></p>
+            <code class="qr-link" id="qrLink"></code>
+            <div class="btn-row">
+              <button type="button" class="btn small" id="copyLink">Sao chép link</button>
+              <button type="button" class="btn small" id="saveQR">Tải mã QR (PNG)</button>
+              <button type="button" class="btn small primary" id="saveJson">Tải file thiệp (.json)</button>
+              <a class="btn small" id="openCard" href="#" target="_blank" rel="noopener">Mở trang thiệp</a>
+            </div>
+          </div>
+          <ul class="saved-list" id="savedList"></ul>
+          <p class="empty" id="savedEmpty"></p>
+        </section>
+
+        <section class="reading" aria-label="Thiệp đang đọc ra">
+          <div class="eyebrow">Thiệp đang đọc ra</div>
+          <dl id="readingList"></dl>
+          <p class="rune-note">Viền rune đang khắc: <b id="runeLatin"></b></p>
+        </section>
+      </div>
+    </div>
+  </aside>
+
+  <main class="stage" id="stage" aria-label="Bản xem trước thiệp">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <canvas id="tree" aria-hidden="true"></canvas>
+    <div class="stage-scroll">
+      <article class="card" id="card">
+        <div class="meta"><span id="metaLeft">Thiệp sinh nhật</span><span id="metaRight"></span></div>
+
+        <section class="hero">
+          <div class="hero-text">
+            <div class="id-row">
+              <div class="portrait" id="portrait" hidden><img id="portraitImg" alt=""></div>
+              <div class="id-text">
+                <p class="greet">Chúc mừng sinh nhật,</p>
+                <h2 class="name" id="nameOut"></h2>
+                <div class="name-runes" id="nameRunes" aria-hidden="true"></div>
+              </div>
+            </div>
+            <div class="age-row">
+              <div class="age"><span class="num" id="ageNum"></span><span class="unit">tuổi</span></div>
+              <div class="when" id="when"></div>
+              <div class="seal" id="sealHero" title=""></div>
+            </div>
+            <p class="sign-line" id="signLine"></p>
+            <div class="wish-card">
+              <p class="wish" id="wishOut"></p>
+              <p class="signature" id="sigOut"></p>
+            </div>
+          </div>
+
+          <div class="wheel-wrap">
+            <svg class="wheel" id="wheel" viewBox="-10 -10 420 420" role="img" aria-label="Vòng hoàng đạo"></svg>
+          </div>
+        </section>
+
+        <section class="almanac" aria-label="Lá số ngày sinh">
+          <div class="cell">
+            <span class="k">Cung hoàng đạo</span>
+            <div class="vis"><span class="big-glyph" id="aGlyph"></span></div>
+            <p class="t" id="aSign"></p>
+            <p class="d" id="aSignD"></p>
+          </div>
+          <div class="cell">
+            <span class="k">Con giáp · âm lịch</span>
+            <div class="vis"><div class="seal small" id="sealCell"></div></div>
+            <p class="t" id="aZodiac"></p>
+            <p class="d" id="aZodiacD"></p>
+          </div>
+          <div class="cell">
+            <span class="k">Tháng sinh</span>
+            <div class="vis" id="gemVis"></div>
+            <p class="t" id="aMonth"></p>
+            <p class="d" id="aMonthD"></p>
+          </div>
+          <div class="cell">
+            <span class="k">Mùa</span>
+            <div class="vis" id="seasonVis"></div>
+            <p class="t" id="aSeason"></p>
+            <p class="d" id="aSeasonD"></p>
+          </div>
+        </section>
+
+        <footer class="foot">
+          <span class="runes" id="footRunes"></span>
+          <span id="footNote"></span>
+          <div class="foot-qr" id="footQr" hidden><canvas id="qrSmall" width="320" height="320" aria-hidden="true"></canvas><span>Quét để mở lại thiệp</span></div>
+        </footer>
+      </article>
+      <div class="notice" id="notice" hidden><p id="noticeText"></p></div>
+    </div>
+    <button type="button" class="btn back" id="backBtn" hidden>← Quay lại chỉnh sửa</button>
+  </main>
+</div>
+
+
+<script type="application/json" id="cards-data" data-keep>{"cards":{}}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" data-keep></script>
+<script data-keep>
+(() => {
+'use strict';
+const $ = (s) => document.querySelector(s);
+// Canonical page source, captured before this script changes anything; used to republish the page when a card is saved.
+const TEMPLATE = [...document.querySelectorAll('[data-keep]')].map((el) => el.id === 'cards-data' ? null : el.outerHTML);
+let STATE = { cards: {} };
+try {
+  const s = JSON.parse(document.getElementById('cards-data')?.textContent || '{}');
+  if (s && s.cards && typeof s.cards === 'object') STATE = s;
+} catch {}
+const NS = 'http://www.w3.org/2000/svg';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ═════════ Data ═════════ */
+const ELEMENTS = {
+  fire:  { vi: 'Lửa',  color: '#f0936a' },
+  earth: { vi: 'Đất',  color: '#cdb67c' },
+  air:   { vi: 'Khí',  color: '#bdb6f4' },
+  water: { vi: 'Nước', color: '#7cc9d6' },
+};
+// Wheel order, Aries first. Constellation points live in a 0–100 box.
+const SIGNS = [
+  { key:'aries', vi:'Bạch Dương', la:'Aries', g:'♈', range:'21/3 – 19/4', el:'fire', planet:'Sao Hỏa',
+    line:'Tuổi mới cứ đi trước một bước, như ngọn lửa mở màn vòng hoàng đạo.',
+    p:[[18,52],[42,40],[60,42],[76,58]], e:[[0,1],[1,2],[2,3]] },
+  { key:'taurus', vi:'Kim Ngưu', la:'Taurus', g:'♉', range:'20/4 – 20/5', el:'earth', planet:'Sao Kim',
+    line:'Mong mọi điều tốt đẹp đến chậm mà chắc, và ở lại thật lâu.',
+    p:[[12,24],[34,42],[50,54],[56,66],[42,66],[37,55],[70,40],[88,28],[64,82]], e:[[0,1],[1,2],[2,3],[1,5],[5,4],[2,6],[6,7],[3,8]] },
+  { key:'gemini', vi:'Song Tử', la:'Gemini', g:'♊', range:'21/5 – 20/6', el:'air', planet:'Sao Thủy',
+    line:'Chúc hai nửa tò mò của bạn luôn có chuyện mới để kể cho nhau.',
+    p:[[28,16],[32,36],[34,56],[28,82],[58,14],[60,34],[63,54],[68,80],[45,42]], e:[[0,1],[1,2],[2,3],[4,5],[5,6],[6,7],[1,8],[8,5]] },
+  { key:'cancer', vi:'Cự Giải', la:'Cancer', g:'♋', range:'21/6 – 22/7', el:'water', planet:'Mặt Trăng',
+    line:'Mong bạn luôn có một nơi để về, và luôn là nơi để người khác trở về.',
+    p:[[50,52],[52,18],[30,76],[74,78],[50,34]], e:[[1,4],[4,0],[0,2],[0,3]] },
+  { key:'leo', vi:'Sư Tử', la:'Leo', g:'♌', range:'23/7 – 22/8', el:'fire', planet:'Mặt Trời',
+    line:'Năm nay cứ đứng giữa ánh sáng, vì đó vốn là chỗ của bạn.',
+    p:[[30,20],[20,30],[24,44],[34,50],[40,36],[40,64],[70,58],[84,72],[68,40]], e:[[0,1],[1,2],[2,3],[3,5],[3,4],[4,8],[8,6],[5,6],[6,7]] },
+  { key:'virgo', vi:'Xử Nữ', la:'Virgo', g:'♍', range:'23/8 – 22/9', el:'earth', planet:'Sao Thủy',
+    line:'Chúc mọi chi tiết đều vừa vặn, và bạn cho phép mình được nghỉ ngơi.',
+    p:[[14,32],[30,40],[45,36],[55,52],[70,50],[86,60],[50,70],[40,86],[62,24]], e:[[0,1],[1,2],[2,3],[3,4],[4,5],[3,6],[6,7],[2,8]] },
+  { key:'libra', vi:'Thiên Bình', la:'Libra', g:'♎', range:'23/9 – 22/10', el:'air', planet:'Sao Kim',
+    line:'Mong cán cân của bạn luôn nghiêng về phía những điều dịu dàng.',
+    p:[[50,18],[28,42],[72,42],[24,72],[74,70]], e:[[0,1],[0,2],[1,2],[1,3],[2,4]] },
+  { key:'scorpio', vi:'Bọ Cạp', la:'Scorpio', g:'♏', range:'23/10 – 21/11', el:'water', planet:'Sao Diêm Vương',
+    line:'Chúc chiều sâu trong bạn luôn được người đáng tin nhìn thấy.',
+    p:[[14,26],[20,14],[22,38],[35,42],[45,50],[52,62],[54,76],[64,86],[78,84],[86,72],[80,62]], e:[[1,0],[0,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,10]] },
+  { key:'sagittarius', vi:'Nhân Mã', la:'Sagittarius', g:'♐', range:'22/11 – 21/12', el:'fire', planet:'Sao Mộc',
+    line:'Mũi tên năm nay bay xa hơn, và lần nào cũng trúng chỗ vui.',
+    p:[[30,46],[46,40],[56,50],[46,64],[30,64],[62,30],[74,46],[72,64],[16,58]], e:[[0,1],[1,2],[2,3],[3,4],[4,0],[1,5],[5,6],[6,2],[6,7],[4,8]] },
+  { key:'capricorn', vi:'Ma Kết', la:'Capricorn', g:'♑', range:'22/12 – 19/1', el:'earth', planet:'Sao Thổ',
+    line:'Mỗi bậc đá bạn leo năm nay đều có một tầm nhìn đẹp chờ sẵn.',
+    p:[[14,26],[22,38],[36,64],[56,74],[78,60],[88,36],[70,42],[46,42]], e:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,1]] },
+  { key:'aquarius', vi:'Bảo Bình', la:'Aquarius', g:'♒', range:'20/1 – 18/2', el:'air', planet:'Sao Thiên Vương',
+    line:'Chúc những ý tưởng lạ của bạn tìm được người cùng tần số.',
+    p:[[18,26],[34,32],[48,22],[58,36],[50,52],[62,64],[72,78],[44,72],[30,86],[82,30]], e:[[0,1],[1,2],[2,3],[3,9],[3,4],[4,5],[5,6],[4,7],[7,8]] },
+  { key:'pisces', vi:'Song Ngư', la:'Pisces', g:'♓', range:'19/2 – 20/3', el:'water', planet:'Sao Hải Vương',
+    line:'Mong những giấc mơ của bạn tìm được đường bơi vào đời thật.',
+    p:[[18,18],[24,32],[30,50],[38,70],[50,82],[60,72],[70,68],[82,64],[90,72],[84,84],[74,82],[12,10],[28,10]], e:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,10],[10,7],[0,11],[0,12]] },
+];
+
+const CAN = ['Giáp','Ất','Bính','Đinh','Mậu','Kỷ','Canh','Tân','Nhâm','Quý'];
+const CHI = [
+  { vi:'Tý',   animal:'Chuột', han:'子', trait:'lanh lợi, nhìn đâu cũng thấy cơ hội' },
+  { vi:'Sửu',  animal:'Trâu',  han:'丑', trait:'bền bỉ, việc gì đã cày là ra mùa' },
+  { vi:'Dần',  animal:'Hổ',    han:'寅', trait:'gan dạ, bước tới đâu rừng nhường lối' },
+  { vi:'Mão',  animal:'Mèo',   han:'卯', trait:'mềm mại, ở đâu cũng mang theo bình yên' },
+  { vi:'Thìn', animal:'Rồng',  han:'辰', trait:'rực rỡ, mây gió tự kéo về' },
+  { vi:'Tỵ',   animal:'Rắn',   han:'巳', trait:'sâu sắc, lặng lẽ mà tinh tường' },
+  { vi:'Ngọ',  animal:'Ngựa',  han:'午', trait:'phóng khoáng, đường xa cũng thành gần' },
+  { vi:'Mùi',  animal:'Dê',    han:'未', trait:'hiền hòa, đi đâu cũng có người thương' },
+  { vi:'Thân', animal:'Khỉ',   han:'申', trait:'nhanh trí, nụ cười không bao giờ cạn' },
+  { vi:'Dậu',  animal:'Gà',    han:'酉', trait:'chăm chỉ, ngày nào cũng gáy đúng giờ' },
+  { vi:'Tuất', animal:'Chó',   han:'戌', trait:'trung thành, đã thương ai là thương trọn' },
+  { vi:'Hợi',  animal:'Lợn',   han:'亥', trait:'phúc hậu, ăn ngon ngủ yên cả năm' },
+];
+// Nạp âm: one name per pair of the 60-year cycle, starting at Giáp Tý.
+const NAP_AM = ['Hải Trung Kim','Lư Trung Hỏa','Đại Lâm Mộc','Lộ Bàng Thổ','Kiếm Phong Kim','Sơn Đầu Hỏa','Giản Hạ Thủy','Thành Đầu Thổ','Bạch Lạp Kim','Dương Liễu Mộc','Tuyền Trung Thủy','Ốc Thượng Thổ','Tích Lịch Hỏa','Tùng Bách Mộc','Trường Lưu Thủy','Sa Trung Kim','Sơn Hạ Hỏa','Bình Địa Mộc','Bích Thượng Thổ','Kim Bạch Kim','Phú Đăng Hỏa','Thiên Hà Thủy','Đại Trạch Thổ','Thoa Xuyến Kim','Tang Đố Mộc','Đại Khê Thủy','Sa Trung Thổ','Thiên Thượng Hỏa','Thạch Lựu Mộc','Đại Hải Thủy'];
+
+const MONTHS = [
+  { vi:'Tháng Một',     gem:'Ngọc hồng lựu', gemLa:'Garnet',     color:'#b0253d', flower:'cẩm chướng' },
+  { vi:'Tháng Hai',     gem:'Thạch anh tím', gemLa:'Amethyst',   color:'#9a6ad0', flower:'violet' },
+  { vi:'Tháng Ba',      gem:'Ngọc xanh biển', gemLa:'Aquamarine', color:'#7fd1d9', flower:'thủy tiên vàng' },
+  { vi:'Tháng Tư',      gem:'Kim cương',     gemLa:'Diamond',    color:'#e6eeff', flower:'cúc họa mi' },
+  { vi:'Tháng Năm',     gem:'Ngọc lục bảo',  gemLa:'Emerald',    color:'#2fae7a', flower:'linh lan' },
+  { vi:'Tháng Sáu',     gem:'Ngọc trai',     gemLa:'Pearl',      color:'#efe4d6', flower:'hoa hồng' },
+  { vi:'Tháng Bảy',     gem:'Hồng ngọc',     gemLa:'Ruby',       color:'#d8264f', flower:'phi yến' },
+  { vi:'Tháng Tám',     gem:'Peridot',       gemLa:'Peridot',    color:'#a8cc4c', flower:'lay ơn' },
+  { vi:'Tháng Chín',    gem:'Lam ngọc',      gemLa:'Sapphire',   color:'#3a66e0', flower:'cúc tây' },
+  { vi:'Tháng Mười',    gem:'Opal',          gemLa:'Opal',       color:'#f2c9e2', flower:'cúc vạn thọ' },
+  { vi:'Tháng Mười Một', gem:'Topaz vàng',   gemLa:'Topaz',      color:'#f0a830', flower:'cúc' },
+  { vi:'Tháng Mười Hai', gem:'Ngọc lam',     gemLa:'Turquoise',  color:'#40c4c0', flower:'thủy tiên trắng' },
+];
+
+const SEASONS = {
+  xuan: { vi:'Mùa Xuân', months:'tháng 1 – 3', line:'Sinh giữa mùa đâm chồi, mang theo sức sống của nắng mới và hoa đào.', fx:'Cánh đào bay', tree:'cây đào' },
+  ha:   { vi:'Mùa Hạ',   months:'tháng 4 – 6', line:'Sinh giữa mùa phượng đỏ, mang theo nắng vàng và tiếng ve.', fx:'Cánh phượng rơi', tree:'cây phượng vĩ' },
+  thu:  { vi:'Mùa Thu',  months:'tháng 7 – 9', line:'Sinh giữa mùa lá đổi màu, mang theo sự dịu dàng của gió heo may.', fx:'Lá rơi', tree:'cây phong lá đỏ' },
+  dong: { vi:'Mùa Đông', months:'tháng 10 – 12', line:'Sinh giữa mùa sương giá, mang theo ánh sáng trong vắt của những đêm lạnh.', fx:'Tuyết và sao băng', tree:'cây thông phủ tuyết' },
+};
+const SEASON_ICONS = {
+  xuan: '<svg class="season-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.2"><g transform="translate(24 24)">' +
+        [0,72,144,216,288].map(a => `<ellipse cx="0" cy="-10" rx="6" ry="9" transform="rotate(${a})" fill="currentColor" fill-opacity=".18"/>`).join('') +
+        '<circle r="3" fill="currentColor"/></g></svg>',
+  ha:   '<svg class="season-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="24" cy="24" r="4" fill="currentColor"/><circle cx="24" cy="24" r="10" stroke-opacity=".5"/><circle cx="24" cy="24" r="17" stroke-opacity=".22"/><circle cx="38" cy="10" r="1.6" fill="currentColor"/><circle cx="9" cy="36" r="1.2" fill="currentColor"/></svg>',
+  thu:  '<svg class="season-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M24 5 C35 13 37 26 24 41 C11 26 13 13 24 5 Z" fill="currentColor" fill-opacity=".2"/><path d="M24 9 V45 M24 20 L31 15 M24 27 L33 21 M24 20 L17 15 M24 27 L15 21"/></svg>',
+  dong: '<svg class="season-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><g transform="translate(24 24)">' +
+        [0,60,120].map(a => `<g transform="rotate(${a})"><path d="M0 -19 V19"/><path d="M-4 -15 L0 -11 L4 -15 M-4 15 L0 11 L4 15"/></g>`).join('') +
+        '<circle r="2.5" fill="currentColor"/></g></svg>',
+};
+
+const WEEKDAYS = ['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+
+const WISHES = [
+  'Chúc {name} tuổi mới thật nhiều niềm vui, sức khỏe dồi dào và luôn giữ được ánh mắt lấp lánh như bây giờ.\nMong mọi điều {name} ước dưới bầu trời đêm nay đều thành sự thật.',
+  'Một năm nữa đi qua, và {name} vẫn là một trong những điều đẹp nhất của nó.\nChúc tuổi mới bình an, được thương nhiều hơn, và có thật nhiều buổi sáng muốn thức dậy.',
+  'Chúc {name} sinh nhật vui vẻ! Mong năm nay bạn được làm điều mình thích, ở cạnh người mình thương, và ngủ đủ giấc.',
+  'Gửi {name}: cảm ơn vì đã có mặt trên đời này.\nChúc tuổi mới nhẹ nhàng, những ngày khó qua nhanh, những ngày vui ở lại lâu.',
+  'Chúc {name} một năm mới của riêng mình thật rực rỡ: học được điều hay, gặp được người tốt, và luôn tìm thấy đường về nhà.',
+];
+
+/* ═════════ Lunar calendar (Hồ Ngọc Đức's algorithm, UTC+7) ═════════ */
+const INT = Math.floor;
+function jdFromDate(dd, mm, yy) {
+  const a = INT((14 - mm) / 12), y = yy + 4800 - a, m = mm + 12 * a - 3;
+  let jd = dd + INT((153 * m + 2) / 5) + 365 * y + INT(y / 4) - INT(y / 100) + INT(y / 400) - 32045;
+  if (jd < 2299161) jd = dd + INT((153 * m + 2) / 5) + 365 * y + INT(y / 4) - 32083;
+  return jd;
+}
+function newMoonDay(k, tz) {
+  const T = k / 1236.85, T2 = T * T, T3 = T2 * T, dr = Math.PI / 180;
+  let jd1 = 2415020.75933 + 29.53058868 * k + 0.0001178 * T2 - 0.000000155 * T3;
+  jd1 += 0.00033 * Math.sin((166.56 + 132.87 * T - 0.009173 * T2) * dr);
+  const M = 359.2242 + 29.10535608 * k - 0.0000333 * T2 - 0.00000347 * T3;
+  const Mpr = 306.0253 + 385.81691806 * k + 0.0107306 * T2 + 0.00001236 * T3;
+  const F = 21.2964 + 390.67050646 * k - 0.0016528 * T2 - 0.00000239 * T3;
+  let C1 = (0.1734 - 0.000393 * T) * Math.sin(M * dr) + 0.0021 * Math.sin(2 * dr * M);
+  C1 = C1 - 0.4068 * Math.sin(Mpr * dr) + 0.0161 * Math.sin(dr * 2 * Mpr);
+  C1 = C1 - 0.0004 * Math.sin(dr * 3 * Mpr);
+  C1 = C1 + 0.0104 * Math.sin(dr * 2 * F) - 0.0051 * Math.sin(dr * (M + Mpr));
+  C1 = C1 - 0.0074 * Math.sin(dr * (M - Mpr)) + 0.0004 * Math.sin(dr * (2 * F + M));
+  C1 = C1 - 0.0004 * Math.sin(dr * (2 * F - M)) - 0.0006 * Math.sin(dr * (2 * F + Mpr));
+  C1 = C1 + 0.0010 * Math.sin(dr * (2 * F - Mpr)) + 0.0005 * Math.sin(dr * (2 * Mpr + M));
+  const deltat = T < -11
+    ? 0.001 + 0.000839 * T + 0.0002261 * T2 - 0.00000845 * T3 - 0.000000081 * T * T3
+    : -0.000278 + 0.000265 * T + 0.000262 * T2;
+  return INT(jd1 + C1 - deltat + 0.5 + tz / 24);
+}
+function sunLongitude(jdn, tz) {
+  const T = (jdn - 2451545.5 - tz / 24) / 36525, T2 = T * T, dr = Math.PI / 180;
+  const M = 357.52910 + 35999.05030 * T - 0.0001559 * T2 - 0.00000048 * T * T2;
+  const L0 = 280.46645 + 36000.76983 * T + 0.0003032 * T2;
+  let DL = (1.914600 - 0.004817 * T - 0.000014 * T2) * Math.sin(dr * M);
+  DL += (0.019993 - 0.000101 * T) * Math.sin(dr * 2 * M) + 0.000290 * Math.sin(dr * 3 * M);
+  let L = (L0 + DL) * dr;
+  L = L - Math.PI * 2 * INT(L / (Math.PI * 2));
+  return INT(L / Math.PI * 6);
+}
+function lunarMonth11(yy, tz) {
+  const off = jdFromDate(31, 12, yy) - 2415021;
+  const k = INT(off / 29.530588853);
+  let nm = newMoonDay(k, tz);
+  if (sunLongitude(nm, tz) >= 9) nm = newMoonDay(k - 1, tz);
+  return nm;
+}
+function leapMonthOffset(a11, tz) {
+  const k = INT((a11 - 2415021.076998695) / 29.530588853 + 0.5);
+  let last, i = 1, arc = sunLongitude(newMoonDay(k + i, tz), tz);
+  do { last = arc; i++; arc = sunLongitude(newMoonDay(k + i, tz), tz); } while (arc !== last && i < 14);
+  return i - 1;
+}
+function solarToLunar(dd, mm, yy, tz = 7) {
+  const dayNumber = jdFromDate(dd, mm, yy);
+  const k = INT((dayNumber - 2415021.076998695) / 29.530588853);
+  let monthStart = newMoonDay(k + 1, tz);
+  if (monthStart > dayNumber) monthStart = newMoonDay(k, tz);
+  let a11 = lunarMonth11(yy, tz), b11 = a11, lunarYear;
+  if (a11 >= monthStart) { lunarYear = yy; a11 = lunarMonth11(yy - 1, tz); }
+  else { lunarYear = yy + 1; b11 = lunarMonth11(yy + 1, tz); }
+  const lunarDay = dayNumber - monthStart + 1;
+  const diff = INT((monthStart - a11) / 29);
+  let leap = false, lunarMonth = diff + 11;
+  if (b11 - a11 > 365) {
+    const leapDiff = leapMonthOffset(a11, tz);
+    if (diff >= leapDiff) { lunarMonth = diff + 10; if (diff === leapDiff) leap = true; }
+  }
+  if (lunarMonth > 12) lunarMonth -= 12;
+  if (lunarMonth >= 11 && diff < 4) lunarYear -= 1;
+  return { day: lunarDay, month: lunarMonth, year: lunarYear, leap };
+}
+window.__solarToLunar = solarToLunar;
+
+/* ═════════ Derivations ═════════ */
+const SIGN_CUT = [20, 19, 21, 20, 21, 21, 23, 23, 23, 23, 22, 22];
+const SIGN_BY_MONTH = ['capricorn','aquarius','pisces','aries','taurus','gemini','cancer','leo','virgo','libra','scorpio','sagittarius','capricorn'];
+function signIndex(m, d) {
+  const key = d >= SIGN_CUT[m - 1] ? SIGN_BY_MONTH[m] : SIGN_BY_MONTH[m - 1];
+  return SIGNS.findIndex((s) => s.key === key);
+}
+function seasonKey(m) { return m <= 3 ? 'xuan' : m <= 6 ? 'ha' : m <= 9 ? 'thu' : 'dong'; }
+function canChi(ly) { return { can: CAN[(ly + 6) % 10], chi: CHI[(ly + 8) % 12], napam: NAP_AM[INT((((ly - 4) % 60) + 60) % 60 / 2)] }; }
+
+function ageInfo(d, m, y) {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const Y = today.getFullYear();
+  const isLeap = (yy) => (yy % 4 === 0 && yy % 100 !== 0) || yy % 400 === 0;
+  const bday = (yy) => new Date(yy, m - 1, (m === 2 && d === 29 && !isLeap(yy)) ? 28 : d);
+  const diff = Math.round((bday(Y) - today) / 864e5);
+  if (diff === 0) return { age: Y - y, state: 'today' };
+  if (diff > 0) return { age: Y - y, state: 'soon', days: diff };
+  if (diff >= -30) return { age: Y - y, state: 'recent', days: -diff };
+  return { age: Y + 1 - y, state: 'soon', days: Math.round((bday(Y + 1) - today) / 864e5) };
+}
+
+const RUNE_MAP = { a:'ᚨ', b:'ᛒ', c:'ᚲ', d:'ᛞ', e:'ᛖ', f:'ᚠ', g:'ᚷ', h:'ᚺ', i:'ᛁ', j:'ᛃ', k:'ᚲ', l:'ᛚ', m:'ᛗ', n:'ᚾ', o:'ᛟ', p:'ᛈ', q:'ᚲ', r:'ᚱ', s:'ᛊ', t:'ᛏ', u:'ᚢ', v:'ᚹ', w:'ᚹ', x:'ᚲᛊ', y:'ᛃ', z:'ᛉ' };
+function plain(s) { return s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D'); }
+function toRunes(s) {
+  let t = plain(s).toLowerCase(), out = '';
+  for (let i = 0; i < t.length; i++) {
+    const two = t.slice(i, i + 2);
+    if (two === 'th') { out += 'ᚦ'; i++; continue; }
+    if (two === 'ng') { out += 'ᛜ'; i++; continue; }
+    const c = t[i];
+    if (RUNE_MAP[c]) out += RUNE_MAP[c];
+    else if (/\s/.test(c)) out += ' ᛫ ';
+  }
+  return out.replace(/( ᛫ )+/g, ' ᛫ ').trim();
+}
+
+/* ═════════ Rune frame (composer border) ═════════ */
+const frame = $('#frame'), rf = $('#runeFrame');
+let runeText = '', runeAnim = null;
+function buildRuneFrame() {
+  const w = frame.clientWidth, h = frame.clientHeight;
+  if (!w || !h) return;
+  rf.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  const rr = (inset, r) => {
+    const x0 = inset, y0 = inset, x1 = w - inset, y1 = h - inset;
+    return `M${x0 + r} ${y0} H${x1 - r} A${r} ${r} 0 0 1 ${x1} ${y0 + r} V${y1 - r} A${r} ${r} 0 0 1 ${x1 - r} ${y1} H${x0 + r} A${r} ${r} 0 0 1 ${x0} ${y1 - r} V${y0 + r} A${r} ${r} 0 0 1 ${x0 + r} ${y0} Z`;
+  };
+  const knots = [[17, 17], [w - 17, 17], [w - 17, h - 17], [17, h - 17]]
+    .map(([x, y]) => `<g transform="translate(${x} ${y}) rotate(45)"><rect class="knot" x="-6" y="-6" width="12" height="12"/><circle class="knot-dot" r="1.8"/></g>`).join('');
+  rf.innerHTML = `
+    <path class="line strong" d="${rr(4, 22)}"/>
+    <path class="line" d="${rr(7, 19)}"/>
+    <path class="line" d="${rr(27, 6)}"/>
+    <path id="runePath" fill="none" d="${rr(17, 12)}"/>
+    <text dy="4.5"><textPath id="runeTP" href="#runePath" startOffset="0"></textPath></text>
+    ${knots}`;
+  fillRunes();
+}
+function fillRunes() {
+  const tp = $('#runeTP'), path = $('#runePath');
+  if (!tp || !path) return;
+  const unit = runeText + '   ᛟ   ';
+  tp.textContent = unit;
+  const unitLen = tp.getComputedTextLength();
+  // Composer hidden (still checking who is viewing): nothing to measure yet. It is redrawn once the composer shows.
+  if (!unitLen || unitLen < 5) { cancelAnimationFrame(runeAnim); return; }
+  const pathLen = path.getTotalLength();
+  const copies = Math.ceil(pathLen / unitLen) + 2;
+  tp.textContent = unit.repeat(copies);
+  cancelAnimationFrame(runeAnim);
+  if (reduce) return;
+  const t0 = performance.now();
+  const loop = (t) => {
+    const off = -(((t - t0) / 1000 * 14) % unitLen);
+    tp.setAttribute('startOffset', off.toFixed(1));
+    runeAnim = requestAnimationFrame(loop);
+  };
+  runeAnim = requestAnimationFrame(loop);
+}
+
+/* ═════════ Zodiac wheel ═════════ */
+const wheel = $('#wheel');
+const C = 200;
+function polar(r, deg) { const a = (deg - 90) * Math.PI / 180; return [C + r * Math.cos(a), C + r * Math.sin(a)]; }
+function arc(r1, r2, a1, a2) {
+  const [x1, y1] = polar(r2, a1), [x2, y2] = polar(r2, a2), [x3, y3] = polar(r1, a2), [x4, y4] = polar(r1, a1);
+  return `M${x1} ${y1} A${r2} ${r2} 0 0 1 ${x2} ${y2} L${x3} ${y3} A${r1} ${r1} 0 0 0 ${x4} ${y4} Z`;
+}
+function buildWheel() {
+  let ticks = '';
+  for (let a = 0; a < 360; a += 3) {
+    const major = a % 30 === 0, mid = a % 15 === 0;
+    const [x1, y1] = polar(198, a), [x2, y2] = polar(major ? 186 : mid ? 191 : 194, a);
+    ticks += `<line class="tick${major ? ' major' : ''}" x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}"/>`;
+  }
+  let dial = `<path class="hl" id="hl" d="${arc(142, 180, -15, 15)}"/>`;
+  for (let i = 0; i < 12; i++) {
+    const a = i * 30 + 15;
+    const [x1, y1] = polar(142, a), [x2, y2] = polar(180, a);
+    dial += `<line class="divider" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+    const [gx, gy] = polar(161, i * 30);
+    dial += `<text class="glyph" data-i="${i}" x="${gx}" y="${gy}" transform="rotate(${i * 30} ${gx} ${gy})">${SIGNS[i].g}︎</text>`;
+  }
+  wheel.innerHTML = `
+    <circle class="dial-bg" cx="200" cy="200" r="199"/>
+    <g id="ticks"><circle class="ring faint" cx="200" cy="200" r="199"/>${ticks}</g>
+    <circle class="ring" cx="200" cy="200" r="180"/>
+    <g id="dial">${dial}</g>
+    <circle class="ring" cx="200" cy="200" r="142"/>
+    <circle class="ring dots" cx="200" cy="200" r="134"/>
+    <circle class="disc" cx="200" cy="200" r="126"/>
+    <path class="pointer" d="M200 -6 L194 -16 L206 -16 Z"/>
+    <text class="ghost" id="ghost" x="200" y="206"></text>
+    <g id="constellation"></g>
+    <text class="label" id="wheelLabel" x="200" y="306" text-anchor="middle"></text>`;
+}
+let dialRot = 0, currentSign = -1;
+function setWheel(i, animate) {
+  const sign = SIGNS[i];
+  let t = -i * 30;
+  while (t - dialRot > 180) t -= 360;
+  while (t - dialRot < -180) t += 360;
+  dialRot = t;
+  $('#dial').style.transform = `rotate(${t}deg)`;
+  $('#hl').setAttribute('d', arc(142, 180, i * 30 - 15, i * 30 + 15));
+  wheel.querySelectorAll('.glyph').forEach((g) => g.classList.toggle('on', +g.dataset.i === i));
+  $('#ghost').textContent = sign.g + '︎';
+  $('#wheelLabel').textContent = sign.la;
+  wheel.setAttribute('aria-label', `Vòng hoàng đạo, đang chỉ cung ${sign.vi}`);
+
+  const S = 2.05, tx = (p) => C + (p[0] - 50) * S, ty = (p) => C + (p[1] - 50) * S - 6;
+  let html = '';
+  sign.e.forEach(([a, b], k) => {
+    const pa = sign.p[a], pb = sign.p[b];
+    html += `<line class="c-line${animate ? ' draw' : ''}" pathLength="1" style="--d:${(0.5 + k * 0.12).toFixed(2)}s" x1="${tx(pa)}" y1="${ty(pa)}" x2="${tx(pb)}" y2="${ty(pb)}"/>`;
+  });
+  sign.p.forEach((p, k) => {
+    const r = k === 0 ? 3.6 : 1.6 + ((k * 37) % 10) / 6;
+    if (k === 0) html += `<circle class="star-glow" cx="${tx(p)}" cy="${ty(p)}" r="11"/>`;
+    html += `<circle class="star${animate ? ' pop' : ''}" style="--d:${(0.35 + k * 0.09).toFixed(2)}s" cx="${tx(p)}" cy="${ty(p)}" r="${r.toFixed(2)}"/>`;
+  });
+  $('#constellation').innerHTML = html;
+}
+
+/* ═════════ Sky canvas ═════════ */
+const stage = $('#stage'), canvas = $('#sky'), ctx = canvas.getContext('2d');
+const sky = { w: 0, h: 0, dpr: 1, stars: [], parts: [], season: 'dong', shoot: null, nextShoot: 4000, raf: 0, last: 0 };
+const rand = (a, b) => a + Math.random() * (b - a);
+function sizeSky() {
+  const r = stage.getBoundingClientRect();
+  sky.dpr = Math.min(window.devicePixelRatio || 1, 2);
+  sky.w = r.width; sky.h = r.height;
+  canvas.width = Math.round(r.width * sky.dpr); canvas.height = Math.round(r.height * sky.dpr);
+  ctx.setTransform(sky.dpr, 0, 0, sky.dpr, 0, 0);
+  const n = Math.min(380, Math.round(sky.w * sky.h / 4200));
+  sky.stars = Array.from({ length: n }, () => ({ x: Math.random() * sky.w, y: Math.random() * sky.h, r: Math.random() < .08 ? rand(1, 1.6) : rand(.3, .9), ph: rand(0, 6.28), sp: rand(.4, 1.6) }));
+  makeParts();
+  if (reduce) drawSky(0, 0);
+}
+function spawn(p, initial) {
+  const s = sky.season;
+  p.x = rand(0, sky.w);
+  p.y = initial ? rand(0, sky.h) : -20;
+  p.rot = rand(0, 6.28); p.vr = rand(-.02, .02); p.ph = rand(0, 6.28);
+  if (s === 'xuan') { p.size = rand(3, 6); p.vy = rand(.25, .6); p.vx = rand(-.35, -.08); p.col = ['226,110,150', '242,150,180', '255,236,242'][INT(rand(0, 3))]; }
+  if (s === 'ha')   { p.size = rand(3, 5.5); p.vy = rand(.35, .75); p.vx = rand(-.4, -.1); p.col = ['214,52,28', '236,94,44', '246,150,60'][INT(rand(0, 3))]; }
+  if (s === 'thu')  { p.size = rand(5, 9); p.vy = rand(.45, .9); p.vx = rand(-.4, .1); p.vr = rand(-.03, .03); p.col = ['176,58,22', '206,96,30', '150,40,18', '222,150,48'][INT(rand(0, 4))]; }
+  if (s === 'dong') { p.size = rand(.8, 2.6); p.vy = rand(.25, .8); p.vx = rand(-.15, .15); p.col = '235,242,255'; }
+  return p;
+}
+function makeParts() {
+  const n = Math.max(24, Math.min(70, Math.round(sky.w * sky.h / 16000)));
+  sky.parts = Array.from({ length: n }, () => spawn({}, true));
+}
+function setSeason(s) { if (s === sky.season && sky.parts.length) return; sky.season = s; makeParts(); if (reduce) drawSky(0, 0); }
+function drawParticle(p, t) {
+  const s = sky.season;
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  if (s === 'xuan' || s === 'ha') {
+    ctx.rotate(p.rot);
+    ctx.fillStyle = `rgba(${p.col},.85)`;
+    ctx.beginPath(); ctx.ellipse(0, 0, p.size, p.size * .62, 0, 0, Math.PI * 2); ctx.fill();
+  } else if (s === 'thu') {
+    ctx.rotate(p.rot);
+    const z = p.size;
+    ctx.fillStyle = `rgba(${p.col},.8)`;
+    ctx.beginPath(); ctx.moveTo(0, -z); ctx.quadraticCurveTo(z * .9, 0, 0, z); ctx.quadraticCurveTo(-z * .9, 0, 0, -z); ctx.fill();
+    ctx.strokeStyle = 'rgba(40,20,10,.35)'; ctx.lineWidth = .6;
+    ctx.beginPath(); ctx.moveTo(0, -z); ctx.lineTo(0, z * 1.25); ctx.stroke();
+  } else {
+    ctx.fillStyle = `rgba(${p.col},${(.35 + p.size / 4).toFixed(2)})`;
+    ctx.beginPath(); ctx.arc(0, 0, p.size, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+function drawSky(t, dt) {
+  ctx.clearRect(0, 0, sky.w, sky.h);
+  const night = sky.season === 'dong';
+  if (night) for (const s of sky.stars) {
+    const a = .3 + .4 * (.5 + .5 * Math.sin(t / 1000 * s.sp + s.ph));
+    ctx.fillStyle = `rgba(255,248,234,${a.toFixed(3)})`;
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+  }
+  if (!reduce && night) {
+    sky.nextShoot -= dt;
+    if (!sky.shoot && sky.nextShoot <= 0) {
+      sky.shoot = { x: rand(sky.w * .3, sky.w), y: rand(0, sky.h * .35), vx: -rand(6, 9), vy: rand(2, 3.5), life: 1 };
+      sky.nextShoot = rand(6000, 12000);
+    }
+    if (sky.shoot) {
+      const sh = sky.shoot;
+      const g = ctx.createLinearGradient(sh.x, sh.y, sh.x - sh.vx * 12, sh.y - sh.vy * 12);
+      g.addColorStop(0, `rgba(255,250,235,${sh.life.toFixed(2)})`); g.addColorStop(1, 'rgba(255,250,235,0)');
+      ctx.strokeStyle = g; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(sh.x, sh.y); ctx.lineTo(sh.x - sh.vx * 12, sh.y - sh.vy * 12); ctx.stroke();
+      sh.x += sh.vx * dt / 16; sh.y += sh.vy * dt / 16; sh.life -= dt / 1100;
+      if (sh.life <= 0) sky.shoot = null;
+    }
+  }
+  const k = dt / 16;
+  for (const p of sky.parts) {
+    if (!reduce) {
+      p.x += (p.vx + Math.sin(t / 1400 + p.ph) * .35) * k;
+      p.y += p.vy * k; p.rot += p.vr * k;
+      if (p.y > sky.h + 20 || p.x > sky.w + 30 || p.x < -30) spawn(p, false);
+    }
+    drawParticle(p, t);
+  }
+}
+function loop(t) {
+  const dt = Math.min(50, t - (sky.last || t)); sky.last = t;
+  drawSky(t, dt);
+  sky.raf = requestAnimationFrame(loop);
+}
+
+/* ═════════ Season tree (grows on the right of the card) ═════════ */
+const treeCanvas = $('#tree'), tctx = treeCanvas.getContext('2d');
+const tree = { segs: [], tips: [], tiers: [], season: '', w: 0, h: 0, dpr: 1, t0: 0, raf: 0, total: 0, pending: false };
+const TREE_STYLE = {
+  xuan: { bark: '#4a2626', spread: .62, lenK: .74, petals: ['#ef84a9', '#f6b0c6', '#dc4d79', '#fde6ee'], center: '#f2c94c' },
+  ha:   { bark: '#4a3a2c', spread: .9,  lenK: .72, leaves: ['#3e7b38', '#58963f', '#2c5e2e', '#6aa84a'], flowers: ['#e23d1c', '#f2642a', '#c62d16'] },
+  thu:  { bark: '#3c2414', spread: .68, lenK: .75, leaves: ['#c4441b', '#de7526', '#a52f17', '#e6a238'] },
+  dong: { bark: '#3a2a20', needle: ['#1d4636', '#265744', '#16392c'], snow: '#f6f9ff' },
+};
+function seeded(seed) {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+function makeTip(x, y, start, r) {
+  const st = TREE_STYLE[tree.season], items = [];
+  const pick = (arr) => arr[INT(r() * arr.length)];
+  if (tree.season === 'xuan') {
+    const n = 2 + INT(r() * 3);
+    for (let i = 0; i < n; i++) items.push({ k: 'flower', dx: (r() - .5) * 22, dy: (r() - .5) * 20, s: 2.4 + r() * 2.6, c: pick(st.petals) });
+  } else if (tree.season === 'ha') {
+    for (let i = 0; i < 6; i++) items.push({ k: 'leaf', dx: (r() - .5) * 36, dy: (r() - .5) * 20, rx: 7 + r() * 5, ry: 2.6 + r() * 1.6, rot: (r() - .5) * 1.4, c: pick(st.leaves) });
+    if (r() < .55) for (let i = 0; i < 3; i++) items.push({ k: 'dot', dx: (r() - .5) * 24, dy: (r() - .7) * 16, s: 2.6 + r() * 2.4, c: pick(st.flowers) });
+  } else {
+    const n = 3 + INT(r() * 3);
+    for (let i = 0; i < n; i++) items.push({ k: 'leaf', dx: (r() - .5) * 26, dy: (r() - .5) * 22, rx: 4 + r() * 4, ry: 2.6 + r() * 2.2, rot: r() * 6.28, c: pick(st.leaves) });
+  }
+  return { x, y, start, items };
+}
+function buildTree() {
+  const r = seeded(2026 + tree.season.charCodeAt(0) * 131);
+  const w = tree.w, visH = Math.min(tree.h, window.innerHeight || tree.h);
+  const H = Math.min(visH * .85, 660, w * .95);
+  const baseX = w * (w < 700 ? .84 : .9), baseY = tree.h + 4;
+  const st = TREE_STYLE[tree.season];
+  tree.segs = []; tree.tips = []; tree.tiers = [];
+  if (tree.season === 'dong') {
+    const n = 8;
+    tree.segs.push({ x: baseX, y: baseY, x2: baseX, y2: baseY - H * .92, w: Math.max(6, H * .028), start: 0, dur: .9 });
+    for (let i = 0; i < n; i++) {
+      const f = i / (n - 1);
+      tree.tiers.push({ x: baseX, y: baseY - H * .14 - f * H * .74, hw: (1 - f * .82) * H * .3, th: H * .2 * (1 - f * .35), start: .3 + i * .2, dur: .55, c: st.needle[i % 3] });
+    }
+    tree.total = .3 + n * .2 + .7;
+    return;
+  }
+  let maxEnd = 0;
+  const grow = (x, y, ang, len, wd, depth, start) => {
+    const x2 = x + Math.cos(ang) * len, y2 = y + Math.sin(ang) * len, dur = .2 + len / H * .7;
+    tree.segs.push({ x, y, x2, y2, w: wd, start, dur });
+    const end = start + dur;
+    maxEnd = Math.max(maxEnd, end);
+    if (depth >= 8 || len < 7) { tree.tips.push(makeTip(x2, y2, end, r)); return; }
+    if (depth >= 4 && r() < .4) tree.tips.push(makeTip((x + x2) / 2, (y + y2) / 2, end, r));
+    const kids = depth < 2 ? 2 : (r() < .35 ? 3 : 2);
+    for (let k = 0; k < kids; k++) {
+      let a = ang + (k - (kids - 1) / 2) * st.spread * (.7 + r() * .6) + (r() - .5) * .25;
+      a = Math.max(-Math.PI + .12, Math.min(-.12, a));
+      grow(x2, y2, a, len * st.lenK * (.85 + r() * .25), Math.max(.8, wd * .68), depth + 1, end);
+    }
+  };
+  grow(baseX, baseY, -Math.PI / 2 - .2, H * .3, Math.max(5, H * .042), 0, 0);
+  tree.total = maxEnd + .8;
+}
+const ease = (p) => 1 - Math.pow(1 - p, 3);
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+function drawTree(T) {
+  const st = TREE_STYLE[tree.season];
+  tctx.clearRect(0, 0, tree.w, tree.h);
+  if (!st) return;
+  tctx.globalAlpha = tree.w < 700 ? .45 : .95;
+  tctx.lineCap = 'round';
+  tctx.strokeStyle = st.bark;
+  for (const s of tree.segs) {
+    const p = clamp01((T - s.start) / s.dur);
+    if (p <= 0) continue;
+    tctx.lineWidth = s.w;
+    tctx.beginPath(); tctx.moveTo(s.x, s.y); tctx.lineTo(s.x + (s.x2 - s.x) * p, s.y + (s.y2 - s.y) * p); tctx.stroke();
+  }
+  for (const t of tree.tips) {
+    const p = ease(clamp01((T - t.start) / .7));
+    if (p <= 0) continue;
+    for (const it of t.items) {
+      const x = t.x + it.dx * p, y = t.y + it.dy * p;
+      tctx.fillStyle = it.c;
+      if (it.k === 'flower') {
+        const s = it.s * p;
+        for (let i = 0; i < 5; i++) { const a = i * 1.2566; tctx.beginPath(); tctx.arc(x + Math.cos(a) * s * .7, y + Math.sin(a) * s * .7, s * .62, 0, 6.283); tctx.fill(); }
+        tctx.fillStyle = st.center; tctx.beginPath(); tctx.arc(x, y, s * .3, 0, 6.283); tctx.fill();
+      } else if (it.k === 'leaf') {
+        tctx.beginPath(); tctx.ellipse(x, y, it.rx * p, it.ry * p, it.rot, 0, 6.283); tctx.fill();
+      } else {
+        tctx.beginPath(); tctx.arc(x, y, it.s * p, 0, 6.283); tctx.fill();
+      }
+    }
+  }
+  for (const tr of tree.tiers) {
+    const p = ease(clamp01((T - tr.start) / tr.dur));
+    if (p <= 0) continue;
+    const { x, y } = tr, hw = tr.hw * p, th = tr.th * p;
+    tctx.fillStyle = tr.c;
+    tctx.beginPath();
+    tctx.moveTo(x, y - th);
+    tctx.quadraticCurveTo(x - hw * .35, y - th * .45, x - hw, y);
+    tctx.quadraticCurveTo(x, y - th * .16, x + hw, y);
+    tctx.quadraticCurveTo(x + hw * .35, y - th * .45, x, y - th);
+    tctx.fill();
+    tctx.strokeStyle = st.snow; tctx.lineWidth = Math.max(2, hw * .045);
+    tctx.beginPath();
+    tctx.moveTo(x - hw * .92, y - th * .04);
+    tctx.quadraticCurveTo(x - hw * .35, y - th * .45, x, y - th);
+    tctx.quadraticCurveTo(x + hw * .2, y - th * .7, x + hw * .45, y - th * .38);
+    tctx.stroke();
+  }
+  tctx.globalAlpha = 1;
+}
+function animateTree() {
+  cancelAnimationFrame(tree.raf);
+  if (reduce) { drawTree(1e9); return; }
+  tree.t0 = performance.now();
+  tree.animating = true;
+  const step = (now) => {
+    const T = (now - tree.t0) / 1000;
+    drawTree(T);
+    if (T < tree.total) tree.raf = requestAnimationFrame(step);
+    else tree.animating = false;
+  };
+  tree.raf = requestAnimationFrame(step);
+}
+function sizeTree() {
+  const r = stage.getBoundingClientRect();
+  tree.dpr = Math.min(window.devicePixelRatio || 1, 2);
+  tree.w = r.width; tree.h = r.height;
+  treeCanvas.width = Math.round(r.width * tree.dpr); treeCanvas.height = Math.round(r.height * tree.dpr);
+  tctx.setTransform(tree.dpr, 0, 0, tree.dpr, 0, 0);
+  if (!tree.season) return;
+  buildTree();
+  if (tree.pending) { tree.pending = false; animateTree(); }
+  else if (!tree.animating) drawTree(1e9);
+}
+function setTreeSeason(s, force) {
+  if (s === tree.season && !force) return;
+  tree.season = s;
+  if (!tree.w) { tree.pending = true; return; }
+  buildTree(); animateTree();
+}
+
+/* ═════════ Form + render ═════════ */
+const form = { name: $('#name'), day: $('#day'), month: $('#month'), year: $('#year'), from: $('#from'), wish: $('#wish') };
+const thisYear = new Date().getFullYear();
+form.year.max = thisYear;
+
+const DEFAULTS = { name: 'Lan Anh', day: '3', month: '12', year: '2001', from: 'Minh', wish: WISHES[0].replaceAll('{name}', 'Lan Anh') };
+let wishIdx = 0;
+const STORE_KEY = 'thiep-sao-troi:draft';
+function loadDraft() { try { return JSON.parse(localStorage.getItem(STORE_KEY)) || null; } catch { return null; } }
+function saveDraft(v) {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(v)); }
+  catch { try { localStorage.setItem(STORE_KEY, JSON.stringify({ ...v, photo: '' })); } catch {} }
+}
+
+function readForm() {
+  return { name: form.name.value.trim(), day: +form.day.value, month: +form.month.value, year: +form.year.value, from: form.from.value.trim(), wish: form.wish.value.trim() };
+}
+function validate(v) {
+  if (!v.day || !v.month || !v.year) return 'Nhập đủ ngày, tháng và năm sinh.';
+  if (!Number.isInteger(v.month) || v.month < 1 || v.month > 12) return 'Tháng cần là số từ 1 đến 12.';
+  if (v.year < 1900 || v.year > thisYear) return `Năm sinh cần nằm trong khoảng 1900 – ${thisYear}.`;
+  const dim = new Date(v.year, v.month, 0).getDate();
+  if (v.day < 1 || v.day > dim) return `${MONTHS[v.month - 1].vi} năm ${v.year} chỉ có ${dim} ngày.`;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  if (new Date(v.year, v.month - 1, v.day) > today) return 'Ngày sinh không thể nằm sau hôm nay.';
+  return '';
+}
+function esc(s) { return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function renderName(name, animate) {
+  const el = $('#nameOut');
+  let i = 0;
+  el.innerHTML = esc(name).split(' ').filter(Boolean).map((w) =>
+    `<span class="w">${[...w].map((ch) => `<span class="ch" style="--i:${i++}">${ch}</span>`).join('')}</span>`).join(' ');
+  el.classList.remove('reveal');
+  if (animate) { void el.offsetWidth; el.classList.add('reveal'); }
+}
+function gemSVG(color) {
+  return `<svg class="gem" viewBox="-1 -1 42 36" style="color:${color}" aria-hidden="true">
+    <polygon points="8,1 32,1 40,12 20,34 0,12" fill="url(#gemGrad)" stroke="${color}" stroke-width="1"/>
+    <g fill="none" stroke="rgba(255,255,255,.55)" stroke-width=".7">
+      <path d="M0 12 H40 M8 1 L14 12 L20 1 L26 12 L32 1 M14 12 L20 34 L26 12"/>
+    </g></svg>`;
+}
+
+let last = { sign: -1, season: '', valid: null };
+function render(opts = {}) {
+  const v = readForm();
+  const err = validate(v);
+  $('#dateError').textContent = err;
+  [form.day, form.month, form.year].forEach((f) => f.setAttribute('aria-invalid', err ? 'true' : 'false'));
+  $('#counter').textContent = `${form.wish.value.length}/600`;
+
+  const name = v.name || 'Người thương';
+  renderName(name, opts.animate);
+  $('#wishOut').textContent = v.wish || 'Lời chúc của bạn sẽ hiện ở đây.';
+  $('#sigOut').textContent = v.from ? `— ${v.from}` : '';
+  runeText = toRunes(`chuc mung sinh nhat ${name}`);
+  $('#runeLatin').textContent = plain(`chúc mừng sinh nhật ${name}`).toUpperCase();
+  $('#nameRunes').textContent = toRunes(name);
+  $('#footRunes').textContent = toRunes(name);
+  fillRunes();
+
+  const dateOk = !err ? v : last.valid;
+  const portrait = $('#portrait'), thumb = $('#photoThumb');
+  if (currentPhoto) {
+    $('#portraitImg').src = currentPhoto;
+    $('#portraitImg').alt = `Ảnh của ${name}`;
+    portrait.hidden = false;
+    if (thumb.dataset.src !== currentPhoto.slice(-40)) {
+      thumb.innerHTML = ''; const im = new Image(); im.src = currentPhoto; im.alt = ''; thumb.append(im);
+      thumb.dataset.src = currentPhoto.slice(-40);
+    }
+    thumb.classList.add('has');
+  } else {
+    portrait.hidden = true; $('#portraitImg').removeAttribute('src');
+    thumb.innerHTML = '<span>Chưa có hình</span>'; thumb.dataset.src = ''; thumb.classList.remove('has');
+  }
+  $('#photoClear').hidden = !currentPhoto;
+
+  if (viewMode !== 'card' && viewMode !== 'none') {
+    saveDraft({ name: form.name.value, day: form.day.value, month: form.month.value, year: form.year.value, from: form.from.value, wish: form.wish.value, photo: currentPhoto });
+  }
+  if (!dateOk) return;
+  last.valid = dateOk;
+  const { day: d, month: m, year: y } = dateOk;
+
+  const si = signIndex(m, d), sign = SIGNS[si], el = ELEMENTS[sign.el];
+  const sk = seasonKey(m), season = SEASONS[sk];
+  const mon = MONTHS[m - 1];
+  const lunar = solarToLunar(d, m, y);
+  const cc = canChi(lunar.year);
+  const age = ageInfo(d, m, y);
+  const born = new Date(y, m - 1, d);
+
+  const app = $('#app');
+  app.dataset.season = sk;
+  app.style.setProperty('--el', el.color);
+  app.style.setProperty('--gem', mon.color);
+  setSeason(sk);
+  setTreeSeason(sk, opts.animate);
+
+  const signChanged = si !== last.sign;
+  setWheel(si, signChanged || opts.animate);
+  last.sign = si; last.season = sk;
+
+  const dd = String(d).padStart(2, '0'), mm = String(m).padStart(2, '0');
+  $('#metaLeft').textContent = `Thiệp sinh nhật · ${season.vi}`;
+  $('#metaRight').textContent = `${dd} · ${mm} · ${y}`;
+
+  $('#ageNum').textContent = age.age;
+  const whenMain = age.state === 'today' ? 'Đúng hôm nay' : age.state === 'recent' ? `Đã tròn ${age.days} ngày trước` : `Còn ${age.days} ngày nữa`;
+  $('#when').innerHTML = `${esc(whenMain)}<small>Tuổi tính theo dương lịch · sinh vào ${WEEKDAYS[born.getDay()]}</small>`;
+  const sealTitle = `Tuổi ${cc.chi.vi} (${cc.chi.animal}), năm ${cc.can} ${cc.chi.vi}`;
+  ['#sealHero', '#sealCell'].forEach((s) => { const e = $(s); e.textContent = cc.chi.han; e.title = sealTitle; e.setAttribute('aria-label', sealTitle); e.setAttribute('role', 'img'); });
+  $('#signLine').textContent = sign.line;
+
+  $('#aGlyph').textContent = sign.g + '︎';
+  $('#aSign').innerHTML = `${esc(sign.vi)} <i>${esc(sign.la)}</i>`;
+  $('#aSignD').innerHTML = `${sign.range} · nguyên tố <b>${el.vi}</b><br>Hành tinh chủ quản: ${sign.planet}`;
+
+  $('#aZodiac').innerHTML = `Tuổi ${esc(cc.chi.vi)} <i>${esc(cc.chi.animal)}</i>`;
+  $('#aZodiacD').innerHTML = `Năm <b>${cc.can} ${cc.chi.vi}</b>, mệnh ${cc.napam}<br>Âm lịch: ${lunar.day}/${lunar.month}${lunar.leap ? ' (nhuận)' : ''}/${lunar.year}<br>Người tuổi ${cc.chi.vi} ${cc.chi.trait}.`;
+
+  $('#gemVis').innerHTML = gemSVG(mon.color);
+  $('#aMonth').textContent = mon.vi;
+  $('#aMonthD').innerHTML = `Đá: <b>${mon.gem}</b> (${mon.gemLa})<br>Hoa: ${mon.flower}`;
+
+  $('#seasonVis').innerHTML = SEASON_ICONS[sk];
+  $('#aSeason').textContent = season.vi;
+  $('#aSeasonD').innerHTML = `${esc(season.line)}<br>Cây của mùa: <b>${season.tree}</b>`;
+
+  $('#footNote').textContent = 'Tên người nhận, khắc bằng chữ rune Elder Futhark';
+
+  $('#readingList').innerHTML = [
+    ['Cung', `${sign.vi} ${sign.g}︎ · ${el.vi}`],
+    ['Con giáp', `${cc.can} ${cc.chi.vi} (${cc.chi.animal}) · âm lịch ${lunar.day}/${lunar.month}/${lunar.year}`],
+    ['Tháng', `${mon.vi} · ${mon.gem}`],
+    ['Mùa', `${season.vi} · ${season.tree} · ${season.fx.toLowerCase()}`],
+    ['Tuổi', `${age.age} (dương lịch) · ${whenMain.toLowerCase()}`],
+  ].map(([k, val]) => `<dt>${k}</dt><dd>${esc(val)}</dd>`).join('');
+  if (viewMode === 'edit') scheduleQR();
+}
+
+/* ═════════ Admin / recipient modes, saved cards ═════════ */
+// The public address of this card page. Each saved card opens at BASE_URL#<card id>.
+const BASE_URL = 'https://claude.ai/artifact/3L4qLSEhrNcC4xRdqioucf';
+// Hosts where this same file runs as the recipient website (card only, read from cards/<id>.json).
+// Using your own domain for GitHub Pages? Add it here, e.g. ['github.io', 'thiep.example.com'].
+const VIEWER_HOSTS = ['github.io'];
+const isSite = VIEWER_HOSTS.some((h) => location.hostname === h || location.hostname.endsWith('.' + h));
+const isLocal = !isSite && (location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname));
+let role = isSite ? 'site' : isLocal ? 'local' : 'pending';   // site | local | pending | admin | guest
+let viewMode = 'edit';                      // edit | preview | card | none
+let currentPhoto = '', editingId = '', selectedId = '';
+let artifactApi = null, downloadsApi = null;
+const LS_SEL = 'thiep-sao-troi:selected', LS_EDIT = 'thiep-sao-troi:editing';
+const LS_SITE = 'thiep-sao-troi:site', LS_CARDS = 'thiep-sao-troi:cards';
+let siteUrl = '';
+const siteTried = {};
+function normSite(u) {
+  u = (u || '').trim();
+  if (!/^https:\/\/[^\s/]+/.test(u)) return '';
+  u = u.split('#')[0];
+  return u.endsWith('/') || /\.html?$/.test(u) ? u : u + '/';
+}
+// The address a card opens at: the recipient website when set, else this Claude page.
+function cardUrl(id) {
+  if (role === 'site') return location.origin + location.pathname + '#' + id;
+  return (siteUrl || BASE_URL) + '#' + id;
+}
+function cleanCard(c) {
+  if (!c || typeof c !== 'object') return null;
+  const out = {
+    name: String(c.name || '').slice(0, 40), day: +c.day, month: +c.month, year: +c.year,
+    from: String(c.from || '').slice(0, 40), wish: String(c.wish || '').slice(0, 600),
+    photo: validPhoto(c.photo), updated: +c.updated || 0,
+  };
+  return validate(out) ? null : out;
+}
+function persistLocal() {
+  try { localStorage.setItem(LS_CARDS, JSON.stringify(STATE.cards)); return true; }
+  catch { say('Bộ nhớ trình duyệt đã đầy. Xóa bớt thiệp cũ hoặc dùng hình nhỏ hơn.'); return false; }
+}
+function saveFile(filename, data, okMsg) {
+  const blob = data instanceof Blob ? data : new Blob([data], { type: 'application/json' });
+  if (downloadsApi) {
+    downloadsApi.save({ filename, data: blob }).then(() => say(okMsg),
+      (e) => say(e && e.code === 'declined' ? 'Đã hủy tải.' : 'Trang này chưa tải file được.'));
+    return;
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  say(okMsg);
+}
+const lsGet = (k) => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
+const lsSet = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch {} };
+const validPhoto = (p) => (typeof p === 'string' && p.startsWith('data:image/')) ? p : '';
+const cardOf = (id) => (id && Object.prototype.hasOwnProperty.call(STATE.cards, id)) ? STATE.cards[id] : null;
+const say = (msg) => { $('#saveStatus').textContent = msg; };
+
+const RESET = ':root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}';
+// Tags are assembled from pieces so this script never contains a literal page tag
+// (the publishing host would mistake one for the real end of the page).
+const T = (s) => '<' + s + '>';
+function buildDocument(state) {
+  const json = JSON.stringify(state).replace(/</g, '\\u003c');
+  const dataTag = T('script type="application/json" id="cards-data" data-keep') + json + T('/' + 'script');
+  const body = TEMPLATE.map((t) => t === null ? dataTag : t).join('\n');
+  return T('!doctype html') + T('html') + T('head') + T('meta charset=utf8')
+    + T('meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"')
+    + T('style') + RESET + T('/style') + T('/' + 'head') + T('bo' + 'dy') + body + T('/' + 'body') + T('/' + 'html');
+}
+if (isLocal) window.__buildDocument = buildDocument; // lets a local test check the saved page
+function makeId(name) {
+  const slug = plain(name || 'thiep').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24) || 'thiep';
+  let id;
+  do { id = `sn-${slug}-${Math.random().toString(36).slice(2, 6)}`; } while (cardOf(id));
+  return id;
+}
+async function compressImage(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+    const s = Math.min(1, 900 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', .82);
+  } finally { URL.revokeObjectURL(url); }
+}
+function fillForm(c) {
+  form.name.value = c.name || ''; form.day.value = c.day ? String(c.day) : ''; form.month.value = c.month ? String(c.month) : '';
+  form.year.value = c.year ? String(c.year) : ''; form.from.value = c.from || ''; form.wish.value = c.wish || '';
+}
+function restoreDraft() {
+  const d = loadDraft() || DEFAULTS;
+  fillForm(d); currentPhoto = validPhoto(d.photo);
+}
+function updateSaveLabel() {
+  const b = $('#saveBtn');
+  b.textContent = editingId && cardOf(editingId) ? 'Lưu thay đổi' : 'Lưu thiệp & tạo QR';
+  b.disabled = !(role === 'admin' || role === 'local');
+  b.title = role === 'pending' ? 'Đang kiểm tra quyền chỉnh sửa' : '';
+}
+
+async function detectRole() {
+  if (role === 'local' || role === 'site') return;
+  for (let i = 0; i < 30 && typeof window.claude?.use !== 'function'; i++) await new Promise((r) => setTimeout(r, 100));
+  if (typeof window.claude?.use !== 'function') { role = 'guest'; return; }
+  const [art, usr, dl] = await Promise.all([window.claude.use('artifact'), window.claude.use('user'), window.claude.use('downloads')]);
+  artifactApi = art; downloadsApi = dl;
+  const canEdit = usr ? ((await usr.canEdit()) || (await usr.isOwner())) : false;
+  role = art && canEdit ? 'admin' : 'guest';
+}
+
+function applyMode() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  const app = $('#app'), back = $('#backBtn');
+  // Recipient website: fetch cards/<id>.json once, then show it like any saved card.
+  if (role === 'site' && id && !cardOf(id) && !siteTried[id] && /^[a-z0-9-]{3,64}$/.test(id)) {
+    siteTried[id] = true;
+    viewMode = 'none'; app.classList.add('solo'); back.hidden = true;
+    $('#card').hidden = true; $('#notice').hidden = false; $('#noticeText').textContent = 'Đang mở thiệp…';
+    fetch(`cards/${id}.json`, { cache: 'no-cache' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((c) => { const ok = cleanCard(c); if (ok) STATE.cards[id] = ok; }, () => {})
+      .finally(applyMode);
+    return;
+  }
+  const card = cardOf(id);
+  // While the role is still being checked, show the editor and live preview as usual; a confirmed guest gets the notice.
+  const isAdmin = role === 'admin' || role === 'local' || role === 'pending';
+  if (card) {
+    viewMode = 'card';
+    fillForm(card); currentPhoto = validPhoto(card.photo);
+    app.classList.add('solo');
+    $('#card').hidden = false; $('#notice').hidden = true;
+    back.hidden = !isAdmin; back.textContent = '← Về trang quản lý';
+    document.title = card.name ? `Sinh nhật ${card.name}` : 'Thiệp Sao Trời';
+    last.sign = -1; render({ animate: true });
+    drawSmallQR(id, card);
+    return;
+  }
+  $('#footQr').hidden = true;
+  document.title = 'Thiệp Sao Trời';
+  if (isAdmin) {
+    if (viewMode === 'card' || viewMode === 'none') restoreDraft();
+    viewMode = 'edit';
+    app.classList.remove('solo'); back.hidden = true;
+    $('#card').hidden = false; $('#notice').hidden = true;
+    render({ animate: true });
+    renderSaved();
+    requestAnimationFrame(buildRuneFrame);
+  } else {
+    viewMode = 'none';
+    app.classList.add('solo'); back.hidden = true;
+    $('#card').hidden = true; $('#notice').hidden = false;
+    $('#noticeText').textContent = role === 'pending' ? 'Đang mở thiệp…'
+      : id ? 'Không tìm thấy thiệp này. Có thể đường link đã cũ hoặc thiệp đã bị xóa.'
+      : 'Hãy mở thiệp bằng mã QR hoặc đường link riêng bạn nhận được.';
+  }
+}
+function enterPreview() {
+  viewMode = 'preview';
+  $('#app').classList.add('solo');
+  const back = $('#backBtn'); back.hidden = false; back.textContent = '← Quay lại chỉnh sửa';
+  last.sign = -1; render({ animate: true });
+  document.documentElement.requestFullscreen?.().catch(() => {});
+  back.focus();
+}
+function exitSolo() {
+  if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+  if (viewMode === 'card') { location.hash = ''; return; }
+  viewMode = 'edit';
+  $('#app').classList.remove('solo'); $('#backBtn').hidden = true;
+  requestAnimationFrame(buildRuneFrame);
+  $('#viewBtn').focus();
+}
+
+async function publishState(next, busyMsg) {
+  if (role !== 'admin' || !artifactApi) {
+    say(role === 'local'
+      ? 'Bản mở trên máy chỉ để xem thử. Muốn lưu thiệp và tạo QR thật, mở trang qua link Claude của bạn.'
+      : 'Trang này chỉ để xem, bạn không có quyền lưu.');
+    return;
+  }
+  $('#saveBtn').disabled = true; say(busyMsg);
+  try {
+    await artifactApi.publish(buildDocument(next));
+    say('Đã lưu. Trang đang tải lại với thiệp mới…');
+  } catch (e) {
+    const code = e && e.code;
+    say(code === 'conflict' ? 'Trang vừa có bản mới hơn nên đang tải lại. Tải xong bạn bấm lưu lại nhé.'
+      : code === 'too_large' ? 'Trang đã quá nặng. Xóa bớt thiệp cũ hoặc dùng hình nhỏ hơn rồi lưu lại.'
+      : code === 'rate_limited' ? 'Lưu hơi dày. Đợi khoảng một phút rồi thử lại.'
+      : ['not_writer', 'not_granted', 'not_declared', 'consent_required', 'capability_disabled', 'capability_removed'].includes(code)
+        ? 'Trang này chỉ để xem, bạn không có quyền lưu.'
+      : 'Chưa lưu được vì lỗi kết nối. Thử lại sau ít phút.');
+    updateSaveLabel();
+  }
+}
+async function saveCard() {
+  const v = readForm(), err = validate(v);
+  if (err) { say(err); form.day.focus(); return; }
+  const wasEditing = !!cardOf(editingId);
+  const id = wasEditing ? editingId : makeId(v.name);
+  const rec = { name: v.name, day: v.day, month: v.month, year: v.year, from: v.from, wish: v.wish, photo: currentPhoto, updated: Date.now() };
+  lsSet(LS_SEL, id); lsSet(LS_EDIT, id);
+  if (role === 'local') {
+    STATE.cards[id] = rec;
+    if (!persistLocal()) { delete STATE.cards[id]; return; }
+    selectedId = id; editingId = id;
+    updateSaveLabel(); renderSaved();
+    say('Đã lưu trên máy này. Bấm “Tải file thiệp (.json)” rồi đưa file lên thư mục cards/ trên GitHub.');
+    return;
+  }
+  const next = JSON.parse(JSON.stringify(STATE));
+  next.cards[id] = rec;
+  next.settings = { ...(next.settings || {}), siteUrl };
+  await publishState(next, wasEditing ? 'Đang lưu thay đổi…' : 'Đang lưu thiệp…');
+}
+function deleteCard(id) {
+  if (selectedId === id) { lsSet(LS_SEL, ''); }
+  if (editingId === id) { lsSet(LS_EDIT, ''); }
+  if (role === 'local') {
+    delete STATE.cards[id]; persistLocal();
+    if (selectedId === id) selectedId = '';
+    if (editingId === id) { editingId = ''; updateSaveLabel(); }
+    renderSaved(); say('Đã xóa thiệp trên máy này. Nhớ xóa cả file .json trên GitHub nếu đã đưa lên.');
+    return;
+  }
+  const next = JSON.parse(JSON.stringify(STATE));
+  delete next.cards[id];
+  publishState(next, 'Đang xóa thiệp…');
+}
+function editCard(id) {
+  const c = cardOf(id); if (!c) return;
+  fillForm(c); currentPhoto = validPhoto(c.photo);
+  editingId = id; selectedId = id; lsSet(LS_EDIT, id); lsSet(LS_SEL, id);
+  updateSaveLabel(); say(`Đang sửa thiệp của ${c.name || 'người nhận'}. Bấm “Lưu thay đổi” khi xong.`);
+  render({ animate: true }); renderSaved();
+  form.name.focus();
+}
+function newCard() {
+  editingId = ''; selectedId = ''; lsSet(LS_EDIT, ''); lsSet(LS_SEL, '');
+  fillForm({}); currentPhoto = '';
+  updateSaveLabel(); say('');
+  render(); renderSaved();
+  form.name.focus();
+}
+
+function renderSaved() {
+  const list = $('#savedList');
+  list.innerHTML = '';
+  const ids = Object.keys(STATE.cards).sort((a, b) => (STATE.cards[b].updated || 0) - (STATE.cards[a].updated || 0));
+  $('#savedEmpty').textContent = ids.length ? ''
+    : 'Chưa có thiệp nào. Điền thông tin rồi bấm “Lưu thiệp & tạo QR”.';
+  const mk = (label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn link'; b.textContent = label; b.addEventListener('click', fn); return b; };
+  for (const id of ids) {
+    const c = STATE.cards[id];
+    const li = document.createElement('li');
+    li.classList.toggle('on', id === selectedId);
+    const who = document.createElement('span'); who.className = 'who'; who.textContent = c.name || 'Không tên';
+    const when = document.createElement('span'); when.className = 'when2';
+    when.textContent = `${String(c.day).padStart(2, '0')}/${String(c.month).padStart(2, '0')}/${c.year}${id === editingId ? ' · đang sửa' : ''}`;
+    const acts = document.createElement('div'); acts.className = 'acts';
+    const del = mk('Xóa', () => {
+      if (del.dataset.arm) { deleteCard(id); return; }
+      del.dataset.arm = '1'; del.textContent = 'Bấm lần nữa để xóa';
+      setTimeout(() => { delete del.dataset.arm; del.textContent = 'Xóa'; }, 4000);
+    });
+    acts.append(mk('Mã QR', () => { selectedId = id; lsSet(LS_SEL, id); renderSaved(); }), mk('Sửa', () => editCard(id)), del);
+    li.append(who, acts, when);
+    list.append(li);
+  }
+  updateQRBox();
+}
+
+/* ═════════ QR code, styled by the birth date ═════════ */
+const QR_THEME = {
+  xuan: { frameA: '#f2bfcb', frameB: '#fff3ec', ink: '#3a1825', dim: '#7a4a5c', line: 'rgba(58,24,37,.28)', dot: '#3a1825', eye: '#a8264f', panel: '#fffdfb' },
+  ha:   { frameA: '#a3d3e3', frameB: '#f4faee', ink: '#0f2636', dim: '#47616f', line: 'rgba(15,38,54,.25)', dot: '#0f2636', eye: '#b52d16', panel: '#fffdfb' },
+  thu:  { frameA: '#e8a76d', frameB: '#fdebd2', ink: '#301707', dim: '#6e4223', line: 'rgba(48,23,7,.28)', dot: '#301707', eye: '#8a3510', panel: '#fffdfb' },
+  dong: { frameA: '#1d2b4a', frameB: '#3a5180', ink: '#f5f8fd', dim: '#c9d5ea', line: 'rgba(245,248,253,.3)', dot: '#1a2747', eye: '#3d5f95', panel: '#fffdfb' },
+};
+function cardInfo(c) {
+  const sign = SIGNS[signIndex(c.month, c.day)], sk = seasonKey(c.month);
+  const cc = canChi(solarToLunar(c.day, c.month, c.year).year);
+  return { sign, sk, season: SEASONS[sk], cc, mon: MONTHS[c.month - 1] };
+}
+function qrMatrix(text) {
+  if (typeof window.qrcode !== 'function') return null;
+  const q = window.qrcode(0, 'H'); q.addData(text); q.make();
+  return { n: q.getModuleCount(), dark: (r, c) => q.isDark(r, c) };
+}
+function rrect(ctx, x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+const spacing = (ctx, v) => { if ('letterSpacing' in ctx) ctx.letterSpacing = v; };
+function fontsFor(info) {
+  if (!document.fonts) return Promise.resolve();
+  return Promise.allSettled([
+    document.fonts.load('italic 500 64px "Cormorant Garamond"'),
+    document.fonts.load('500 20px "Be Vietnam Pro"'),
+    document.fonts.load('40px "Noto Sans Symbols"', info.sign.g),
+    document.fonts.load('16px "Noto Sans Runic"', 'ᚠᚢᚦ'),
+    document.fonts.load('700 34px "Noto Serif TC"', info.cc.chi.han),
+  ]);
+}
+// Dots for data, rounded eyes in the season accent, a zodiac emblem with the birthstone in the centre.
+function drawQRCode(ctx, m, x, y, size, th, info) {
+  const n = m.n, cell = size / n, mid = n / 2, rEmb = n * .12;
+  const inEye = (r, c) => (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7);
+  ctx.fillStyle = th.dot;
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+    if (!m.dark(r, c) || inEye(r, c)) continue;
+    if (Math.hypot(c + .5 - mid, r + .5 - mid) < rEmb + .9) continue;
+    // Soft rounded squares: small round dots look nice but many phone scanners fail to read them.
+    const s = cell * .9, o = (cell - s) / 2;
+    rrect(ctx, x + c * cell + o, y + r * cell + o, s, s, s * .32); ctx.fill();
+  }
+  for (const [r0, c0] of [[0, 0], [0, n - 7], [n - 7, 0]]) {
+    const ex = x + c0 * cell, ey = y + r0 * cell;
+    ctx.fillStyle = th.eye; rrect(ctx, ex, ey, 7 * cell, 7 * cell, 2.2 * cell); ctx.fill();
+    ctx.fillStyle = th.panel; rrect(ctx, ex + cell, ey + cell, 5 * cell, 5 * cell, 1.5 * cell); ctx.fill();
+    ctx.fillStyle = th.dot; rrect(ctx, ex + 2 * cell, ey + 2 * cell, 3 * cell, 3 * cell, cell); ctx.fill();
+  }
+  const cx = x + size / 2, cy = y + size / 2, R = rEmb * cell;
+  ctx.fillStyle = th.eye; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.2832); ctx.fill();
+  ctx.strokeStyle = th.panel; ctx.lineWidth = Math.max(1.5, cell * .35);
+  ctx.beginPath(); ctx.arc(cx, cy, R - cell * .75, 0, 6.2832); ctx.stroke();
+  ctx.fillStyle = '#fffaf2'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = `${Math.round(R * 1.05)}px "Noto Sans Symbols", "Segoe UI Symbol", sans-serif`;
+  ctx.fillText(info.sign.g + '︎', cx, cy + R * .04);
+  ctx.save(); ctx.translate(cx, cy + R); ctx.rotate(Math.PI / 4);
+  const s = cell * 1.5;
+  ctx.fillStyle = info.mon.color; ctx.strokeStyle = th.panel; ctx.lineWidth = cell * .4;
+  ctx.fillRect(-s / 2, -s / 2, s, s); ctx.strokeRect(-s / 2, -s / 2, s, s);
+  ctx.restore();
+  ctx.textBaseline = 'alphabetic';
+}
+async function drawQRCard(cv, url, c) {
+  const info = cardInfo(c), th = QR_THEME[info.sk], m = qrMatrix(url);
+  await fontsFor(info);
+  const W = 720, H = 1000, ctx = cv.getContext('2d');
+  cv.width = W; cv.height = H;
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, th.frameB); g.addColorStop(1, th.frameA);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = th.line; ctx.lineWidth = 1.5; rrect(ctx, 22, 22, W - 44, H - 44, 30); ctx.stroke();
+  ctx.lineWidth = 1; rrect(ctx, 31, 31, W - 62, H - 62, 22); ctx.stroke();
+  ctx.textAlign = 'center';
+  spacing(ctx, '5px'); ctx.fillStyle = th.dim; ctx.font = '500 17px "Be Vietnam Pro", system-ui, sans-serif';
+  ctx.fillText(`THIỆP SINH NHẬT · ${info.season.vi.toUpperCase()}`, W / 2, 96);
+  spacing(ctx, '0px'); ctx.fillStyle = th.ink;
+  const nm = c.name || 'Người thương';
+  let fs = 68;
+  do { ctx.font = `italic 500 ${fs}px "Cormorant Garamond", Georgia, serif`; fs -= 2; } while (ctx.measureText(nm).width > W - 140 && fs > 28);
+  ctx.fillText(nm, W / 2, 172);
+  spacing(ctx, '6px'); ctx.font = '500 19px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = th.dim;
+  ctx.fillText(`${String(c.day).padStart(2, '0')} · ${String(c.month).padStart(2, '0')} · ${c.year}`, W / 2, 214);
+  spacing(ctx, '0px');
+  const size = 456, px = (W - size) / 2, py = 272;
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.14)'; ctx.shadowBlur = 26; ctx.shadowOffsetY = 6;
+  ctx.fillStyle = th.panel; rrect(ctx, px - 30, py - 30, size + 60, size + 60, 30); ctx.fill(); ctx.restore();
+  if (m) drawQRCode(ctx, m, px, py, size, th, info);
+  else { ctx.fillStyle = th.dot; ctx.font = '18px "Be Vietnam Pro", sans-serif'; ctx.fillText('Chưa tải được bộ tạo mã QR', W / 2, py + size / 2); }
+  const y1 = py + size + 90;
+  ctx.fillStyle = th.ink; ctx.font = '500 21px "Be Vietnam Pro", system-ui, sans-serif';
+  ctx.fillText(`${info.sign.vi}  ·  ${info.cc.can} ${info.cc.chi.vi}  ·  ${info.mon.gem}`, W / 2, y1);
+  const y2 = y1 + 62;
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = th.ink; ctx.font = '34px "Noto Sans Symbols", "Segoe UI Symbol", sans-serif';
+  ctx.fillText(info.sign.g + '︎', W / 2 - 78, y2);
+  ctx.save(); ctx.translate(W / 2, y2); ctx.rotate(-.07);
+  ctx.fillStyle = '#b3392c'; rrect(ctx, -28, -28, 56, 56, 6); ctx.fill();
+  ctx.strokeStyle = 'rgba(246,232,216,.8)'; ctx.lineWidth = 1.5; rrect(ctx, -23, -23, 46, 46, 4); ctx.stroke();
+  ctx.fillStyle = '#f6e8d8'; ctx.font = '700 32px "Noto Serif TC", "PMingLiU", serif'; ctx.fillText(info.cc.chi.han, 0, 2);
+  ctx.restore();
+  ctx.save(); ctx.translate(W / 2 + 78, y2); ctx.rotate(Math.PI / 4);
+  ctx.fillStyle = info.mon.color; ctx.strokeStyle = th.ink; ctx.lineWidth = 1.2;
+  ctx.fillRect(-11, -11, 22, 22); ctx.strokeRect(-11, -11, 22, 22); ctx.restore();
+  ctx.textBaseline = 'alphabetic';
+  spacing(ctx, '6px'); ctx.fillStyle = th.dim; ctx.font = '17px "Noto Sans Runic", "Segoe UI Historic", sans-serif';
+  ctx.fillText(toRunes(nm), W / 2, H - 60);
+  spacing(ctx, '0px');
+}
+async function drawSmallQR(id, c) {
+  const m = qrMatrix(cardUrl(id));
+  if (!m) { $('#footQr').hidden = true; return; }
+  const info = cardInfo(c), th = QR_THEME[info.sk], cv = $('#qrSmall'), ctx = cv.getContext('2d');
+  await fontsFor(info);
+  ctx.clearRect(0, 0, 320, 320);
+  ctx.fillStyle = th.panel; rrect(ctx, 0, 0, 320, 320, 28); ctx.fill();
+  drawQRCode(ctx, m, 24, 24, 272, th, info);
+  $('#footQr').hidden = false;
+}
+let qrTimer = 0;
+function scheduleQR() { clearTimeout(qrTimer); qrTimer = setTimeout(updateQRBox, 350); }
+async function updateQRBox() {
+  const box = $('#qrBox');
+  const saved = cardOf(selectedId);
+  let c = saved;
+  if (!c) { const v = readForm(); if (validate(v)) { box.hidden = true; return; } c = v; }
+  box.hidden = false;
+  const url = saved ? cardUrl(selectedId) : '';
+  $('#qrLink').textContent = saved ? url : 'Lưu thiệp để có đường link riêng.';
+  $('#qrState').textContent = !saved ? 'Bản xem trước: thiệp chưa lưu nên mã này chưa mở được.'
+    : siteUrl ? `Mã QR của thiệp gửi ${c.name || 'người nhận'}, dẫn tới web người nhận. Nhớ đưa file ${selectedId}.json lên thư mục cards/ thì mã mới mở được.`
+    : `Mã QR của thiệp gửi ${c.name || 'người nhận'}, dẫn tới trang Claude này. Điền địa chỉ web GitHub ở trên để mã dẫn sang web người nhận.`;
+  $('#copyLink').hidden = !saved; $('#openCard').hidden = !saved; $('#saveJson').hidden = !saved;
+  if (saved) $('#openCard').href = url;
+  await drawQRCard($('#qrCanvas'), saved ? url : cardUrl('sn-xem-truoc'), c);
+}
+
+function setupAdmin() {
+  if (role === 'local') {
+    try {
+      const saved = JSON.parse(localStorage.getItem(LS_CARDS) || '{}');
+      for (const [k, c] of Object.entries(saved)) { const ok = cleanCard(c); if (ok) STATE.cards[k] = ok; }
+    } catch {}
+  }
+  siteUrl = normSite(lsGet(LS_SITE)) || normSite(STATE.settings && STATE.settings.siteUrl);
+  const siteInput = $('#siteUrl');
+  siteInput.value = siteUrl;
+  siteInput.addEventListener('change', () => {
+    const v = siteInput.value.trim();
+    const n = normSite(v);
+    $('#siteHint').textContent = v && !n ? 'Địa chỉ cần bắt đầu bằng https://, ví dụ https://ten-ban.github.io/thiep/'
+      : 'Mã QR sẽ dẫn tới địa chỉ này. Để trống thì dẫn tới trang Claude.';
+    siteInput.setAttribute('aria-invalid', v && !n ? 'true' : 'false');
+    if (v && !n) return;
+    siteUrl = n; siteInput.value = n; lsSet(LS_SITE, n);
+    updateQRBox();
+  });
+  $('#saveJson').addEventListener('click', () => {
+    const c = cardOf(selectedId); if (!c) return;
+    saveFile(`${selectedId}.json`, JSON.stringify(c), `Đã tải ${selectedId}.json. Đưa file này vào thư mục cards/ trên GitHub.`);
+  });
+  editingId = cardOf(lsGet(LS_EDIT)) ? lsGet(LS_EDIT) : '';
+  selectedId = cardOf(lsGet(LS_SEL)) ? lsGet(LS_SEL) : '';
+  $('#saveBtn').addEventListener('click', saveCard);
+  $('#newBtn').addEventListener('click', newCard);
+  $('#photo').addEventListener('change', async (e) => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    if (!f.type.startsWith('image/')) { $('#photoHint').textContent = 'Chỉ nhận file hình (JPG, PNG, WebP).'; return; }
+    try {
+      currentPhoto = await compressImage(f);
+      $('#photoHint').textContent = 'Hình được tự thu nhỏ trước khi lưu vào thiệp.';
+      render();
+    } catch {
+      $('#photoHint').textContent = 'Không đọc được hình này. Thử hình JPG hoặc PNG khác nhé.';
+    }
+  });
+  $('#photoClear').addEventListener('click', () => { currentPhoto = ''; render(); });
+  $('#copyLink').addEventListener('click', () => {
+    const text = $('#qrLink').textContent;
+    const pick = () => { const r = document.createRange(); r.selectNodeContents($('#qrLink')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); say('Đã chọn sẵn link, bấm Ctrl+C để sao chép.'); };
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(() => say('Đã sao chép link thiệp.'), pick);
+    else pick();
+  });
+  $('#saveQR').addEventListener('click', () => {
+    const name = `qr-${selectedId || 'xem-truoc'}.png`;
+    $('#qrCanvas').toBlob(async (blob) => {
+      if (!blob) return;
+      if (downloadsApi) {
+        try { await downloadsApi.save({ filename: name, data: blob }); say('Đã tải mã QR.'); }
+        catch (e) { say(e && e.code === 'declined' ? 'Đã hủy tải.' : 'Trang này chưa tải file được. Bạn có thể chụp màn hình mã QR.'); }
+      } else {
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+        document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      }
+    }, 'image/png');
+  });
+  window.addEventListener('hashchange', applyMode);
+  updateSaveLabel();
+  applyMode();
+  detectRole().then(() => {
+    updateSaveLabel();
+    if (viewMode === 'card') $('#backBtn').hidden = role !== 'admin';
+    else if (role === 'guest') applyMode();
+    else renderSaved();
+  });
+}
+
+/* ═════════ Wire up ═════════ */
+function init() {
+  const draft = loadDraft() || DEFAULTS;
+  Object.keys(form).forEach((k) => { form[k].value = draft[k] ?? DEFAULTS[k]; });
+  currentPhoto = validPhoto(draft.photo);
+  buildWheel();
+  render({ animate: true });
+  buildRuneFrame();
+  new ResizeObserver(() => buildRuneFrame()).observe(frame);
+  new ResizeObserver(() => { sizeSky(); sizeTree(); }).observe(stage);
+  sizeSky();
+  sizeTree();
+  if (!reduce) sky.raf = requestAnimationFrame(loop);
+
+  let t;
+  Object.values(form).forEach((f) => f.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => render(), f === form.name || f === form.wish || f === form.from ? 0 : 120); }));
+  form.month.addEventListener('change', () => render());
+  $('#form').addEventListener('submit', (e) => e.preventDefault());
+
+  $('#suggest').addEventListener('click', () => {
+    wishIdx = (wishIdx + 1) % WISHES.length;
+    const n = form.name.value.trim() || 'bạn';
+    form.wish.value = WISHES[wishIdx].replaceAll('{name}', n);
+    render();
+  });
+  $('#replayBtn').addEventListener('click', () => { last.sign = -1; render({ animate: true }); });
+
+  $('#viewBtn').addEventListener('click', enterPreview);
+  $('#backBtn').addEventListener('click', exitSolo);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && viewMode === 'preview') exitSolo(); });
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && viewMode === 'preview') exitSolo(); });
+  setupAdmin();
+  document.addEventListener('visibilitychange', () => {
+    if (reduce) return;
+    if (document.hidden) cancelAnimationFrame(sky.raf);
+    else { sky.last = 0; sky.raf = requestAnimationFrame(loop); }
+  });
+  if (document.fonts) document.fonts.ready.then(() => buildRuneFrame());
+}
+init();
+})();
+</script>
+</body>
+</html>
