@@ -39,6 +39,7 @@
   --st-fg: #f5f8fd;
   --st-dim: #cdd8ea;
   --st-panel: rgba(26, 38, 66, .6);
+  --letter-accent: #3d5f95;
 
   --f-display: 'Cormorant Garamond', 'Iowan Old Style', 'Times New Roman', serif;
   --f-body: 'Be Vietnam Pro', 'Segoe UI', system-ui, sans-serif;
@@ -52,10 +53,10 @@
 @property --st-dim { syntax: '<color>'; inherits: true; initial-value: #c9d4e6; }
 @property --st-panel { syntax: '<color>'; inherits: true; initial-value: rgba(30, 44, 74, .5); }
 /* Season palettes for the card: sky gradient (b = top, a = bottom), text, dim text, accent, reading panel. */
-.app[data-season="xuan"] { --sky-a: #efb7c4; --sky-b: #fff2ea; --season: #a8264f; --st-fg: #3a1825; --st-dim: #6e4152; --st-panel: rgba(255, 246, 242, .72); }
-.app[data-season="ha"]   { --sky-a: #8fcbe0; --sky-b: #f3f9ea; --season: #b52d16; --st-fg: #0f2636; --st-dim: #3c5a6b; --st-panel: rgba(246, 251, 250, .72); }
-.app[data-season="thu"]  { --sky-a: #e2995c; --sky-b: #fbe8cc; --season: #8a3510; --st-fg: #301707; --st-dim: #66391c; --st-panel: rgba(255, 244, 228, .72); }
-.app[data-season="dong"] { --sky-a: #24365a; --sky-b: #7d96bf; --season: #e6eefc; --st-fg: #f5f8fd; --st-dim: #cdd8ea; --st-panel: rgba(26, 38, 66, .6); }
+.app[data-season="xuan"] { --sky-a: #efb7c4; --sky-b: #fff2ea; --season: #a8264f; --st-fg: #3a1825; --st-dim: #6e4152; --st-panel: rgba(255, 246, 242, .72); --letter-accent: #a8264f; }
+.app[data-season="ha"]   { --sky-a: #8fcbe0; --sky-b: #f3f9ea; --season: #b52d16; --st-fg: #0f2636; --st-dim: #3c5a6b; --st-panel: rgba(246, 251, 250, .72); --letter-accent: #b52d16; }
+.app[data-season="thu"]  { --sky-a: #e2995c; --sky-b: #fbe8cc; --season: #8a3510; --st-fg: #301707; --st-dim: #66391c; --st-panel: rgba(255, 244, 228, .72); --letter-accent: #8a3510; }
+.app[data-season="dong"] { --sky-a: #24365a; --sky-b: #7d96bf; --season: #e6eefc; --st-fg: #f5f8fd; --st-dim: #cdd8ea; --st-panel: rgba(26, 38, 66, .6); --letter-accent: #3d5f95; }
 
 [hidden] { display: none !important; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -343,17 +344,94 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   max-width: 34ch;
   text-wrap: pretty;
 }
-.wish-card {
+/* ───────── Letter scene: envelope, letter, the year's animal and the zodiac ─────────
+   Stacking inside the scene: animal head 1 · envelope back 1 · open flap 1 · paper 2 ·
+   paws + star holder 3 · envelope front 4 · closed flap 5 · coil 5 · wax seal 6.
+   The animal svg is 200×140 with the paper's top edge at y=118, so it sits 40px above the paper. */
+.letter-scene {
+  --head: 86px;
+  --mw: 220px;
+  --sh: 120px;
+  --env: color-mix(in srgb, var(--season) 16%, #f3e6d0);
+  --env-dark: color-mix(in srgb, var(--env) 82%, #3b2b23);
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 540px);
+  justify-self: center;
   display: grid;
-  gap: 10px;
-  padding: 18px 22px 18px 20px;
-  background: var(--st-panel);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border-left: 2px solid var(--season);
-  border-radius: 2px 6px 6px 2px;
-  max-width: 46ch;
+  padding-top: var(--head);
+  transition: padding-top .8s var(--ease) .3s;
 }
+.paper-wrap { position: relative; z-index: 2; display: grid; grid-template-rows: 1fr; transition: grid-template-rows 1s var(--ease) .35s; }
+.paper-clip { min-height: 0; overflow: hidden; padding: 0 24px; }
+.paper {
+  background:
+    repeating-linear-gradient(180deg, transparent 0 33px, rgba(110, 80, 50, .1) 33px 34px) 0 58px / 100% auto no-repeat,
+    #fffaf1;
+  color: #2b211b;
+  border-radius: 4px 4px 0 0;
+  padding: 26px 26px 70px;
+  box-shadow: 0 -4px 22px rgba(40, 25, 15, .14);
+  display: grid;
+  gap: 12px;
+}
+.paper-to { margin: 0; font-family: var(--f-display); font-style: italic; font-size: 1.25rem; color: var(--letter-accent); }
+.paper .wish { color: #2b211b; max-width: none; }
+.paper .wish::first-letter { color: var(--letter-accent); }
+.paper .signature { color: #6b5848; text-align: right; }
+
+.mascot { position: absolute; top: calc(var(--head) - var(--mw) * .59); left: 50%; width: var(--mw); height: auto; margin-left: calc(var(--mw) / -2); overflow: visible; transition: opacity .6s ease .95s, transform .8s var(--ease) .95s; }
+.mascot.m-back { z-index: 1; }
+.mascot.m-front { z-index: 3; }
+.star-holder { position: absolute; z-index: 3; width: var(--sh); height: var(--sh); right: calc(24px - var(--sh) * .1); top: calc(var(--head) - var(--sh) * .9); overflow: visible; transition: opacity .7s ease 1.2s, transform .8s var(--ease) 1.2s; }
+.star-holder .sl { stroke: color-mix(in srgb, var(--el) 70%, var(--st-fg)); stroke-width: 1.3; fill: none; stroke-linecap: round; }
+.star-holder .sl.dot { stroke-dasharray: 1 4; }
+.star-holder .st { fill: color-mix(in srgb, var(--el) 60%, var(--st-fg)); }
+.star-holder .glow { fill: var(--el); opacity: .35; }
+/* The coil is drawn twice: behind the paper (hidden where the paper covers it) and, around the envelope only, in front. */
+.coil { position: absolute; z-index: 5; top: calc(var(--head) - 18px); left: -16px; width: calc(100% + 32px); height: calc(100% - var(--head) - 8px); overflow: visible; pointer-events: none; transition: opacity .8s ease .9s, transform 1s var(--ease) .9s; }
+.coil.coil-back { z-index: 1; }
+.coil[hidden] { display: none; }
+
+.envelope { position: relative; aspect-ratio: 1.75; margin-top: -58px; perspective: 900px; transition: margin-top .8s var(--ease) .3s; }
+.env-back { position: absolute; inset: 0; z-index: 1; background: var(--env-dark); border-radius: 6px; }
+.env-front {
+  position: absolute; inset: 0; z-index: 4; border-radius: 0 0 6px 6px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--env) 92%, #fff), var(--env));
+  clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
+  display: grid; align-items: end; justify-items: center; padding-bottom: 9%;
+}
+.env-name { font-family: var(--f-display); font-style: italic; font-size: 1.35rem; color: #4a382c; opacity: 0; transition: opacity .4s; }
+.env-flap {
+  position: absolute; left: 0; right: 0; top: 0; height: 56%; z-index: 1;
+  background: linear-gradient(180deg, var(--env-dark), color-mix(in srgb, var(--env) 90%, #3b2b23));
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top center; transform: rotateX(180deg);
+  transition: transform .6s var(--ease), z-index 0s linear .3s;
+}
+.wax {
+  position: absolute; z-index: 6; left: 50%; top: 56%; width: 58px; height: 58px; margin: -29px 0 0 -29px;
+  border-radius: 50%; border: 0; padding: 0; cursor: pointer;
+  background: radial-gradient(circle at 35% 30%, #d4574a, #9e2b22 70%);
+  box-shadow: 0 0 0 4px rgba(158, 43, 34, .35), 0 4px 10px rgba(0, 0, 0, .25);
+  color: #fbe9dc; font-family: var(--f-sym); font-size: 28px; line-height: 58px;
+  opacity: 0; transform: scale(.6); pointer-events: none; transition: opacity .35s, transform .35s;
+}
+.open-hint { margin: 12px 0 0; text-align: center; font-size: 12.5px; color: var(--muted); opacity: 0; transition: opacity .4s; }
+
+/* Closed: only the sealed envelope with the recipient's name. */
+.letter-scene:not(.open) { padding-top: 0; transition-delay: 0s; }
+.letter-scene:not(.open) .paper-wrap { grid-template-rows: 0fr; transition-delay: 0s; }
+.letter-scene:not(.open) .envelope { margin-top: 0; transition-delay: 0s; }
+.letter-scene:not(.open) .env-flap { transform: rotateX(0deg); z-index: 5; transition-delay: 0s, 0s; }
+.letter-scene:not(.open) .wax { opacity: 1; transform: none; pointer-events: auto; }
+.letter-scene:not(.open) .env-name,
+.letter-scene:not(.open) .open-hint { opacity: 1; }
+.letter-scene:not(.open) .mascot,
+.letter-scene:not(.open) .star-holder { opacity: 0; transform: translateY(36px); transition-delay: 0s; }
+.letter-scene:not(.open) .coil { opacity: 0; transform: scale(.94); transition-delay: 0s; }
+.wax:hover { transform: scale(1.06); }
+.wax:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .wish {
   font-family: var(--f-display);
   font-size: 1.32rem;
@@ -503,13 +581,44 @@ a.btn { text-decoration: none; display: inline-block; color: var(--paper); }
   .cell:nth-child(3) { border-left: 0; }
   .cell:nth-child(n+3) { border-top: 1px solid color-mix(in srgb, var(--season) 18%, transparent); }
 }
-@container (max-width: 460px) {
-  .card { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); gap: 28px; }
-  .almanac { grid-template-columns: minmax(0, 1fr); }
-  .cell { border-left: 0; }
-  .cell + .cell { border-top: 1px solid color-mix(in srgb, var(--season) 18%, transparent); }
-  .age .num { font-size: 3.4rem; }
-  .wish { font-size: 1.2rem; }
+/* Phone: one tight column — name and age, a smaller wheel, the letter, then a compact 2×2 almanac. */
+@container (max-width: 560px) {
+  .card { padding-block: 20px 32px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); gap: 26px; }
+  .meta { font-size: 10px; letter-spacing: .16em; padding-bottom: 10px; }
+  /* Name and age on the left, a small zodiac wheel on the right, so the letter starts near the top. */
+  .hero { grid-template-columns: minmax(0, 1fr) 132px; gap: 10px 12px; align-items: start; }
+  .hero-text { gap: 10px; }
+  .wheel-wrap { order: 0; max-width: 132px; margin-top: 26px; }
+  .greet { font-size: 1.05rem; }
+  .name { font-size: clamp(2.1rem, 10.5cqi, 2.9rem); }
+  .name-runes { font-size: 12px; letter-spacing: .25em; }
+  .age-row { gap: 10px 12px; }
+  .age .num { font-size: 2.5rem; }
+  .age .unit { font-size: 1.05rem; }
+  .when { font-size: 10.5px; padding-left: 10px; letter-spacing: .1em; }
+  .when small { font-size: 11px; }
+  .seal { width: 40px; height: 40px; font-size: 24px; }
+  .sign-line { grid-column: 1 / -1; font-size: 1.05rem; max-width: none; }
+  .letter-scene { --head: 64px; --mw: 160px; --sh: 92px; }
+  .paper-clip { padding: 0 14px; }
+  .paper { padding: 20px 18px 62px; }
+  .paper-to { font-size: 1.12rem; }
+  .wish { font-size: 1.14rem; line-height: 1.5; }
+  .signature { font-size: 1.05rem; }
+  .env-name { font-size: 1.12rem; }
+  .wax { width: 50px; height: 50px; margin: -25px 0 0 -25px; line-height: 50px; font-size: 24px; }
+  .almanac { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cell { padding: 14px 12px 16px; grid-template-rows: auto 40px auto 1fr; gap: 6px; }
+  .cell:nth-child(3) { border-left: 0; }
+  .cell:nth-child(n+3) { border-top: 1px solid color-mix(in srgb, var(--season) 18%, transparent); }
+  .cell .k { font-size: 9.5px; letter-spacing: .14em; }
+  .cell .t { font-size: 1.15rem; }
+  .cell .d { font-size: 11.5px; line-height: 1.45; }
+  .big-glyph { font-size: 32px; }
+  .seal.small { width: 38px; height: 38px; font-size: 22px; }
+  .gem { width: 40px; height: 36px; }
+  .season-icon { width: 36px; height: 36px; }
+  .foot { flex-direction: column; align-items: flex-start; gap: 10px; }
 }
 
 /* Narrow screens: stack */
@@ -669,15 +778,36 @@ a.btn { text-decoration: none; display: inline-block; color: var(--paper); }
               <div class="seal" id="sealHero" title=""></div>
             </div>
             <p class="sign-line" id="signLine"></p>
-            <div class="wish-card">
-              <p class="wish" id="wishOut"></p>
-              <p class="signature" id="sigOut"></p>
-            </div>
           </div>
 
           <div class="wheel-wrap">
             <svg class="wheel" id="wheel" viewBox="-10 -10 420 420" role="img" aria-label="Vòng hoàng đạo"></svg>
           </div>
+        </section>
+
+        <!-- The wish: a letter slid out of an envelope, held up by the year's animal and the zodiac constellation. -->
+        <section class="letter-scene open" id="letterScene" aria-label="Thư chúc mừng">
+          <svg class="coil" id="coil" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <svg class="coil coil-back" id="coilBack" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <svg class="mascot m-back" id="mascotBack" viewBox="0 0 200 140" aria-hidden="true"></svg>
+          <svg class="star-holder" id="starHolder" viewBox="0 0 120 120" aria-hidden="true"></svg>
+          <div class="paper-wrap">
+            <div class="paper-clip">
+              <div class="paper">
+                <p class="paper-to" id="paperTo"></p>
+                <p class="wish" id="wishOut"></p>
+                <p class="signature" id="sigOut"></p>
+              </div>
+            </div>
+          </div>
+          <svg class="mascot m-front" id="mascotFront" viewBox="0 0 200 140" aria-hidden="true"></svg>
+          <div class="envelope" id="envelope">
+            <div class="env-back"></div>
+            <div class="env-front"><span class="env-name" id="envName"></span></div>
+            <div class="env-flap"></div>
+            <button type="button" class="wax" id="wax" aria-label="Mở thư"><span id="waxGlyph"></span></button>
+          </div>
+          <p class="open-hint" id="openHint">Chạm vào con dấu để mở thư</p>
         </section>
 
         <section class="almanac" aria-label="Lá số ngày sinh">
@@ -1411,6 +1541,8 @@ function render(opts = {}) {
   const sealTitle = `Tuổi ${cc.chi.vi} (${cc.chi.animal}), năm ${cc.can} ${cc.chi.vi}`;
   ['#sealHero', '#sealCell'].forEach((s) => { const e = $(s); e.textContent = cc.chi.han; e.title = sealTitle; e.setAttribute('aria-label', sealTitle); e.setAttribute('role', 'img'); });
   $('#signLine').textContent = sign.line;
+  renderLetter(sign, cc, name, CHI.indexOf(cc.chi));
+  if (opts.animate) playLetter();
 
   $('#aGlyph').textContent = sign.g + '︎';
   $('#aSign').innerHTML = `${esc(sign.vi)} <i>${esc(sign.la)}</i>`;
@@ -1438,6 +1570,153 @@ function render(opts = {}) {
   ].map(([k, val]) => `<dt>${k}</dt><dd>${esc(val)}</dd>`).join('');
   if (viewMode === 'edit') scheduleQR();
 }
+
+/* ═════════ The year's animal holding the letter ═════════
+   Each animal peeks over the top edge of the letter (y = 118 in a 200×140 box) with two paws on the paper.
+   Dragon and snake also wrap their body around the whole letter. Drawn as soft line art, eyes closed and smiling. */
+const INK = '#3b2b23';
+// Mirror a shape to the other side of the face (x → 200 - x).
+const both = (s) => s + `<g transform="translate(200 0) scale(-1 1)">${s}</g>`;
+function face({ ey = 84, ex = 16, mouth } = {}) {
+  const eye = (cx) => `<path d="M${cx - 6} ${ey} q6 5 12 0" fill="none"/>`;
+  const blush = (cx) => `<ellipse cx="${cx}" cy="${ey + 11}" rx="7" ry="4" fill="#f29aa8" opacity=".55" stroke="none"/>`;
+  return eye(100 - ex) + eye(100 + ex) + blush(100 - ex - 10) + blush(100 + ex + 10)
+    + (mouth === undefined ? `<path d="M95 ${ey + 13} q5 4 10 0" fill="none"/>` : mouth);
+}
+const whiskers = (y) => `<path d="M80 ${y} L56 ${y - 4} M80 ${y + 5} L56 ${y + 9} M120 ${y} L144 ${y - 4} M120 ${y + 5} L144 ${y + 9}" fill="none" stroke-width="1.4"/>`;
+const MASCOTS = [
+  { // Tý · Chuột
+    fill: '#d9d4de',
+    back: (f) => both(`<circle cx="60" cy="50" r="22" fill="${f}"/><circle cx="60" cy="50" r="12" fill="#f4b9c4" stroke="none"/>`)
+      + `<ellipse cx="100" cy="88" rx="40" ry="37" fill="${f}"/>` + face({ ey: 84, mouth: `<path d="M96 101 q4 3 8 0" fill="none"/>` })
+      + `<circle cx="100" cy="95" r="4" fill="#e98a9c"/>` + whiskers(96),
+  },
+  { // Sửu · Trâu
+    fill: '#b08a6c',
+    back: (f) => both(`<path d="M66 60 C46 56 38 38 46 22 C52 38 62 46 76 50 Z" fill="#f3e6cf"/><ellipse cx="54" cy="76" rx="14" ry="8" transform="rotate(-22 54 76)" fill="${f}"/>`)
+      + `<ellipse cx="100" cy="86" rx="44" ry="40" fill="${f}"/>` + face({ ey: 78, mouth: '' })
+      + `<ellipse cx="100" cy="104" rx="26" ry="15" fill="#ecd3bb"/><circle cx="91" cy="103" r="2.6" fill="${INK}" stroke="none"/><circle cx="109" cy="103" r="2.6" fill="${INK}" stroke="none"/>`,
+  },
+  { // Dần · Hổ
+    fill: '#f2a346',
+    back: (f) => both(`<circle cx="66" cy="52" r="14" fill="${f}"/><circle cx="66" cy="52" r="6.5" fill="${INK}" stroke="none"/>`)
+      + `<circle cx="100" cy="87" r="42" fill="${f}"/>`
+      + `<path d="M100 47 v12 M88 51 l3 10 M112 51 l-3 10 M60 82 h12 M60 92 h10 M140 82 h-12 M140 92 h-10" fill="none" stroke-width="2.8"/>`
+      + `<ellipse cx="100" cy="101" rx="20" ry="13" fill="#fff5e6"/>` + face({ ey: 82, mouth: `<path d="M95 104 q5 4 10 0" fill="none"/>` })
+      + `<path d="M95 95 h10 l-5 5 Z" fill="${INK}"/>` + whiskers(98),
+  },
+  { // Mão · Mèo
+    fill: '#f7f2ea',
+    back: (f) => both(`<path d="M64 64 L68 30 L92 52 Z" fill="${f}"/><path d="M70 56 L71 39 L84 51 Z" fill="#f4b9c4" stroke="none"/>`)
+      + `<ellipse cx="100" cy="88" rx="42" ry="38" fill="${f}"/>` + face({ ey: 84, mouth: `<path d="M92 100 q4 4 8 0 q4 4 8 0" fill="none"/>` })
+      + `<path d="M97 95 h6 l-3 3 Z" fill="#e98a9c"/>` + whiskers(97),
+  },
+  { // Thìn · Rồng (also coils around the letter)
+    fill: '#74b99d', coil: 'dragon',
+    back: (f) => both(`<path d="M80 52 C72 36 74 22 84 12 M77 36 L66 30" fill="none" stroke="#b98d3e" stroke-width="3.4"/><path d="M60 72 L44 62 L60 58 L52 44 L70 52" fill="#5a9c80"/>`)
+      + `<ellipse cx="100" cy="86" rx="42" ry="38" fill="${f}"/>` + face({ ey: 80, mouth: '' })
+      + `<ellipse cx="100" cy="103" rx="23" ry="13" fill="#aee0c9"/><circle cx="92" cy="101" r="2.3" fill="${INK}" stroke="none"/><circle cx="108" cy="101" r="2.3" fill="${INK}" stroke="none"/>`
+      + `<path d="M80 105 C62 108 54 100 44 110 M120 105 C138 108 146 100 156 110" fill="none" stroke-width="1.6"/>`,
+  },
+  { // Tỵ · Rắn (coils around the letter, no paws)
+    fill: '#93c26e', coil: 'snake', noPaws: true,
+    back: (f) => `<path d="M100 62 C126 62 140 80 136 95 C132 108 116 114 100 114 C84 114 68 108 64 95 C60 80 74 62 100 62 Z" fill="${f}"/>`
+      + `<path d="M100 68 l8 8 l-8 8 l-8 -8 Z" fill="#6f9e4f" stroke="none"/><path d="M80 74 l5 5 l-5 5 l-5 -5 Z M120 74 l5 5 l-5 5 l-5 -5 Z" fill="#6f9e4f" stroke="none"/>`
+      + face({ ey: 90, ex: 15, mouth: `<path d="M94 102 q6 4 12 0" fill="none"/>` })
+      + `<path d="M100 106 v6 l-5 5 M100 112 l5 5" fill="none" stroke="#d6405a" stroke-width="2"/>`,
+  },
+  { // Ngọ · Ngựa
+    fill: '#ad7552',
+    back: (f) => both(`<path d="M78 48 L80 22 L95 42 Z" fill="${f}"/>`)
+      + `<ellipse cx="100" cy="84" rx="35" ry="44" fill="${f}"/>`
+      + `<path d="M84 44 C92 30 110 30 118 42 C108 38 98 40 92 50 C90 44 87 43 84 44 Z" fill="#4a3226"/>`
+      + face({ ey: 76, ex: 14, mouth: '' })
+      + `<ellipse cx="100" cy="110" rx="24" ry="13" fill="#dbb491"/><ellipse cx="92" cy="109" rx="2.5" ry="3.5" fill="${INK}" stroke="none"/><ellipse cx="108" cy="109" rx="2.5" ry="3.5" fill="${INK}" stroke="none"/>`,
+  },
+  { // Mùi · Dê
+    fill: '#f5f1e9',
+    back: (f) => both(`<ellipse cx="54" cy="86" rx="15" ry="7" transform="rotate(14 54 86)" fill="${f}"/><path d="M72 56 C52 40 34 56 44 72 C52 82 66 72 58 62" fill="none" stroke="#b58a5a" stroke-width="5.5"/>`)
+      + `<ellipse cx="100" cy="88" rx="38" ry="40" fill="${f}"/>`
+      + `<path d="M84 54 q6 -12 16 -5 q10 -8 16 5" fill="${f}"/>` + face({ ey: 86, ex: 14 }),
+  },
+  { // Thân · Khỉ
+    fill: '#b9825a',
+    back: (f) => both(`<circle cx="56" cy="86" r="14" fill="${f}"/><circle cx="56" cy="86" r="7.5" fill="#f1d2b0" stroke="none"/>`)
+      + `<circle cx="100" cy="86" r="40" fill="${f}"/>`
+      + `<path d="M100 66 C88 58 72 64 73 82 C73 100 86 112 100 112 C114 112 127 100 127 82 C128 64 112 58 100 66 Z" fill="#f1d2b0"/>`
+      + `<path d="M94 48 q6 -10 12 0" fill="none"/>` + face({ ey: 84, ex: 13 }),
+  },
+  { // Dậu · Gà (wings instead of paws)
+    fill: '#fbf7ee',
+    back: (f) => `<path d="M84 54 C78 38 92 32 96 44 C96 30 110 30 108 44 C116 34 126 42 116 56 Z" fill="#e0453a"/>`
+      + `<circle cx="100" cy="90" r="38" fill="${f}"/>` + face({ ey: 86, ex: 14, mouth: '' })
+      + `<path d="M93 97 L107 97 L100 107 Z" fill="#f2a933"/><path d="M100 107 c-5 6 -1 11 3 8" fill="#e0453a"/>`,
+  },
+  { // Tuất · Chó
+    fill: '#dcae74',
+    back: (f) => both(`<path d="M64 58 C46 58 42 88 52 98 C62 92 66 76 72 64 Z" fill="#9c6b3f"/>`)
+      + `<ellipse cx="100" cy="87" rx="42" ry="38" fill="${f}"/>`
+      + `<ellipse cx="100" cy="103" rx="19" ry="12" fill="#f5dfc0"/>` + face({ ey: 82, mouth: `<path d="M95 106 q5 4 10 0" fill="none"/>` })
+      + `<ellipse cx="100" cy="97" rx="6.5" ry="4.5" fill="${INK}" stroke="none"/><path d="M98 108 q2 7 5 0" fill="#ef8a9a"/>`,
+  },
+  { // Hợi · Lợn
+    fill: '#f6bac7',
+    back: (f) => both(`<path d="M62 60 L64 36 L86 52 Z" fill="${f}"/>`)
+      + `<ellipse cx="100" cy="88" rx="44" ry="38" fill="${f}"/>` + face({ ey: 80, mouth: '' })
+      + `<ellipse cx="100" cy="101" rx="17" ry="11" fill="#ee9aad"/><ellipse cx="95" cy="101" rx="2.5" ry="4" fill="${INK}" stroke="none"/><ellipse cx="105" cy="101" rx="2.5" ry="4" fill="${INK}" stroke="none"/>`,
+  },
+];
+const paws = (f) => [66, 134].map((x) => `<ellipse cx="${x}" cy="118" rx="14" ry="9" fill="${f}"/><path d="M${x - 5} 113 v6 M${x + 5} 113 v6" fill="none" stroke-width="1.6"/>`).join('');
+const inkGroup = (s) => `<g stroke="${INK}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">${s}</g>`;
+// A body that runs from behind the head, down the left side, under the envelope and up the right side.
+const COIL_PATH = 'M 40 2 C 8 2, -2 18, 5 33 C 11 46, -1 56, 3 71 C 8 92, 30 100, 52 97 C 74 94, 86 104, 96 88 C 104 72, 92 60, 97 44 C 101 30, 96 17, 86 11';
+function coilSVG(kind, f) {
+  const w = kind === 'dragon' ? 20 : 14;
+  const line = (attrs) => `<path d="${COIL_PATH}" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" ${attrs}/>`;
+  return line(`stroke="${INK}" stroke-width="${w + 4}"`) + line(`stroke="${f}" stroke-width="${w}"`)
+    + (kind === 'dragon'
+      ? line(`stroke="#c8ead9" stroke-width="5" stroke-dasharray="3 11"`) + line(`stroke="#5a9c80" stroke-width="2" stroke-dasharray="1 7"`)
+      : line(`stroke="#6f9e4f" stroke-width="4" stroke-dasharray="2 12"`));
+}
+let letterKey = '';
+function renderLetter(sign, cc, name, chiIndex) {
+  $('#paperTo').textContent = `Gửi ${name} thân mến,`;
+  $('#envName').textContent = `Gửi ${name}`;
+  $('#waxGlyph').textContent = sign.g + '︎';
+  const key = `${chiIndex}|${sign.key}`;
+  if (key === letterKey) return;
+  letterKey = key;
+  const m = MASCOTS[chiIndex];
+  $('#mascotBack').innerHTML = inkGroup(m.back(m.fill));
+  $('#mascotFront').innerHTML = m.noPaws ? '' : inkGroup(paws(m.fill));
+  // Behind the paper: the whole body. In front: only the stretch around the envelope (lower part of the box).
+  const coilBack = $('#coilBack'), coil = $('#coil');
+  coilBack.hidden = coil.hidden = !m.coil;
+  coilBack.innerHTML = m.coil ? coilSVG(m.coil, m.fill) : '';
+  coil.innerHTML = m.coil
+    ? `<defs><clipPath id="coilFront" clipPathUnits="userSpaceOnUse"><rect x="-5" y="64" width="110" height="45"/></clipPath></defs><g clip-path="url(#coilFront)">${coilSVG(m.coil, m.fill)}</g>`
+    : '';
+  // The zodiac constellation holds the letter's top-right corner with its brightest star.
+  const pts = sign.p.map(([x, y]) => [6 + x * .84, 4 + y * .84]);
+  const anchor = [108, 108];
+  let near = 0;
+  pts.forEach((p, i) => { if (Math.hypot(p[0] - anchor[0], p[1] - anchor[1]) < Math.hypot(pts[near][0] - anchor[0], pts[near][1] - anchor[1])) near = i; });
+  $('#starHolder').innerHTML =
+    sign.e.map(([a, b]) => `<line class="sl" x1="${pts[a][0]}" y1="${pts[a][1]}" x2="${pts[b][0]}" y2="${pts[b][1]}"/>`).join('')
+    + `<line class="sl dot" x1="${pts[near][0]}" y1="${pts[near][1]}" x2="${anchor[0]}" y2="${anchor[1]}"/>`
+    + pts.map((p, i) => `<circle class="st" cx="${p[0]}" cy="${p[1]}" r="${i === 0 ? 3 : 1.9}"/>`).join('')
+    + `<circle class="glow" cx="${anchor[0]}" cy="${anchor[1]}" r="9"/><circle class="st" cx="${anchor[0]}" cy="${anchor[1]}" r="3.6"/>`;
+  $('#letterScene').setAttribute('aria-label', `Thư chúc mừng, ${CHI[chiIndex].animal.toLowerCase()} và chòm sao ${sign.vi} cùng cầm thư`);
+}
+let letterTimer = 0;
+function playLetter() {
+  const sc = $('#letterScene');
+  clearTimeout(letterTimer);
+  if (reduce) { sc.classList.add('open'); return; }
+  sc.classList.remove('open');
+  letterTimer = setTimeout(() => sc.classList.add('open'), viewMode === 'card' ? 2200 : 900);
+}
+function openLetter() { clearTimeout(letterTimer); $('#letterScene').classList.add('open'); }
 
 /* ═════════ Editor and recipient views ═════════ */
 // One file, two views. Opened normally it is the editor. Opened with #t=... (the link inside the QR code)
@@ -1826,6 +2105,8 @@ function setupAdmin() {
       say('Đã tải mã QR.');
     }, 'image/png');
   });
+  $('#wax').addEventListener('click', openLetter);
+  $('#envelope').addEventListener('click', () => { if (!$('#letterScene').classList.contains('open')) openLetter(); });
   window.addEventListener('hashchange', applyMode);
   updateSaveLabel();
   applyMode();
