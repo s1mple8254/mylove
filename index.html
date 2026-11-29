@@ -458,6 +458,7 @@ label.btn { cursor: pointer; display: inline-block; }
 a.btn { text-decoration: none; display: inline-block; color: var(--paper); }
 .status { font-size: 12.5px; color: var(--paper-dim); min-height: 1.2em; margin: 0; }
 .saved { border-top: 1px solid var(--gold-faint); padding-top: 18px; display: grid; gap: 14px; }
+.gh { display: grid; gap: 12px; padding: 14px 16px; border: 1px solid var(--gold-faint); background: var(--ink-3); }
 .qr-box { display: grid; gap: 10px; }
 .qr-box canvas { width: 100%; max-width: 300px; height: auto; display: block; }
 .qr-state { font-size: 12.5px; color: var(--paper-dim); margin: 0; }
@@ -616,6 +617,22 @@ a.btn { text-decoration: none; display: inline-block; color: var(--paper); }
 
         <section class="saved" aria-labelledby="savedTitle">
           <div class="eyebrow" id="savedTitle">Thiệp đã lưu &amp; mã QR</div>
+          <div class="gh" id="ghBox" hidden>
+            <span class="legend">Kết nối GitHub · bấm Lưu là thiệp tự lên web</span>
+            <div class="field">
+              <label for="ghRepo">Repo</label>
+              <input id="ghRepo" type="text" autocomplete="off" spellcheck="false" placeholder="ten-ban/ten-repo">
+            </div>
+            <div class="field">
+              <label for="ghToken">Token GitHub</label>
+              <input id="ghToken" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn small" id="ghConnect">Lưu &amp; kiểm tra kết nối</button>
+              <button type="button" class="btn link" id="ghForget">Xóa token khỏi máy này</button>
+            </div>
+            <p class="status" id="ghStatus" aria-live="polite">Token chỉ lưu trong trình duyệt này, không nằm trong thiệp hay trên web.</p>
+          </div>
           <div class="field">
             <label for="siteUrl">Địa chỉ web người nhận (GitHub Pages)</label>
             <input id="siteUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://ten-ban.github.io/thiep/">
@@ -1447,7 +1464,8 @@ const BASE_URL = 'https://claude.ai/artifact/3L4qLSEhrNcC4xRdqioucf';
 const VIEWER_HOSTS = ['github.io'];
 const isSite = VIEWER_HOSTS.some((h) => location.hostname === h || location.hostname.endsWith('.' + h));
 const isLocal = !isSite && (location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname));
-let role = isSite ? 'site' : isLocal ? 'local' : 'pending';   // site | local | pending | admin | guest
+// site = recipient website; siteadmin = the same website opened at #quan-ly (needs a GitHub token to save).
+let role = isSite ? (location.hash === '#quan-ly' ? 'siteadmin' : 'site') : isLocal ? 'local' : 'pending';
 let viewMode = 'edit';                      // edit | preview | card | none
 let currentPhoto = '', editingId = '', selectedId = '';
 let artifactApi = null, downloadsApi = null;
@@ -1463,8 +1481,91 @@ function normSite(u) {
 }
 // The address a card opens at: the recipient website when set, else this Claude page.
 function cardUrl(id) {
-  if (role === 'site') return location.origin + location.pathname + '#' + id;
-  return (siteUrl || BASE_URL) + '#' + id;
+  if (role === 'site' || role === 'siteadmin') return location.origin + location.pathname + '#' + id;
+  if (siteUrl) return siteUrl + '#' + id;
+  if (ghCan() && gh.repo) {
+    const [o, r] = gh.repo.toLowerCase().split('/');
+    return (r === `${o}.github.io` ? `https://${o}.github.io/` : `https://${o}.github.io/${r}/`) + '#' + id;
+  }
+  return BASE_URL + '#' + id;
+}
+
+/* ═════════ GitHub connection: saving a card commits cards/<id>.json to the repo ═════════ */
+// The token lives only in this browser's localStorage. It is never put in the page, a card file or a commit.
+const LS_GH = 'thiep-sao-troi:github';
+let gh = { repo: '', token: '', branch: 'main' };
+const ghSha = {};
+const ghCan = () => role === 'local' || role === 'siteadmin';
+const ghReady = () => ghCan() && /^[\w.-]+\/[\w.-]+$/.test(gh.repo) && gh.token.length > 10;
+function ghLoadCfg() {
+  try { const c = JSON.parse(localStorage.getItem(LS_GH) || '{}'); gh = { repo: c.repo || '', token: c.token || '', branch: c.branch || 'main' }; } catch {}
+  if (!gh.repo && isSite) {
+    const owner = location.hostname.split('.')[0], repo = location.pathname.split('/').filter(Boolean)[0];
+    gh.repo = repo && !/\.html?$/.test(repo) ? `${owner}/${repo}` : `${owner}/${owner}.github.io`;
+  }
+}
+function ghSaveCfg() { try { localStorage.setItem(LS_GH, JSON.stringify(gh)); } catch {} }
+async function ghApi(path, opts = {}) {
+  const url = `https://api.github.com/repos/${gh.repo}${path ? '/' + path : ''}`;
+  const headers = { Accept: 'application/vnd.github+json', Authorization: `Bearer ${gh.token}`, 'X-GitHub-Api-Version': '2022-11-28' };
+  if (opts.body) headers['Content-Type'] = 'application/json';
+  const r = await fetch(url, { ...opts, headers, cache: 'no-store' });
+  if (r.status === 404 && !opts.method) return { status: 404, data: null };
+  let data = null;
+  try { data = await r.json(); } catch {}
+  if (!r.ok) { const e = new Error((data && data.message) || r.statusText); e.status = r.status; throw e; }
+  return { status: r.status, data };
+}
+const b64enc = (str) => {
+  const b = new TextEncoder().encode(str); let s = '';
+  for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+  return btoa(s);
+};
+const b64dec = (b64) => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, '')), (c) => c.charCodeAt(0)));
+function ghErr(e) {
+  const s = e && e.status;
+  return s === 401 ? 'Token sai hoặc đã hết hạn. Tạo token mới rồi dán lại.'
+    : s === 403 ? 'Token chưa có quyền ghi. Khi tạo token, chọn đúng repo và quyền Contents: Read and write.'
+    : s === 404 ? 'Không thấy repo. Kiểm tra lại tên dạng ten-ban/ten-repo.'
+    : s === 409 || s === 422 ? 'GitHub vừa có thay đổi khác. Bấm lưu lại lần nữa.'
+    : 'Chưa kết nối được GitHub. Kiểm tra mạng rồi thử lại.';
+}
+const ref = () => `ref=${encodeURIComponent(gh.branch)}`;
+async function ghCheck() {
+  const r = await ghApi('');
+  if (r.status === 404) { const e = new Error('repo'); e.status = 404; throw e; }
+  if (r.data && r.data.permissions && !r.data.permissions.push) { const e = new Error('push'); e.status = 403; throw e; }
+  if (r.data && r.data.default_branch) gh.branch = r.data.default_branch;
+}
+async function ghLoadCards() {
+  const { data } = await ghApi(`contents/cards?${ref()}`);
+  const files = Array.isArray(data) ? data.filter((f) => /^sn-[a-z0-9-]+\.json$/.test(f.name)).slice(0, 60) : [];
+  const got = await Promise.all(files.map(async (f) => {
+    try {
+      const r = await ghApi(`contents/cards/${f.name}?${ref()}`);
+      const c = r.data && cleanCard(JSON.parse(b64dec(r.data.content)));
+      return c ? [f.name.slice(0, -5), c, r.data.sha] : null;
+    } catch { return null; }
+  }));
+  for (const k of Object.keys(STATE.cards)) delete STATE.cards[k];
+  for (const g of got) if (g) { STATE.cards[g[0]] = g[1]; ghSha[g[0]] = g[2]; }
+  return got.filter(Boolean).length;
+}
+async function ghPut(id, rec) {
+  const path = `contents/cards/${id}.json`;
+  let sha = ghSha[id];
+  if (!sha) { const r = await ghApi(`${path}?${ref()}`); sha = r.data && r.data.sha; }
+  const body = { message: `Lưu thiệp ${id}`, content: b64enc(JSON.stringify(rec)), branch: gh.branch };
+  if (sha) body.sha = sha;
+  const r = await ghApi(path, { method: 'PUT', body: JSON.stringify(body) });
+  ghSha[id] = r.data && r.data.content && r.data.content.sha;
+}
+async function ghDelete(id) {
+  const path = `contents/cards/${id}.json`;
+  let sha = ghSha[id];
+  if (!sha) { const r = await ghApi(`${path}?${ref()}`); sha = r.data && r.data.sha; }
+  if (sha) await ghApi(path, { method: 'DELETE', body: JSON.stringify({ message: `Xóa thiệp ${id}`, sha, branch: gh.branch }) });
+  delete ghSha[id];
 }
 function cleanCard(c) {
   if (!c || typeof c !== 'object') return null;
@@ -1539,12 +1640,12 @@ function restoreDraft() {
 function updateSaveLabel() {
   const b = $('#saveBtn');
   b.textContent = editingId && cardOf(editingId) ? 'Lưu thay đổi' : 'Lưu thiệp & tạo QR';
-  b.disabled = !(role === 'admin' || role === 'local');
+  b.disabled = !(role === 'admin' || role === 'local' || role === 'siteadmin');
   b.title = role === 'pending' ? 'Đang kiểm tra quyền chỉnh sửa' : '';
 }
 
 async function detectRole() {
-  if (role === 'local' || role === 'site') return;
+  if (role === 'local' || role === 'site' || role === 'siteadmin') return;
   for (let i = 0; i < 30 && typeof window.claude?.use !== 'function'; i++) await new Promise((r) => setTimeout(r, 100));
   if (typeof window.claude?.use !== 'function') { role = 'guest'; return; }
   const [art, usr, dl] = await Promise.all([window.claude.use('artifact'), window.claude.use('user'), window.claude.use('downloads')]);
@@ -1561,7 +1662,12 @@ function applyMode() {
     siteTried[id] = true;
     viewMode = 'none'; app.classList.add('solo'); back.hidden = true;
     $('#card').hidden = true; $('#notice').hidden = false; $('#noticeText').textContent = 'Đang mở thiệp…';
+    // GitHub Pages can take a minute to publish a new file; the raw copy in the repo shows up sooner.
+    const owner = location.hostname.split('.')[0], seg = location.pathname.split('/').filter(Boolean)[0];
+    const repo = seg && !/\.html?$/.test(seg) ? seg : `${owner}.github.io`;
+    const raw = `https://raw.githubusercontent.com/${owner}/${repo}/HEAD/cards/${id}.json`;
     fetch(`cards/${id}.json`, { cache: 'no-cache' })
+      .then((r) => (r.ok ? r : fetch(raw, { cache: 'no-cache' })))
       .then((r) => (r.ok ? r.json() : null))
       .then((c) => { const ok = cleanCard(c); if (ok) STATE.cards[id] = ok; }, () => {})
       .finally(applyMode);
@@ -1569,7 +1675,7 @@ function applyMode() {
   }
   const card = cardOf(id);
   // While the role is still being checked, show the editor and live preview as usual; a confirmed guest gets the notice.
-  const isAdmin = role === 'admin' || role === 'local' || role === 'pending';
+  const isAdmin = role === 'admin' || role === 'local' || role === 'pending' || role === 'siteadmin';
   if (card) {
     viewMode = 'card';
     fillForm(card); currentPhoto = validPhoto(card.photo);
@@ -1610,7 +1716,7 @@ function enterPreview() {
 }
 function exitSolo() {
   if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
-  if (viewMode === 'card') { location.hash = ''; return; }
+  if (viewMode === 'card') { location.hash = role === 'siteadmin' ? 'quan-ly' : ''; return; }
   viewMode = 'edit';
   $('#app').classList.remove('solo'); $('#backBtn').hidden = true;
   requestAnimationFrame(buildRuneFrame);
@@ -1646,6 +1752,18 @@ async function saveCard() {
   const id = wasEditing ? editingId : makeId(v.name);
   const rec = { name: v.name, day: v.day, month: v.month, year: v.year, from: v.from, wish: v.wish, photo: currentPhoto, updated: Date.now() };
   lsSet(LS_SEL, id); lsSet(LS_EDIT, id);
+  if (ghReady()) {
+    $('#saveBtn').disabled = true; say('Đang đưa thiệp lên GitHub…');
+    try {
+      await ghPut(id, rec);
+      STATE.cards[id] = rec; selectedId = id; editingId = id;
+      renderSaved();
+      say('Đã lưu lên GitHub. Đợi khoảng 1 phút để web cập nhật rồi hãy quét mã.');
+    } catch (e) { say(ghErr(e)); }
+    updateSaveLabel();
+    return;
+  }
+  if (role === 'siteadmin') { say('Điền repo và token ở mục “Kết nối GitHub” rồi bấm lưu lại.'); $('#ghToken').focus(); return; }
   if (role === 'local') {
     STATE.cards[id] = rec;
     if (!persistLocal()) { delete STATE.cards[id]; return; }
@@ -1662,6 +1780,16 @@ async function saveCard() {
 function deleteCard(id) {
   if (selectedId === id) { lsSet(LS_SEL, ''); }
   if (editingId === id) { lsSet(LS_EDIT, ''); }
+  if (ghReady()) {
+    say('Đang xóa thiệp trên GitHub…');
+    ghDelete(id).then(() => {
+      delete STATE.cards[id];
+      if (selectedId === id) selectedId = '';
+      if (editingId === id) { editingId = ''; updateSaveLabel(); }
+      renderSaved(); say('Đã xóa thiệp trên GitHub. Mã QR của thiệp này sẽ không mở được nữa.');
+    }, (e) => say(ghErr(e)));
+    return;
+  }
   if (role === 'local') {
     delete STATE.cards[id]; persistLocal();
     if (selectedId === id) selectedId = '';
@@ -1694,6 +1822,7 @@ function renderSaved() {
   list.innerHTML = '';
   const ids = Object.keys(STATE.cards).sort((a, b) => (STATE.cards[b].updated || 0) - (STATE.cards[a].updated || 0));
   $('#savedEmpty').textContent = ids.length ? ''
+    : role === 'siteadmin' && !ghReady() ? 'Kết nối GitHub ở trên để xem và lưu thiệp.'
     : 'Chưa có thiệp nào. Điền thông tin rồi bấm “Lưu thiệp & tạo QR”.';
   const mk = (label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn link'; b.textContent = label; b.addEventListener('click', fn); return b; };
   for (const id of ids) {
@@ -1862,6 +1991,42 @@ function setupAdmin() {
       for (const [k, c] of Object.entries(saved)) { const ok = cleanCard(c); if (ok) STATE.cards[k] = ok; }
     } catch {}
   }
+  // GitHub connection (file on this computer, or the website opened at #quan-ly).
+  ghLoadCfg();
+  $('#ghBox').hidden = !ghCan();
+  $('#siteUrl').closest('.field').hidden = role === 'siteadmin';
+  $('#ghRepo').value = gh.repo;
+  const ghStatus = (m) => { $('#ghStatus').textContent = m; };
+  const showToken = () => { $('#ghToken').placeholder = gh.token ? 'Đã lưu token trên máy này' : 'github_pat_…'; };
+  showToken();
+  const ghRefresh = async (announce) => {
+    if (!ghReady()) { if (announce) ghStatus('Điền repo và token rồi bấm lưu.'); return; }
+    ghStatus('Đang kết nối GitHub…');
+    try {
+      await ghCheck();
+      const n = await ghLoadCards();
+      ghStatus(`Đã kết nối ${gh.repo}. Đang có ${n} thiệp trên GitHub.`);
+      if (selectedId && !cardOf(selectedId)) selectedId = '';
+      if (editingId && !cardOf(editingId)) { editingId = ''; updateSaveLabel(); }
+      renderSaved();
+    } catch (e) { ghStatus(ghErr(e)); }
+  };
+  $('#ghConnect').addEventListener('click', () => {
+    gh.repo = $('#ghRepo').value.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$|\/+$/g, '');
+    $('#ghRepo').value = gh.repo;
+    const t = $('#ghToken').value.trim();
+    if (t) gh.token = t;
+    $('#ghToken').value = '';
+    ghSaveCfg(); showToken();
+    ghRefresh(true);
+    updateQRBox();
+  });
+  $('#ghForget').addEventListener('click', () => {
+    gh.token = ''; ghSaveCfg(); showToken();
+    ghStatus('Đã xóa token khỏi máy này. Muốn lưu thiệp lại thì dán token mới.');
+  });
+  if (ghReady()) ghRefresh(false);
+
   siteUrl = normSite(lsGet(LS_SITE)) || normSite(STATE.settings && STATE.settings.siteUrl);
   const siteInput = $('#siteUrl');
   siteInput.value = siteUrl;
