@@ -7,10 +7,10 @@
 <meta name="claude:viewport-fit-sides" content="cover" data-keep>
 <link rel="preconnect" href="https://fonts.googleapis.com" data-keep>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin data-keep>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,300;1,400;1,500&family=Noto+Sans+Runic&family=Noto+Sans+Symbols:wght@400;500&display=swap" data-keep>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,300;1,400;1,500&family=Noto+Sans+Runic&family=Noto+Sans+Symbols:wght@400;500&family=Dancing+Script:wght@500;600&display=swap" data-keep>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700&text=子丑寅卯辰巳午未申酉戌亥&display=swap" data-keep>
 <!-- Scripts for the recipient's name running around the card (8 of them historic). -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ogham&family=Noto+Sans+Gothic&family=Noto+Sans+Phoenician&family=Noto+Sans+Old+Italic&family=Noto+Sans+Glagolitic&family=Noto+Sans+Coptic&family=Noto+Sans+Tifinagh&family=Noto+Sans+Armenian&family=Noto+Sans+Georgian&family=Noto+Sans+Hebrew&family=Noto+Sans+Arabic&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ogham&family=Noto+Sans+Gothic&family=Noto+Sans+Phoenician&family=Noto+Sans+Old+Italic&family=Noto+Sans+Glagolitic&family=Noto+Sans+Coptic&family=Noto+Sans+Tifinagh&family=Noto+Sans+Arabic&family=Noto+Sans+Devanagari&display=swap">
 <style data-keep>
 @property --sky-a { syntax: '<color>'; inherits: true; initial-value: #0a1222; }
 @property --sky-b { syntax: '<color>'; inherits: true; initial-value: #1a2a48; }
@@ -42,13 +42,15 @@
   --st-dim: #cdd8ea;
   --st-panel: rgba(26, 38, 66, .6);
   --letter-accent: #3d5f95;
+  /* Paper grain: brown-tinted noise, used on the letter and the envelope. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .32 0 0 0 0 .2 .3 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 
   --f-display: 'Cormorant Garamond', 'Iowan Old Style', 'Times New Roman', serif;
   --f-body: 'Be Vietnam Pro', 'Segoe UI', system-ui, sans-serif;
   --f-rune: 'Noto Sans Runic', 'Segoe UI Historic', 'Segoe UI Symbol', sans-serif;
   --f-han: 'Noto Serif TC', 'Noto Serif CJK TC', 'PMingLiU', 'SimSun', serif;
   --f-sym: 'Noto Sans Symbols', 'Segoe UI Symbol', 'Apple Symbols', sans-serif;
-  --f-scripts: 'Cormorant Garamond', 'Noto Sans Runic', 'Noto Sans Ogham', 'Noto Sans Gothic', 'Noto Sans Phoenician', 'Noto Sans Old Italic', 'Noto Sans Glagolitic', 'Noto Sans Coptic', 'Noto Sans Tifinagh', 'Noto Sans Armenian', 'Noto Sans Georgian', 'Noto Sans Hebrew', 'Noto Sans Arabic', 'Segoe UI Historic', 'Segoe UI Symbol', serif;
+  --f-scripts: 'Cormorant Garamond', 'Noto Sans Runic', 'Noto Sans Ogham', 'Noto Sans Gothic', 'Noto Sans Phoenician', 'Noto Sans Old Italic', 'Noto Sans Glagolitic', 'Noto Sans Coptic', 'Noto Sans Tifinagh', 'Noto Sans Arabic', 'Noto Sans Devanagari', 'Segoe UI Historic', 'Segoe UI Symbol', 'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans', 'Yu Gothic', 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans CJK SC', serif;
 
   --ease: cubic-bezier(.65, 0, .25, 1);
 }
@@ -425,14 +427,20 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 }
 .paper-wrap { position: relative; z-index: 2; display: grid; grid-template-rows: 1fr; transition: grid-template-rows 1s var(--ease) .35s; }
 .paper-clip { min-height: 0; overflow: hidden; padding: 0 24px; }
+/* Writing paper: fine grain, two fold creases (folded in thirds), edges aged a little, faint ruled lines.
+   The bottom padding is the part tucked into the envelope (the envelope rises 35% of its width over it). */
 .paper {
   background:
-    repeating-linear-gradient(180deg, transparent 0 33px, rgba(110, 80, 50, .1) 33px 34px) 0 58px / 100% auto no-repeat,
-    #fffaf1;
+    linear-gradient(180deg, transparent 32.6%, rgba(90, 60, 30, .09) 33%, rgba(255, 255, 255, .7) 33.4%, transparent 34.2%),
+    linear-gradient(180deg, transparent 65.6%, rgba(90, 60, 30, .08) 66%, rgba(255, 255, 255, .7) 66.4%, transparent 67.2%),
+    radial-gradient(130% 95% at 50% 35%, transparent 58%, rgba(160, 115, 60, .16) 100%),
+    var(--grain),
+    repeating-linear-gradient(180deg, transparent 0 33px, rgba(110, 80, 50, .09) 33px 34px) 0 62px / 100% auto no-repeat,
+    #fbf4e5;
   color: #2b211b;
-  border-radius: 4px 4px 0 0;
-  padding: 26px 26px 70px;
-  box-shadow: 0 -4px 22px rgba(40, 25, 15, .14);
+  border-radius: 3px 3px 0 0;
+  padding: 26px 26px 40px;
+  box-shadow: 0 -1px 2px rgba(40, 25, 15, .08), 0 -8px 28px rgba(40, 25, 15, .16), inset 0 0 0 1px rgba(150, 110, 60, .14);
   display: flow-root;
 }
 /* The sign's dragon printed on the stationery: white blends into the cream paper, the text flows around it. */
@@ -446,7 +454,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   box-shadow: 0 2px 6px rgba(40, 25, 15, .18);
 }
 .stamp img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; display: block; }
-.paper-to { margin: 0 0 12px; font-family: var(--f-display); font-style: italic; font-size: 1.25rem; color: var(--letter-accent); }
+.paper-to { margin: 0 0 12px; font-family: 'Dancing Script', var(--f-display); font-weight: 600; font-size: 1.5rem; color: var(--letter-accent); }
+.paper .signature { font-family: 'Dancing Script', var(--f-display); font-style: normal; font-weight: 500; font-size: 1.4rem; }
 .paper .wish { color: #2b211b; max-width: none; }
 .paper .wish::first-letter { color: var(--letter-accent); }
 .paper .signature { color: #6b5848; text-align: right; }
@@ -476,30 +485,59 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .coil.coil-back { z-index: 1; }
 .coil[hidden] { display: none; }
 
-.envelope { position: relative; aspect-ratio: 1.75; margin-top: -58px; perspective: 900px; transition: margin-top .8s var(--ease) .3s; }
-.env-back { position: absolute; inset: 0; z-index: 1; background: var(--env-dark); border-radius: 6px; }
-.env-front {
-  position: absolute; inset: 0; z-index: 4; border-radius: 0 0 6px 6px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--env) 92%, #fff), var(--env));
-  clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
-  display: grid; align-items: end; justify-items: center; padding-bottom: 9%;
+/* Envelope: grained paper, side and bottom flaps with soft fold shading, a patterned lining inside the flap,
+   a wax seal, a stamp with a postmark and a hand-written name. Open, it rises 35% of its width over the letter. */
+.envelope { position: relative; aspect-ratio: 1.75; margin-top: -40%; perspective: 1000px; transition: margin-top .8s var(--ease) .3s; }
+/* Open: the letter is drawn out in front; the envelope sits behind it with only its lower edge and stamp showing. */
+.letter-scene.open .env-front, .letter-scene.open .stamp, .letter-scene.open .postmark { z-index: 1; transition: z-index 0s linear .3s; }
+.env-back {
+  position: absolute; inset: 0; z-index: 1; border-radius: 5px;
+  background: var(--grain), linear-gradient(180deg, color-mix(in srgb, var(--env-dark) 85%, #000), var(--env-dark));
+  box-shadow: 0 16px 34px rgba(30, 20, 10, .22), 0 3px 8px rgba(30, 20, 10, .14);
 }
-.env-name { font-family: var(--f-display); font-style: italic; font-size: 1.35rem; color: #4a382c; opacity: 0; transition: opacity .4s; }
+.env-front {
+  position: absolute; inset: 0; z-index: 4; border-radius: 0 0 5px 5px;
+  background: var(--grain), linear-gradient(180deg, color-mix(in srgb, var(--env) 94%, #fff), var(--env));
+  clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
+  display: grid; align-items: end; justify-items: center; padding-bottom: 8%;
+}
+.env-folds { position: absolute; inset: 0; width: 100%; height: 100%; }
+.env-name {
+  position: relative; font-family: 'Dancing Script', var(--f-display); font-size: 1.7rem; font-weight: 600; color: #26324f;
+  transform: rotate(-3deg); opacity: 0; transition: opacity .4s;
+}
 .env-flap {
   position: absolute; left: 0; right: 0; top: 0; height: 56%; z-index: 1;
-  background: linear-gradient(180deg, var(--env-dark), color-mix(in srgb, var(--env) 90%, #3b2b23));
-  clip-path: polygon(0 0, 100% 0, 50% 100%);
-  transform-origin: top center; transform: rotateX(180deg);
-  transition: transform .6s var(--ease), z-index 0s linear .3s;
+  transform-style: preserve-3d; transform-origin: top center; transform: rotateX(180deg);
+  transition: transform .7s var(--ease), z-index 0s linear .35s;
+}
+.flap-out, .flap-in { position: absolute; inset: 0; clip-path: polygon(0 0, 100% 0, 50% 100%); backface-visibility: hidden; }
+.flap-out { background: var(--grain), linear-gradient(180deg, color-mix(in srgb, var(--env) 88%, #fff), color-mix(in srgb, var(--env) 92%, #6b4f35)); }
+.flap-out::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 70%, rgba(60, 40, 20, .14)); }
+/* Lining seen once the flap is open: small diamonds in the season colour. */
+.flap-in {
+  transform: rotateX(180deg);
+  background:
+    repeating-linear-gradient(45deg, color-mix(in srgb, var(--letter-accent) 22%, transparent) 0 2px, transparent 2px 12px),
+    repeating-linear-gradient(-45deg, color-mix(in srgb, var(--letter-accent) 22%, transparent) 0 2px, transparent 2px 12px),
+    color-mix(in srgb, var(--env) 70%, #fff);
 }
 .wax {
-  position: absolute; z-index: 6; left: 50%; top: 56%; width: 58px; height: 58px; margin: -29px 0 0 -29px;
-  border-radius: 50%; border: 0; padding: 0; cursor: pointer;
-  background: radial-gradient(circle at 35% 30%, #d4574a, #9e2b22 70%);
-  box-shadow: 0 0 0 4px rgba(158, 43, 34, .35), 0 4px 10px rgba(0, 0, 0, .25);
-  color: #fbe9dc; font-family: var(--f-sym); font-size: 28px; line-height: 58px;
+  position: absolute; z-index: 6; left: 50%; top: 56%; width: 62px; height: 62px; margin: -31px 0 0 -31px;
+  border: 0; padding: 0; cursor: pointer;
+  border-radius: 47% 53% 50% 50% / 52% 46% 54% 48%;
+  background: radial-gradient(circle at 36% 30%, #e0685a, #b3392c 45%, #8c241b 75%);
+  box-shadow: inset 0 0 0 5px rgba(120, 25, 18, .45), inset 0 0 0 7px rgba(240, 140, 120, .25), 0 3px 8px rgba(0, 0, 0, .3);
+  color: #f7d9cc; font-family: var(--f-sym); font-size: 27px; line-height: 62px;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .25), 0 -1px 1px rgba(60, 0, 0, .55);
   opacity: 0; transform: scale(.6); pointer-events: none; transition: opacity .35s, transform .35s;
 }
+.wax::before, .wax::after { content: ''; position: absolute; border-radius: 50%; background: #a8301f; }
+.wax::before { width: 14px; height: 11px; left: -4px; top: 34px; }
+.wax::after { width: 10px; height: 13px; right: 2px; bottom: -5px; }
+@keyframes wax-pulse { 50% { box-shadow: inset 0 0 0 5px rgba(120, 25, 18, .45), inset 0 0 0 7px rgba(240, 140, 120, .25), 0 3px 8px rgba(0, 0, 0, .3), 0 0 0 12px rgba(224, 104, 90, .16); } }
+.postmark { position: absolute; z-index: 5; right: 17%; bottom: 15%; width: 26%; height: auto; transform: rotate(-14deg); mix-blend-mode: multiply; opacity: .7; pointer-events: none; }
+.postmark text { font-family: var(--f-body); font-size: 9px; letter-spacing: 1.5px; fill: #2c3550; }
 .open-hint { margin: 12px 0 0; text-align: center; font-size: 12.5px; color: var(--muted); opacity: 0; transition: opacity .4s; }
 
 /* Closed: only the sealed envelope with the recipient's name. */
@@ -507,7 +545,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .letter-scene:not(.open) .paper-wrap { grid-template-rows: 0fr; transition-delay: 0s; }
 .letter-scene:not(.open) .envelope { margin-top: 0; transition-delay: 0s; }
 .letter-scene:not(.open) .env-flap { transform: rotateX(0deg); z-index: 5; transition-delay: 0s, 0s; }
-.letter-scene:not(.open) .wax { opacity: 1; transform: none; pointer-events: auto; }
+.letter-scene:not(.open) .wax { opacity: 1; transform: none; pointer-events: auto; animation: wax-pulse 2.2s ease-in-out infinite; }
+.letter-scene:not(.open) .envelope { cursor: pointer; }
 .letter-scene:not(.open) .env-name,
 .letter-scene:not(.open) .open-hint { opacity: 1; }
 .letter-scene:not(.open) .mascot,
@@ -688,7 +727,8 @@ a.btn { text-decoration: none; display: inline-block; color: var(--paper); }
   .sign-line { grid-column: 1 / -1; font-size: 1.05rem; max-width: none; }
   .letter-scene { --head: 64px; --mw: 160px; --sh: 92px; --pw: 128px; }
   .paper-clip { padding: 0 14px; }
-  .paper { padding: 20px 18px 62px; }
+  .paper { padding: 20px 18px 34px; }
+  .env-name { font-size: 1.35rem; }
   .paper-to { font-size: 1.12rem; }
   .wish { font-size: 1.14rem; line-height: 1.5; }
   .signature { font-size: 1.05rem; }
@@ -753,7 +793,6 @@ a.btn { text-decoration: none; display: inline-block; color: var(--paper); }
         <header>
           <div class="eyebrow">Xưởng thiệp sao trời</div>
           <h1>Viết một lời chúc <em>dưới bầu trời</em> của họ</h1>
-          <p class="lede">Thiệp bên cạnh tự đổi theo ngày sinh: cung hoàng đạo, con giáp âm lịch, tháng sinh và mùa.</p>
         </header>
 
         <form id="form" novalidate>
@@ -806,7 +845,7 @@ a.btn { text-decoration: none; display: inline-block; color: var(--paper); }
               <button type="button" class="btn link" id="suggest">Gợi ý lời chúc khác</button>
             </div>
             <textarea id="wish" maxlength="600" placeholder="Viết điều bạn muốn họ đọc vào ngày sinh nhật…"></textarea>
-            <div class="hint-row"><span>Xuống dòng sẽ được giữ nguyên trên thiệp.</span><span class="counter" id="counter">0/600</span></div>
+            <div class="hint-row"><span></span><span class="counter" id="counter">0/600</span></div>
           </div>
 
           <div class="btn-row">
@@ -825,26 +864,18 @@ a.btn { text-decoration: none; display: inline-block; color: var(--paper); }
           <div class="field">
             <label for="siteUrl">Địa chỉ web thiệp</label>
             <input id="siteUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://ten-ban.github.io/thiep/">
-            <span class="hint-row" id="siteHint">Mã QR sẽ mở thiệp ở địa chỉ này.</span>
+            <span class="hint-row" id="siteHint"></span>
           </div>
           <div class="qr-box" id="qrBox" hidden>
             <canvas id="qrCanvas" width="720" height="1000" role="img" aria-label="Mã QR dẫn tới trang thiệp"></canvas>
-            <p class="qr-state" id="qrState"></p>
             <code class="qr-link" id="qrLink"></code>
             <div class="btn-row">
               <button type="button" class="btn small" id="copyLink">Sao chép link</button>
               <button type="button" class="btn small" id="saveQR">Tải mã QR (PNG)</button>              <a class="btn small" id="openCard" href="#" target="_blank" rel="noopener">Mở trang thiệp</a>
             </div>
           </div>
-          <div class="legend">Thiệp đã tạo trên máy này</div>
           <ul class="saved-list" id="savedList"></ul>
           <p class="empty" id="savedEmpty"></p>
-        </section>
-
-        <section class="reading" aria-label="Thiệp đang đọc ra">
-          <div class="eyebrow">Thiệp đang đọc ra</div>
-          <dl id="readingList"></dl>
-          <p class="rune-note">Viền rune đang khắc: <b id="runeLatin"></b></p>
         </section>
       </div>
     </div>
@@ -886,7 +917,7 @@ a.btn { text-decoration: none; display: inline-block; color: var(--paper); }
         </section>
 
         <!-- The wish: a letter slid out of an envelope, held up by the year's animal and the zodiac constellation. -->
-        <section class="letter-scene open" id="letterScene" aria-label="Thư chúc mừng">
+        <section class="letter-scene" id="letterScene" aria-label="Thư chúc mừng">
           <svg class="coil" id="coil" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
           <svg class="coil coil-back" id="coilBack" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
           <svg class="mascot m-back" id="mascotBack" viewBox="0 0 200 140" aria-hidden="true"></svg>
@@ -905,9 +936,26 @@ a.btn { text-decoration: none; display: inline-block; color: var(--paper); }
           <img class="pet" id="petImg" alt="" hidden>
           <div class="envelope" id="envelope">
             <div class="env-back"></div>
-            <div class="env-front"><span class="env-name" id="envName"></span></div>
-            <div class="env-flap"></div>
+            <div class="env-front">
+              <svg class="env-folds" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <polygon points="0,0 50,54 0,100" fill="rgba(60,40,20,.05)"/>
+                <polygon points="100,0 50,54 100,100" fill="rgba(60,40,20,.08)"/>
+                <polygon points="0,100 50,50 100,100" fill="rgba(255,255,255,.2)"/>
+                <path d="M0 100 L50 50 L100 100" fill="none" stroke="rgba(60,40,20,.28)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+                <path d="M0 99 L50 49 L100 99" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+              </svg>
+              <span class="env-name" id="envName"></span>
+            </div>
+            <div class="env-flap"><div class="flap-out"></div><div class="flap-in"></div></div>
             <div class="stamp" id="stamp" hidden><img id="stampArt" alt=""></div>
+            <svg class="postmark" viewBox="0 0 124 60" aria-hidden="true">
+              <g fill="none" stroke="#2c3550" stroke-width="1.6">
+                <circle cx="30" cy="30" r="27"/><circle cx="30" cy="30" r="21"/>
+                <path d="M60 16 q8 -5 16 0 t16 0 t16 0 t14 0 M60 25 q8 -5 16 0 t16 0 t16 0 t14 0 M60 34 q8 -5 16 0 t16 0 t16 0 t14 0 M60 43 q8 -5 16 0 t16 0 t16 0 t14 0"/>
+              </g>
+              <text x="30" y="27" text-anchor="middle" id="pmDay">03.12</text>
+              <text x="30" y="39" text-anchor="middle" id="pmYear">2001</text>
+            </svg>
             <button type="button" class="wax" id="wax" aria-label="Mở thư"><span id="waxGlyph"></span></button>
           </div>
           <p class="open-hint" id="openHint">Chạm vào con dấu để mở thư</p>
@@ -1625,7 +1673,6 @@ function render(opts = {}) {
   $('#wishOut').textContent = v.wish || 'Lời chúc của bạn sẽ hiện ở đây.';
   $('#sigOut').textContent = v.from ? `— ${v.from}` : '';
   runeText = toRunes(`chuc mung sinh nhat ${name}`);
-  $('#runeLatin').textContent = plain(`chúc mừng sinh nhật ${name}`).toUpperCase();
   $('#nameRunes').textContent = toRunes(name);
   $('#footRunes').textContent = toRunes(name);
   fillRunes();
@@ -1677,6 +1724,8 @@ function render(opts = {}) {
   const dd = String(d).padStart(2, '0'), mm = String(m).padStart(2, '0');
   $('#metaLeft').textContent = `Thiệp sinh nhật · ${season.vi}`;
   $('#metaRight').textContent = `${dd} · ${mm} · ${y}`;
+  $('#pmDay').textContent = `${dd}.${mm}`;
+  $('#pmYear').textContent = y;
 
   $('#ageNum').textContent = age.age;
   const whenMain = age.state === 'today' ? 'Đúng hôm nay' : age.state === 'recent' ? `Đã tròn ${age.days} ngày trước` : `Còn ${age.days} ngày nữa`;
@@ -1702,32 +1751,111 @@ function render(opts = {}) {
   $('#aSeason').textContent = season.vi;
   $('#aSeasonD').innerHTML = `${esc(season.line)}<br>Cây của mùa: <b>${season.tree}</b>`;
 
-  $('#footNote').textContent = 'Khung thiệp: tên người nhận viết bằng 15 thứ chữ, trong đó có 8 cổ ngữ';
+  $('#footNote').textContent = 'Khung thiệp: tên người nhận bằng tiếng Việt xen 15 thứ chữ, có 8 cổ ngữ';
   renderNameFrame(name);
-
-  $('#readingList').innerHTML = [
-    ['Cung', `${sign.vi} ${sign.g}︎ · ${el.vi}`],
-    ['Con giáp', `${cc.can} ${cc.chi.vi} (${cc.chi.animal}) · âm lịch ${lunar.day}/${lunar.month}/${lunar.year}`],
-    ['Tháng', `${mon.vi} · ${mon.gem}`],
-    ['Mùa', `${season.vi} · ${season.tree} · ${season.fx.toLowerCase()}`],
-    ['Tuổi', `${age.age} (dương lịch) · ${whenMain.toLowerCase()}`],
-  ].map(([k, val]) => `<dt>${k}</dt><dd>${esc(val)}</dd>`).join('');
   if (viewMode === 'edit') scheduleQR();
 }
 
-/* ═════════ The recipient's name in 15 scripts (sound-alike letters, not translations) ═════════ */
-// Each map is "key value key value …"; two-letter keys (th, ng, ch…) are tried before single letters.
+/* ═════════ The recipient's name around the card: Vietnamese, then another script, then Vietnamese again … ═════════
+   Chinese uses Hán-Việt characters for known name syllables; Korean and Japanese follow the usual way
+   Vietnamese names are spelled there; the rest swap letters for sound-alike letters (not translations). */
 const mkMap = (s) => { const a = s.trim().split(/\s+/), m = {}; for (let i = 0; i < a.length; i += 2) m[a[i]] = a[i + 1]; return m; };
+// Lowercase, tone marks removed, vowel shapes (â ă ê ô ơ ư) and đ kept.
+const toneless = (w) => w.toLowerCase().normalize('NFD').replace(/[̣̀́̃̉]/g, '').normalize('NFC');
+
+const HAN = mkMap(`an 安 anh 英 ánh 映 bảo 寶 bích 碧 bình 平 bội 佩 cẩm 錦 cường 強 châu 珠 chi 枝 chí 志 công 公 cúc 菊
+  diễm 豔 diệp 葉 diệu 妙 dung 蓉 dũng 勇 duy 維 duyên 緣 dương 陽 đại 大 đan 丹 đào 桃 đạt 達 điệp 蝶 đình 庭 đông 東 đức 德
+  gia 家 giang 江 giao 交 hà 河 hạ 夏 hải 海 hạnh 幸 hảo 好 hào 豪 hằng 姮 hân 欣 hiên 軒 hiền 賢 hiếu 孝 hoa 花 hoà 和 hòa 和
+  hoài 懷 hoan 歡 hoàn 完 hoàng 黃 hội 會 hồng 紅 huệ 蕙 hùng 雄 hưng 興 hương 香 hữu 有 huy 輝 huyền 玄 huỳnh 黃 kha 柯
+  khải 凱 khang 康 khanh 卿 khánh 慶 khoa 科 khôi 魁 khuê 閨 kiên 堅 kiệt 傑 kim 金 kỳ 奇 lam 藍 lan 蘭 lâm 林 lê 黎 liên 蓮
+  liễu 柳 linh 玲 loan 鸞 long 龍 lộc 祿 lợi 利 luân 倫 ly 璃 lý 李 mai 梅 mạnh 孟 mẫn 敏 minh 明 mộc 木 my 美 mỹ 美 nam 南
+  nga 娥 ngân 銀 nghĩa 義 ngọc 玉 ngô 吳 nguyên 元 nguyễn 阮 nguyệt 月 nhã 雅 nhàn 閒 nhân 仁 nhật 日 nhi 兒 như 如 nhung 絨
+  oanh 鶯 phạm 范 phan 潘 phát 發 phong 風 phú 富 phúc 福 phụng 鳳 phương 芳 phượng 鳳 quang 光 quân 軍 quế 桂 quốc 國 quý 貴
+  quyên 娟 quỳnh 瓊 sơn 山 tài 才 tâm 心 tân 新 thanh 青 thành 成 thảo 草 thắng 勝 thị 氏 thiên 天 thịnh 盛 thơ 詩 thu 秋
+  thùy 垂 thủy 水 thuỷ 水 thư 書 thy 詩 tiên 仙 tiến 進 tiểu 小 toàn 全 trang 莊 trâm 簪 trần 陳 trí 智 trinh 貞 trúc 竹
+  trung 忠 trường 長 tú 秀 tuấn 俊 tuệ 慧 tùng 松 tuyết 雪 uyên 鴛 văn 文 vân 雲 vi 薇 việt 越 vinh 榮 vĩ 偉 vỹ 偉 võ 武
+  vũ 武 vương 王 vy 薇 xuân 春 yên 安 yến 燕 ý 意 đặng 鄧 bùi 裴 đỗ 杜 hồ 胡 đinh 丁 tô 蘇 mạc 莫 lương 梁 trịnh 鄭 hoàng 黃`);
+
+// Split a Vietnamese syllable into initial consonant, vowel letters and final consonant.
+const INITIALS = ['ngh', 'ng', 'nh', 'ch', 'gh', 'gi', 'kh', 'ph', 'th', 'tr', 'qu', 'b', 'c', 'd', 'đ', 'g', 'h', 'k', 'l', 'm', 'n', 'p', 'r', 's', 't', 'v', 'x'];
+const FINALS = ['ng', 'nh', 'ch', 'c', 'm', 'n', 'p', 't'];
+function syllable(w) {
+  const s = toneless(w);
+  let ini = INITIALS.find((i) => s.startsWith(i) && s.length > i.length) || '';
+  let rest = s.slice(ini.length);
+  if (ini === 'gi' && !/[aăâeêoôơuưy]/.test(rest)) { ini = 'g'; rest = 'i' + rest; }
+  if (ini === 'qu') rest = 'u' + rest;
+  const fin = FINALS.find((f) => rest.endsWith(f) && rest.length > f.length) || '';
+  return { ini, nuc: rest.slice(0, rest.length - fin.length), fin };
+}
+
+// Korean: compose Hangul syllables (initial, vowel, final jamo indexes).
+const KO_L = { b: 7, c: 1, k: 1, qu: 1, ch: 13, d: 12, đ: 3, g: 0, gh: 0, gi: 12, h: 18, kh: 15, l: 5, m: 6, n: 2, ng: 11, ngh: 11, nh: 2, p: 8, ph: 17, r: 5, s: 9, t: 4, th: 16, tr: 13, v: 7, x: 10, '': 11 };
+const KO_V = { a: 0, ă: 0, â: 4, e: 1, ê: 5, i: 20, y: 20, o: 8, ô: 8, ơ: 4, u: 13, ư: 18 };
+const KO_NUC = { oa: [9], oă: [9], oe: [10], uy: [16], uê: [15], uyê: [13, 7], iê: [20, 5], ia: [20, 0], yê: [20, 5], ya: [20, 0], uô: [13, 4], ua: [13, 4], ươ: [18, 4], ưa: [18, 4] };
+const KO_T = { c: 1, ch: 1, m: 16, n: 4, ng: 21, nh: 4, p: 17, t: 19 };
+function toKorean(name) {
+  return name.trim().split(/\s+/).map((w) => {
+    const { ini, nuc, fin } = syllable(w);
+    let vs = KO_NUC[nuc] ? [...KO_NUC[nuc]] : [...nuc].map((ch) => KO_V[ch]).filter((v) => v !== undefined);
+    if (!vs.length) vs = [18];
+    if (fin === 'nh' || fin === 'ch') { if (vs[vs.length - 1] !== 20) vs.push(20); }
+    let out = '';
+    vs.forEach((v, i) => {
+      const L = i === 0 ? (KO_L[ini] ?? 11) : 11, T = i === vs.length - 1 ? (KO_T[fin] || 0) : 0;
+      out += String.fromCharCode(0xAC00 + (L * 21 + v) * 28 + T);
+    });
+    return out;
+  }).join(' ');
+}
+
+// Japanese: katakana, one consonant row per initial, plain vowels after it, ン/ム/ック… for finals.
+const JA_ROWS = {
+  '': 'ア イ ウ エ オ', k: 'カ キ ク ケ コ', g: 'ガ ギ グ ゲ ゴ', s: 'サ シ ス セ ソ', z: 'ザ ジ ズ ゼ ゾ', t: 'タ ティ トゥ テ ト',
+  d: 'ダ ディ ドゥ デ ド', n: 'ナ ニ ヌ ネ ノ', h: 'ハ ヒ フ ヘ ホ', b: 'バ ビ ブ ベ ボ', p: 'パ ピ プ ペ ポ', m: 'マ ミ ム メ モ',
+  r: 'ラ リ ル レ ロ', f: 'ファ フィ フ フェ フォ', ch: 'チャ チ チュ チェ チョ', ny: 'ニャ ニ ニュ ニェ ニョ',
+};
+const JA_ROW_OF = { b: 'b', c: 'k', k: 'k', qu: 'k', ch: 'ch', d: 'z', đ: 'd', g: 'g', gh: 'g', gi: 'z', h: 'h', kh: 'k', l: 'r', m: 'm', n: 'n', ng: 'g', ngh: 'g', nh: 'ny', p: 'p', ph: 'f', r: 'z', s: 's', t: 't', th: 't', tr: 'ch', v: 'b', x: 's', '': '' };
+const JA_V = { a: 0, ă: 0, â: 0, ơ: 0, i: 1, y: 1, u: 2, ư: 2, e: 3, ê: 3, o: 4, ô: 4 };
+const JA_FIN = { n: 'ン', ng: 'ン', nh: 'ン', m: 'ム', c: 'ック', ch: 'ック', t: 'ット', p: 'ップ' };
+function toJapanese(name) {
+  return name.trim().split(/\s+/).map((w) => {
+    const { ini, nuc, fin } = syllable(w);
+    let vs = [...nuc].map((ch) => JA_V[ch]).filter((v) => v !== undefined);
+    vs = vs.filter((v, i) => i === 0 || v !== vs[i - 1]);
+    if (!vs.length) vs = [2];
+    if ((fin === 'nh' || fin === 'ch') && vs[vs.length - 1] !== 1) vs.push(1);
+    const row = JA_ROWS[JA_ROW_OF[ini] ?? ''].split(' '), bare = JA_ROWS[''].split(' ');
+    return vs.map((v, i) => (i === 0 ? row : bare)[v]).join('') + (JA_FIN[fin] || '');
+  }).join('・');
+}
+
+const toChinese = (name) => name.trim().split(/\s+/).map((w) => HAN[w.toLowerCase().normalize('NFC')] || HAN[toneless(w)] || plain(w)).join('');
+
+// Hindi (Devanagari): consonant + vowel sign; a vowel opening a word is written in full.
+const HI_C = mkMap('b ब c क ch च d द g ग gh ग gi ज h ह k क kh ख l ल m म n न ng ङ्ग nh न्ह p प ph फ q क r र s स t त th थ tr त्र v व x स y य');
+const HI_V = { a: ['आ', 'ा'], e: ['ए', 'े'], i: ['इ', 'ि'], y: ['इ', 'ि'], o: ['ओ', 'ो'], u: ['उ', 'ु'] };
+function toHindi(name) {
+  return plain(name).toLowerCase().split(/\s+/).filter(Boolean).map((w) => {
+    let out = '', prevC = false;
+    for (let i = 0; i < w.length; i++) {
+      const two = w.slice(i, i + 2), c = HI_C[two] ? two : w[i];
+      if (HI_C[c]) { out += HI_C[c]; prevC = true; i += c.length - 1; continue; }
+      if (HI_V[w[i]]) { out += HI_V[w[i]][prevC ? 1 : 0]; prevC = false; }
+    }
+    return out;
+  }).join(' ');
+}
+
 const SCRIPTS = [
-  { name: 'Tiếng Việt', raw: true },
-  { name: 'Hy Lạp', cased: true, map: mkMap('a α b β c κ d δ e ε f φ g γ h χ i ι j ι k κ l λ m μ n ν o ο p π q κ r ρ s σ t τ u ου v β w ω x ξ y υ z ζ th θ ph φ kh χ ch χ ng γγ'), post: (w) => w.replace(/σ$/, 'ς') },
-  { name: 'Kirin', cased: true, map: mkMap('a а b б c к d д e е f ф g г h х i и j й k к l л m м n н o о p п q к r р s с t т u у v в w в x кс y и z з ch ч kh х nh нь ph ф th т tr ч gh г ng нг') },
-  { name: 'Armenia', cased: true, map: mkMap('a ա b բ c կ d դ e ե f ֆ g գ h հ i ի j ջ k կ l լ m մ n ն o ո p պ q ք r ր s ս t տ u ու v վ w վ x խ y յ z զ ch չ kh խ th թ ph փ') },
-  { name: 'Gruzia', map: mkMap('a ა b ბ c კ d დ e ე f ფ g გ h ჰ i ი j ჯ k კ l ლ m მ n ნ o ო p პ q ქ r რ s ს t ტ u უ v ვ w ვ x ხ y ი z ზ ch ჩ kh ხ th თ ph ფ gh ღ') },
-  { name: 'Do Thái', rtl: true, map: mkMap('a א b ב c כ d ד e ה f פ g ג h ה i י j י k כ l ל m מ n נ o ו p פ q ק r ר s ס t ת u ו v ו w ו x כס y י z ז ch צ kh ח th ת ph פ ng נג'),
-    post: (w) => w.replace(/[כמנפצ]$/, (c) => ({ 'כ': 'ך', 'מ': 'ם', 'נ': 'ן', 'פ': 'ף', 'צ': 'ץ' }[c])) },
+  { name: 'Trung', fn: toChinese },
+  { name: 'Hàn', fn: toKorean },
+  { name: 'Nhật', fn: toJapanese },
+  { name: 'Nga', cased: true, map: mkMap('a а b б c к d д e е f ф g г h х i и j й k к l л m м n н o о p п q к r р s с t т u у v в w в x кс y и z з ch ч kh х nh нь ph ф th т tr ч gh г ng нг') },
   { name: 'Ả Rập', rtl: true, map: mkMap('a ا b ب c ك d د e ي f ف g غ h ه i ي j ج k ك l ل m م n ن o و p ب q ق r ر s س t ت u و v ف w و x كس y ي z ز ch تش kh خ th ث ph ف gh غ') },
-  { name: 'Rune Bắc Âu', old: true, runes: true },
+  { name: 'Hy Lạp', cased: true, map: mkMap('a α b β c κ d δ e ε f φ g γ h χ i ι j ι k κ l λ m μ n ν o ο p π q κ r ρ s σ t τ u ου v β w ω x ξ y υ z ζ th θ ph φ kh χ ch χ ng γγ'), post: (w) => w.replace(/σ$/, 'ς') },
+  { name: 'Hindi', fn: toHindi },
+  { name: 'Rune Bắc Âu', old: true, fn: toRunes },
   { name: 'Ogham (Ireland cổ)', old: true, space: ' ', wrap: ['᚛', '᚜'], map: mkMap('b ᚁ l ᚂ f ᚃ v ᚃ s ᚄ n ᚅ h ᚆ d ᚇ t ᚈ c ᚉ k ᚉ q ᚊ m ᚋ g ᚌ z ᚎ r ᚏ a ᚐ o ᚑ u ᚒ e ᚓ i ᚔ p ᚚ x ᚕ y ᚔ j ᚔ w ᚒ ng ᚍ') },
   { name: 'Gothic', old: true, map: mkMap('a 𐌰 b 𐌱 g 𐌲 d 𐌳 e 𐌴 q 𐌵 z 𐌶 h 𐌷 i 𐌹 k 𐌺 c 𐌺 l 𐌻 m 𐌼 n 𐌽 j 𐌾 y 𐌾 u 𐌿 p 𐍀 r 𐍂 s 𐍃 t 𐍄 w 𐍅 v 𐍅 f 𐍆 x 𐍇 o 𐍉 th 𐌸') },
   { name: 'Phoenicia', old: true, rtl: true, map: mkMap('a 𐤀 b 𐤁 c 𐤊 d 𐤃 e 𐤄 f 𐤐 g 𐤂 h 𐤄 i 𐤉 j 𐤉 k 𐤊 l 𐤋 m 𐤌 n 𐤍 o 𐤅 p 𐤐 q 𐤒 r 𐤓 s 𐤎 t 𐤕 u 𐤅 v 𐤅 w 𐤅 x 𐤊𐤎 y 𐤉 z 𐤆 kh 𐤇 th 𐤈') },
@@ -1737,8 +1865,7 @@ const SCRIPTS = [
   { name: 'Tifinagh (Berber cổ)', old: true, map: mkMap('a ⴰ b ⴱ c ⴽ d ⴷ e ⴻ f ⴼ g ⴳ h ⵀ i ⵉ j ⵊ k ⴽ l ⵍ m ⵎ n ⵏ o ⵓ p ⴱ q ⵇ r ⵔ s ⵙ t ⵜ u ⵓ v ⵡ w ⵡ x ⵅ y ⵢ z ⵣ ch ⵛ kh ⵅ gh ⵖ') },
 ];
 function inScript(name, sc) {
-  if (sc.raw) return name;
-  if (sc.runes) return toRunes(name);
+  if (sc.fn) return sc.fn(name);
   const words = plain(name).toLowerCase().split(/\s+/).filter(Boolean).map((w) => {
     let out = '';
     for (let i = 0; i < w.length; i++) {
@@ -1759,8 +1886,10 @@ let nameFrameKey = '';
 function renderNameFrame(name) {
   if (name === nameFrameKey) return;
   nameFrameKey = name;
-  const seq = SCRIPTS.map((sc) => inScript(name, sc)).filter(Boolean).join('   ✦   ');
-  const half = Array(3).fill(seq).join('   ✦   ') + '   ✦   ';
+  const SEP = '   ✦   ';
+  // Vietnamese name, then one other script, then the Vietnamese name again…
+  const seq = SCRIPTS.map((sc) => inScript(name, sc)).filter(Boolean).map((s) => name + SEP + s).join(SEP);
+  const half = Array(3).fill(seq).join(SEP) + SEP;
   document.querySelectorAll('#nameFrame .nf span').forEach((s) => { s.textContent = half + half; });
 }
 
@@ -1922,12 +2051,13 @@ function renderLetter(sign, cc, name, chiIndex) {
 // Picture file per earthly branch (Tý … Hợi) in linhvat/. null = use the drawn animal.
 const PET_FILES = ['ty', 'suu', 'dan', null, 'thin', 'ti', 'ngo', 'mui', 'than', 'dau', 'tuat', 'hoi'];
 let letterTimer = 0;
-function playLetter() {
+// In the editor the letter stays open so the wish can be read while typing. For the recipient (and the
+// "Xem như người nhận" preview, or "Phát lại hiệu ứng") it stays sealed until they tap the seal or the envelope.
+function playLetter(force) {
   const sc = $('#letterScene');
   clearTimeout(letterTimer);
-  if (reduce) { sc.classList.add('open'); return; }
+  if (viewMode === 'edit' && !force) { sc.classList.add('open'); return; }
   sc.classList.remove('open');
-  letterTimer = setTimeout(openLetter, viewMode === 'card' ? 2200 : 900);
 }
 function openLetter() {
   clearTimeout(letterTimer);
@@ -2147,7 +2277,7 @@ function renderSaved() {
   const list = $('#savedList');
   list.innerHTML = '';
   const ids = Object.keys(STATE.cards).sort((a, b) => (STATE.cards[b].updated || 0) - (STATE.cards[a].updated || 0));
-  $('#savedEmpty').textContent = ids.length ? '' : 'Chưa có thiệp nào. Điền thông tin rồi bấm “Tạo link & QR”.';
+  $('#savedEmpty').textContent = '';
   const mk = (label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn link'; b.textContent = label; b.addEventListener('click', fn); return b; };
   for (const id of ids) {
     const c = STATE.cards[id];
@@ -2309,9 +2439,6 @@ async function updateQRBox() {
   box.hidden = false;
   $('#qrLink').textContent = url;
   $('#openCard').href = url;
-  $('#qrState').textContent = saved
-    ? `Mã QR thiệp gửi ${c.name || 'người nhận'}. Quét là mở thẳng thiệp, không thấy khung nhập.`
-    : 'Mã này đã dùng được. Bấm “Tạo link & QR” để giữ thiệp trong danh sách bên dưới.';
   await drawQRCard($('#qrCanvas'), url, c);
 }
 
@@ -2329,7 +2456,7 @@ function setupAdmin() {
     const v = siteInput.value.trim();
     const n = normSite(v);
     $('#siteHint').textContent = v && !n ? 'Địa chỉ cần bắt đầu bằng https://, ví dụ https://ten-ban.github.io/thiep/'
-      : 'Mã QR sẽ mở thiệp ở địa chỉ này.';
+      : '';
     siteInput.setAttribute('aria-invalid', v && !n ? 'true' : 'false');
     if (v && !n) return;
     siteUrl = n; siteInput.value = n || DEFAULT_SITE; lsSet(LS_SITE, n);
@@ -2387,7 +2514,7 @@ function init() {
     form.wish.value = WISHES[wishIdx].replaceAll('{name}', n);
     render();
   });
-  $('#replayBtn').addEventListener('click', () => { last.sign = -1; render({ animate: true }); });
+  $('#replayBtn').addEventListener('click', () => { last.sign = -1; render({ animate: true }); playLetter(true); });
 
   $('#viewBtn').addEventListener('click', enterPreview);
   $('#backBtn').addEventListener('click', exitSolo);
