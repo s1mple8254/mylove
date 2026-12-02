@@ -1,0 +1,2881 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-keep>Thiệp Sao Trời</title>
+<meta name="claude:viewport-fit-sides" content="cover" data-keep>
+<link rel="preconnect" href="https://fonts.googleapis.com" data-keep>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin data-keep>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,300;1,400;1,500&family=Noto+Sans+Runic&family=Noto+Sans+Symbols:wght@400;500&family=Dancing+Script:wght@500;600&display=swap" data-keep>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700&text=子丑寅卯辰巳午未申酉戌亥&display=swap" data-keep>
+<!-- Scripts for the recipient's name running around the card (8 of them historic). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ogham&family=Noto+Sans+Gothic&family=Noto+Sans+Phoenician&family=Noto+Sans+Old+Italic&family=Noto+Sans+Glagolitic&family=Noto+Sans+Coptic&family=Noto+Sans+Tifinagh&family=Noto+Sans+Arabic&family=Noto+Sans+Devanagari&display=swap">
+<style data-keep>
+@property --sky-a { syntax: '<color>'; inherits: true; initial-value: #0a1222; }
+@property --sky-b { syntax: '<color>'; inherits: true; initial-value: #1a2a48; }
+@property --season { syntax: '<color>'; inherits: true; initial-value: #bcd6f0; }
+@property --el { syntax: '<color>'; inherits: true; initial-value: #f0936a; }
+@property --gem { syntax: '<color>'; inherits: true; initial-value: #40c4c0; }
+
+/* Layout: a rune-framed composer column on the left; a living night-sky birthday card fills the right and re-tunes itself to the birth date. Stacks on narrow screens. */
+:root {
+  color-scheme: dark;
+  --ink: #0b0c15;
+  --ink-2: #11131e;
+  --ink-3: #181a28;
+  --paper: #ece4d2;
+  --paper-dim: #bdb4a2;
+  --muted: #8d889b;
+  --gold: #d6b36e;
+  --gold-dim: rgba(214, 179, 110, .28);
+  --gold-faint: rgba(214, 179, 110, .12);
+  --seal: #b3392c;
+  --danger: #f08b7a;
+
+  --sky-a: #0a1222;
+  --sky-b: #1a2a48;
+  --season: #bcd6f0;
+  --el: #f0936a;
+  --gem: #40c4c0;
+  --st-fg: #f5f8fd;
+  --st-dim: #cdd8ea;
+  --st-panel: rgba(26, 38, 66, .6);
+  --letter-accent: #3d5f95;
+  /* Paper grain: brown-tinted noise, used on the letter and the envelope. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .32 0 0 0 0 .2 .3 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  --f-display: 'Cormorant Garamond', 'Iowan Old Style', 'Times New Roman', serif;
+  --f-body: 'Be Vietnam Pro', 'Segoe UI', system-ui, sans-serif;
+  --f-rune: 'Noto Sans Runic', 'Segoe UI Historic', 'Segoe UI Symbol', sans-serif;
+  --f-han: 'Noto Serif TC', 'Noto Serif CJK TC', 'PMingLiU', 'SimSun', serif;
+  --f-sym: 'Noto Sans Symbols', 'Segoe UI Symbol', 'Apple Symbols', sans-serif;
+  --f-scripts: 'Cormorant Garamond', 'Noto Sans Runic', 'Noto Sans Ogham', 'Noto Sans Gothic', 'Noto Sans Phoenician', 'Noto Sans Old Italic', 'Noto Sans Glagolitic', 'Noto Sans Coptic', 'Noto Sans Tifinagh', 'Noto Sans Arabic', 'Noto Sans Devanagari', 'Segoe UI Historic', 'Segoe UI Symbol', 'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans', 'Yu Gothic', 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans CJK SC', serif;
+
+  --ease: cubic-bezier(.65, 0, .25, 1);
+}
+@property --st-fg { syntax: '<color>'; inherits: true; initial-value: #f4f7fc; }
+@property --st-dim { syntax: '<color>'; inherits: true; initial-value: #c9d4e6; }
+@property --st-panel { syntax: '<color>'; inherits: true; initial-value: rgba(30, 44, 74, .5); }
+/* Season palettes for the card: sky gradient (b = top, a = bottom), text, dim text, accent, reading panel. */
+.app[data-season="xuan"] { --sky-a: #efb7c4; --sky-b: #fff2ea; --season: #a8264f; --st-fg: #3a1825; --st-dim: #6e4152; --st-panel: rgba(255, 246, 242, .72); --letter-accent: #a8264f; }
+.app[data-season="ha"]   { --sky-a: #8fcbe0; --sky-b: #f3f9ea; --season: #b52d16; --st-fg: #0f2636; --st-dim: #3c5a6b; --st-panel: rgba(246, 251, 250, .72); --letter-accent: #b52d16; }
+.app[data-season="thu"]  { --sky-a: #e2995c; --sky-b: #fbe8cc; --season: #8a3510; --st-fg: #301707; --st-dim: #66391c; --st-panel: rgba(255, 244, 228, .72); --letter-accent: #8a3510; }
+.app[data-season="dong"] { --sky-a: #b7c6da; --sky-b: #eef3f8; --season: #2c4770; --st-fg: #142238; --st-dim: #44566f; --st-panel: rgba(246, 249, 252, .74); --letter-accent: #3d5f95; }
+
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--f-body);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+* { box-sizing: border-box; }
+
+.app {
+  display: grid;
+  grid-template-columns: minmax(340px, 430px) minmax(0, 1fr);
+  height: 100%;
+  transition: --sky-a 1.4s ease, --sky-b 1.4s ease, --season 1.4s ease, --el 1.2s ease, --gem 1.2s ease, --st-fg 1.4s ease, --st-dim 1.4s ease, --st-panel 1.4s ease;
+}
+
+/* ───────── Composer ───────── */
+.composer {
+  background: var(--ink-2);
+  overflow-y: auto;
+  padding-block: 22px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: 16px;
+  border-right: 1px solid var(--gold-faint);
+}
+.frame {
+  position: relative;
+  min-height: 100%;
+}
+.rune-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+.rune-frame .line { fill: none; stroke: var(--gold-dim); stroke-width: 1; }
+.rune-frame .line.strong { stroke: var(--gold); stroke-opacity: .55; }
+.rune-frame text {
+  font-family: var(--f-rune);
+  font-size: 13px;
+  fill: var(--gold);
+  letter-spacing: 3px;
+}
+.rune-frame .knot { fill: var(--ink-2); stroke: var(--gold); stroke-width: 1; }
+.rune-frame .knot-dot { fill: var(--gold); }
+
+.composer-inner {
+  position: relative;
+  padding: 52px 40px 46px;
+  display: grid;
+  gap: 26px;
+}
+.eyebrow {
+  font-size: 11px;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 500;
+}
+.composer h1 {
+  font-family: var(--f-display);
+  font-weight: 500;
+  font-size: 2.35rem;
+  line-height: 1.05;
+  margin: 6px 0 10px;
+  text-wrap: balance;
+}
+.composer h1 em { font-style: italic; font-weight: 400; color: var(--gold); }
+.lede { color: var(--paper-dim); font-size: 13.5px; margin: 0; max-width: 34ch; }
+
+form { display: grid; gap: 22px; }
+.field { display: grid; gap: 6px; min-width: 0; }
+.field label, .legend {
+  font-size: 11px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 500;
+}
+.field input, .field select, .field textarea {
+  font: inherit;
+  color: var(--paper);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--gold-dim);
+  padding: 8px 0 9px;
+  border-radius: 0;
+  width: 100%;
+  transition: border-color .2s;
+}
+.field input.big {
+  font-family: var(--f-display);
+  font-size: 1.7rem;
+  font-style: italic;
+  padding-top: 2px;
+}
+.field select { appearance: none; cursor: pointer; background-image: linear-gradient(45deg, transparent 50%, var(--gold) 50%), linear-gradient(-45deg, transparent 50%, var(--gold) 50%); background-size: 5px 5px; background-position: right 6px center, right 1px center; background-repeat: no-repeat; padding-right: 18px; }
+.field select option { background: var(--ink-3); color: var(--paper); }
+.field textarea {
+  border: 1px solid var(--gold-dim);
+  padding: 12px 14px;
+  min-height: 150px;
+  resize: vertical;
+  line-height: 1.6;
+  font-family: var(--f-display);
+  font-size: 1.12rem;
+}
+.field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--gold); }
+.field input::placeholder, .field textarea::placeholder { color: #5f5b6b; }
+.field [aria-invalid="true"] { border-color: var(--danger); }
+
+.date-row { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 14px; }
+.date-row input { font-variant-numeric: tabular-nums; }
+.hint-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 12px; color: var(--muted); }
+.error { color: var(--danger); font-size: 12.5px; min-height: 1.2em; margin: 0; }
+.counter { font-variant-numeric: tabular-nums; }
+
+.btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
+button {
+  font: inherit;
+  cursor: pointer;
+}
+.btn {
+  border: 1px solid var(--gold-dim);
+  background: transparent;
+  color: var(--paper);
+  padding: 9px 16px;
+  font-size: 13px;
+  letter-spacing: .02em;
+  transition: border-color .2s, background .2s, color .2s;
+}
+.btn:hover { border-color: var(--gold); }
+.btn.primary { background: var(--gold); color: var(--ink); border-color: var(--gold); font-weight: 500; }
+.btn.primary:hover { background: #e5c789; }
+.btn.link { border: 0; padding: 0; color: var(--gold); font-size: 12px; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--gold-dim); }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+.reading {
+  border-top: 1px solid var(--gold-faint);
+  padding-top: 18px;
+  display: grid;
+  gap: 8px;
+}
+.reading dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; font-size: 13px; }
+.reading dt { color: var(--muted); }
+.reading dd { margin: 0; color: var(--paper); }
+.rune-note { font-size: 12px; color: var(--muted); }
+.rune-note b { color: var(--gold); font-weight: 500; letter-spacing: .08em; }
+
+/* ───────── Stage ───────── */
+.stage {
+  position: relative;
+  overflow: hidden;
+  /* Inside the card, text tokens follow the season so the wish stays readable on every sky. */
+  --paper: var(--st-fg);
+  --paper-dim: var(--st-dim);
+  --muted: var(--st-dim);
+  --gold: var(--season);
+  color: var(--st-fg);
+  background:
+    radial-gradient(70% 50% at 85% 8%, color-mix(in srgb, var(--sky-b) 80%, #fff), transparent 70%),
+    linear-gradient(180deg, var(--sky-b) 0%, var(--sky-a) 100%);
+}
+#sky, #tree { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* Painted season scene (mua/<season>.webp) behind everything, drifting slowly, with a wash so text stays readable. */
+.stage-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.bg-img {
+  position: absolute; inset: -3%; background: center 35% / cover no-repeat;
+  filter: blur(1.5px) saturate(1.05); opacity: 0; transition: opacity .7s ease;
+  animation: bg-drift 46s ease-in-out infinite alternate;
+}
+@keyframes bg-drift { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.07) translate(-1.5%, -1%); } }
+.bg-shade {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--sky-b) 74%, transparent) 0%, color-mix(in srgb, var(--sky-b) 46%, transparent) 52%, color-mix(in srgb, var(--sky-b) 16%, transparent) 100%),
+    linear-gradient(180deg, transparent 60%, color-mix(in srgb, var(--sky-a) 30%, transparent));
+}
+/* Extra even wash, stronger for busy or bright pictures (--veil is set per month in BG_MONTHS). */
+.bg-shade::after { content: ''; position: absolute; inset: 0; background: var(--sky-b); opacity: var(--veil, 0); transition: opacity .7s ease; }
+/* Dark pictures (night, deep forest): light text on a dark wash. The wash colours come from BG_MONTHS. */
+.app[data-tone="dark"] { --st-fg: #f7f2ea; --st-dim: #d9d1c3; --st-panel: rgba(14, 20, 28, .58); }
+.app[data-tone="dark"] .bg-shade::after { opacity: .18; }
+.has-bg #tree { display: none; }
+.has-bg .sign-line { color: color-mix(in srgb, var(--el) 20%, var(--st-fg)); }
+/* A soft halo in the wash colour behind every line of text that sits straight on the picture. */
+.has-bg :is(.name, .greet, .age, .when, .sign-line, .meta, .name-runes, .open-hint, .foot-wish, .foot-meta, .foot-note, .foot-qr span, .foot .runes) {
+  text-shadow: 0 0 2px color-mix(in srgb, var(--sky-b) 70%, transparent), 0 1px 14px color-mix(in srgb, var(--sky-b) 95%, transparent);
+}
+.has-bg :is(.meta, .open-hint, .foot-meta, .foot-note, .foot-qr span) { font-weight: 500; }
+/* Sparkles that burst out when the letter opens. */
+.spark {
+  position: absolute; z-index: 7; left: 50%; top: calc(var(--head) + 40px); width: 12px; height: 12px; pointer-events: none;
+  background: var(--letter-accent);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: spark 1.3s cubic-bezier(.2, .7, .3, 1) forwards;
+}
+.spark.gold { background: #e9b949; }
+@keyframes spark {
+  0% { transform: translate(-50%, -50%) scale(.2); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1) rotate(120deg); opacity: 0; }
+}
+.stage-scroll {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  container-type: inline-size;
+}
+.card {
+  position: relative;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding-block: 40px 52px;
+  padding-left: max(40px, env(safe-area-inset-left, 0px));
+  padding-right: max(40px, env(safe-area-inset-right, 0px));
+  display: grid;
+  gap: 38px;
+}
+/* The recipient's name in 15 scripts, running around the card in four bands (like the runes around the editor). */
+.name-frame {
+  --nb: 20px;
+  position: absolute; inset: 6px; pointer-events: none;
+  border: 1px solid color-mix(in srgb, var(--season) 32%, transparent); border-radius: 14px;
+}
+.name-frame::after {
+  content: ''; position: absolute; inset: var(--nb);
+  border: 1px solid color-mix(in srgb, var(--season) 18%, transparent); border-radius: 8px;
+}
+.nf {
+  position: absolute; overflow: hidden; display: flex; white-space: nowrap;
+  font-family: var(--f-scripts); font-size: 12.5px; line-height: var(--nb);
+  color: var(--season); opacity: .78;
+}
+.nf.top, .nf.bottom { left: var(--nb); right: var(--nb); height: var(--nb); }
+.nf.top { top: 0; }
+.nf.bottom { bottom: 0; }
+.nf.left, .nf.right { top: var(--nb); bottom: var(--nb); width: var(--nb); writing-mode: vertical-rl; }
+.nf.left { left: 0; }
+.nf.right { right: 0; }
+.nf span { flex: none; }
+.nf.top span, .nf.bottom span { animation: nf-x 150s linear infinite; }
+.nf.left span, .nf.right span { animation: nf-y 150s linear infinite; }
+.nf.top span, .nf.right span { animation-direction: reverse; }
+@keyframes nf-x { to { transform: translateX(-50%); } }
+@keyframes nf-y { to { transform: translateY(-50%); } }
+.meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-size: 11px;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--season) 75%, var(--paper));
+  border-bottom: 1px solid color-mix(in srgb, var(--season) 25%, transparent);
+  padding-bottom: 12px;
+}
+.meta span:last-child { font-variant-numeric: tabular-nums; }
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  gap: 28px 40px;
+  align-items: center;
+}
+.hero-text { display: grid; gap: 18px; min-width: 0; }
+.greet {
+  font-family: var(--f-display);
+  font-style: italic;
+  font-size: 1.35rem;
+  color: var(--season);
+  margin: 0;
+}
+.name {
+  font-family: var(--f-display);
+  font-weight: 500;
+  font-style: italic;
+  font-size: clamp(3rem, 7.2cqi, 6.6rem);
+  line-height: .95;
+  margin: 0;
+  letter-spacing: -.01em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.name .w { white-space: nowrap; display: inline-block; }
+.name .ch { display: inline-block; }
+.name.reveal .ch { animation: rise .9s var(--ease) both; animation-delay: calc(var(--i) * 45ms + 150ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(.35em); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+
+.name-runes {
+  font-family: var(--f-rune);
+  color: var(--gold);
+  letter-spacing: .35em;
+  font-size: 15px;
+  opacity: .85;
+  overflow-wrap: anywhere;
+}
+.age-row { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+.age {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-family: var(--f-display);
+}
+.age .num { font-size: 4.2rem; line-height: .9; font-weight: 500; color: var(--paper); font-variant-numeric: lining-nums; }
+.age .unit { font-size: 1.25rem; font-style: italic; color: var(--paper-dim); }
+.when {
+  font-size: 12px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--season);
+  border-left: 1px solid color-mix(in srgb, var(--season) 40%, transparent);
+  padding-left: 14px;
+  line-height: 1.6;
+}
+.when small { display: block; color: var(--muted); letter-spacing: .06em; text-transform: none; font-size: 12.5px; }
+
+.seal {
+  width: 64px; height: 64px;
+  flex: none;
+  display: grid; place-items: center;
+  background: var(--seal);
+  color: #f6e8d8;
+  font-family: var(--f-han);
+  font-weight: 700;
+  font-size: 38px;
+  line-height: 1;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 3px var(--seal), inset 0 0 0 4.5px rgba(246,232,216,.75);
+  filter: url(#rough);
+  transform: rotate(-4deg);
+}
+.seal.small { width: 52px; height: 52px; font-size: 30px; }
+
+.sign-line {
+  font-family: var(--f-display);
+  font-size: 1.3rem;
+  font-style: italic;
+  color: color-mix(in srgb, var(--el) 55%, var(--paper));
+  margin: 0;
+  max-width: 34ch;
+  text-wrap: pretty;
+}
+/* ───────── Letter scene: envelope, letter, the year's animal and the zodiac ─────────
+   Stacking inside the scene: animal head 1 · envelope back 1 · open flap 1 · paper 2 ·
+   paws + star holder 3 · envelope front 4 · closed flap 5 · coil 5 · wax seal 6.
+   The animal svg is 200×140 with the paper's top edge at y=118, so it sits 40px above the paper. */
+.letter-scene {
+  --head: 86px;
+  --mw: 220px;
+  --pw: 176px;
+  --sh: 120px;
+  --env: color-mix(in srgb, var(--season) 16%, #f3e6d0);
+  --env-dark: color-mix(in srgb, var(--env) 82%, #3b2b23);
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 540px);
+  justify-self: center;
+  display: grid;
+  padding-top: var(--head);
+  transition: padding-top .9s var(--ease) .75s;
+}
+.paper-wrap { position: relative; z-index: 2; display: grid; grid-template-rows: 1fr; transition: grid-template-rows 1s var(--ease) .75s; }
+.paper-clip { min-height: 0; overflow: hidden; padding: 0 24px; }
+/* Writing paper: fine grain, two fold creases (folded in thirds), edges aged a little, faint ruled lines.
+   The bottom padding is the part tucked into the envelope (the envelope rises 35% of its width over it). */
+.paper {
+  background:
+    linear-gradient(180deg, transparent 32.6%, rgba(90, 60, 30, .09) 33%, rgba(255, 255, 255, .7) 33.4%, transparent 34.2%),
+    linear-gradient(180deg, transparent 65.6%, rgba(90, 60, 30, .08) 66%, rgba(255, 255, 255, .7) 66.4%, transparent 67.2%),
+    radial-gradient(130% 95% at 50% 35%, transparent 58%, rgba(160, 115, 60, .16) 100%),
+    var(--grain),
+    repeating-linear-gradient(180deg, transparent 0 33px, rgba(110, 80, 50, .09) 33px 34px) 0 62px / 100% auto no-repeat,
+    #fbf4e5;
+  color: #2b211b;
+  border-radius: 3px 3px 0 0;
+  padding: 26px 26px 40px;
+  box-shadow: 0 -1px 2px rgba(40, 25, 15, .08), 0 -8px 28px rgba(40, 25, 15, .16), inset 0 0 0 1px rgba(150, 110, 60, .14);
+  display: flow-root;
+}
+/* The sign's dragon printed on the stationery: white blends into the cream paper, the text flows around it. */
+.paper-art { float: right; width: 42%; max-width: 200px; height: auto; margin: -16px -14px 4px 8px; mix-blend-mode: multiply; shape-outside: circle(46%); }
+.paper .signature { margin-top: 14px; }
+/* A postage stamp with the same dragon on the envelope front. */
+.stamp {
+  position: absolute; z-index: 5; right: 6%; bottom: 11%; width: 20%; aspect-ratio: .84; padding: 4px;
+  background: #fffaf1; transform: rotate(4deg);
+  outline: 2px dashed color-mix(in srgb, var(--letter-accent) 45%, #fff); outline-offset: -5px;
+  box-shadow: 0 2px 6px rgba(40, 25, 15, .18);
+}
+.stamp img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; display: block; }
+.paper-to { margin: 0 0 12px; font-family: 'Dancing Script', var(--f-display); font-weight: 600; font-size: 1.5rem; color: var(--letter-accent); }
+.paper .signature { font-family: 'Dancing Script', var(--f-display); font-style: normal; font-weight: 500; font-size: 1.4rem; }
+.paper .wish { color: #2b211b; max-width: none; }
+.paper .wish::first-letter { color: var(--letter-accent); }
+.paper .signature { color: #6b5848; text-align: right; }
+
+.mascot { position: absolute; top: calc(var(--head) - var(--mw) * .59); left: 50%; width: var(--mw); height: auto; margin-left: calc(var(--mw) / -2); overflow: visible; transition: opacity .6s ease 1.45s, transform .8s var(--ease) 1.45s; }
+.mascot.m-back { z-index: 1; }
+.mascot.m-front { z-index: 3; }
+/* Painted animal (linhvat/<chi>.webp) sitting on the letter's top edge with its own little envelope.
+   When it loads it replaces the drawn head, paws and coil. */
+.letter-scene.has-pet { --head: calc(var(--pw) * .8); }
+.letter-scene.has-pet .mascot, .letter-scene.has-pet .coil { display: none; }
+.pet {
+  position: absolute; z-index: 3; left: 50%; width: var(--pw); height: auto; margin-left: calc(var(--pw) / -2);
+  bottom: calc(100% - var(--head) - var(--pw) * .2);
+  filter: drop-shadow(0 6px 8px rgba(40, 25, 15, .2));
+  transition: opacity .6s ease 1.45s, transform .8s var(--ease) 1.45s;
+  animation: pet-bob 4.5s ease-in-out infinite;
+}
+@keyframes pet-bob { 50% { translate: 0 -4px; } }
+.star-holder { position: absolute; z-index: 3; width: var(--sh); height: var(--sh); left: calc(24px - var(--sh) * .1); top: calc(var(--head) - var(--sh) * .9); overflow: visible; transition: opacity .7s ease 1.6s, transform .8s var(--ease) 1.6s; }
+.star-holder .sl { stroke: color-mix(in srgb, var(--el) 70%, var(--st-fg)); stroke-width: 1.3; fill: none; stroke-linecap: round; }
+.star-holder .sl.dot { stroke-dasharray: 1 4; }
+.star-holder .st { fill: color-mix(in srgb, var(--el) 60%, var(--st-fg)); }
+.star-holder .glow { fill: var(--el); opacity: .35; }
+/* The coil is drawn twice: behind the paper (hidden where the paper covers it) and, around the envelope only, in front. */
+.coil { position: absolute; z-index: 5; top: calc(var(--head) - 18px); left: -16px; width: calc(100% + 32px); height: calc(100% - var(--head) - 8px); overflow: visible; pointer-events: none; transition: opacity .8s ease 1.4s, transform 1s var(--ease) 1.4s; }
+.coil.coil-back { z-index: 1; }
+.coil[hidden] { display: none; }
+
+/* Envelope: grained paper, side and bottom flaps with soft fold shading, a patterned lining inside the flap,
+   a wax seal, a stamp with a postmark and a hand-written name. Open, it rises 35% of its width over the letter. */
+.envelope { position: relative; aspect-ratio: 1.75; margin-top: -40%; perspective: 1000px; transition: margin-top .9s var(--ease) .75s; }
+/* Open: the letter is drawn out in front; the envelope sits behind it with only its lower edge and stamp showing. */
+.letter-scene.open .env-front, .letter-scene.open .stamp, .letter-scene.open .postmark { z-index: 1; transition: z-index 0s linear .8s; }
+.env-back {
+  position: absolute; inset: 0; z-index: 1; border-radius: 5px;
+  background: var(--grain), linear-gradient(180deg, color-mix(in srgb, var(--env-dark) 85%, #000), var(--env-dark));
+  box-shadow: 0 16px 34px rgba(30, 20, 10, .22), 0 3px 8px rgba(30, 20, 10, .14);
+}
+.env-front {
+  position: absolute; inset: 0; z-index: 4; border-radius: 0 0 5px 5px;
+  background: var(--grain), linear-gradient(180deg, color-mix(in srgb, var(--env) 94%, #fff), var(--env));
+  clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
+  display: grid; align-items: end; justify-items: center; padding-bottom: 8%;
+}
+.env-folds { position: absolute; inset: 0; width: 100%; height: 100%; }
+.env-name {
+  position: relative; font-family: 'Dancing Script', var(--f-display); font-size: 1.7rem; font-weight: 600; color: #26324f;
+  transform: rotate(-3deg); opacity: 0; transition: opacity .4s;
+}
+/* Flap: one triangle with a softly rounded tip. Opening, it swings up around its top edge like a real envelope;
+   past halfway the patterned lining shows; once the letter is out it fades so nothing pokes above the letter. */
+.env-flap {
+  position: absolute; left: 0; right: 0; top: 0; height: 56%; z-index: 5;
+  clip-path: polygon(0 0, 100% 0, 55% 89%, 53% 94.5%, 51% 97.5%, 50% 98%, 49% 97.5%, 47% 94.5%, 45% 89%);
+  background: var(--grain), linear-gradient(180deg, color-mix(in srgb, var(--env) 86%, #fff) 0%, color-mix(in srgb, var(--env) 92%, #6b4f35) 100%);
+  transform-origin: top center; transform: rotateX(0deg);
+}
+.env-flap::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 65%, rgba(60, 40, 20, .16)); }
+/* Lining: small diamonds in the season colour. */
+.env-flap::after {
+  content: ''; position: absolute; inset: 0; opacity: 0;
+  background:
+    repeating-linear-gradient(45deg, color-mix(in srgb, var(--letter-accent) 24%, transparent) 0 2px, transparent 2px 12px),
+    repeating-linear-gradient(-45deg, color-mix(in srgb, var(--letter-accent) 24%, transparent) 0 2px, transparent 2px 12px),
+    color-mix(in srgb, var(--env) 70%, #fff);
+}
+.letter-scene.open .env-flap { animation: flap-open .7s var(--ease) .12s forwards, flap-hide .35s ease 1.5s forwards; }
+.letter-scene.open .env-flap::after { animation: flap-lining .7s linear .12s forwards; }
+@keyframes flap-open {
+  0% { transform: rotateX(0deg); z-index: 5; }
+  55% { z-index: 5; }
+  56% { z-index: 1; }
+  100% { transform: rotateX(180deg); z-index: 1; }
+}
+@keyframes flap-lining { 0%, 49% { opacity: 0; } 50%, 100% { opacity: 1; } }
+@keyframes flap-hide { to { opacity: 0; visibility: hidden; } }
+.wax {
+  position: absolute; z-index: 6; left: 50%; top: 56%; width: 62px; height: 62px; margin: -31px 0 0 -31px;
+  border: 0; padding: 0; cursor: pointer;
+  border-radius: 47% 53% 50% 50% / 52% 46% 54% 48%;
+  background: radial-gradient(circle at 36% 30%, #e0685a, #b3392c 45%, #8c241b 75%);
+  box-shadow: inset 0 0 0 5px rgba(120, 25, 18, .45), inset 0 0 0 7px rgba(240, 140, 120, .25), 0 3px 8px rgba(0, 0, 0, .3);
+  color: #f7d9cc; font-family: var(--f-sym); font-size: 27px; line-height: 62px;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .25), 0 -1px 1px rgba(60, 0, 0, .55);
+  opacity: 0; transform: scale(1.35) rotate(10deg); pointer-events: none; transition: opacity .3s ease, transform .3s ease;
+}
+.wax::before, .wax::after { content: ''; position: absolute; border-radius: 50%; background: #a8301f; }
+.wax::before { width: 14px; height: 11px; left: -4px; top: 34px; }
+.wax::after { width: 10px; height: 13px; right: 2px; bottom: -5px; }
+@keyframes wax-pulse { 50% { box-shadow: inset 0 0 0 5px rgba(120, 25, 18, .45), inset 0 0 0 7px rgba(240, 140, 120, .25), 0 3px 8px rgba(0, 0, 0, .3), 0 0 0 12px rgba(224, 104, 90, .16); } }
+.postmark { position: absolute; z-index: 5; right: 17%; bottom: 15%; width: 26%; height: auto; transform: rotate(-14deg); mix-blend-mode: multiply; opacity: .7; pointer-events: none; }
+.postmark text { font-family: var(--f-body); font-size: 9px; letter-spacing: 1.5px; fill: #2c3550; }
+.open-hint { margin: 12px 0 0; text-align: center; font-size: 12.5px; color: var(--muted); opacity: 0; transition: opacity .4s; }
+
+/* Closed: only the sealed envelope with the recipient's name. */
+.letter-scene:not(.open) { padding-top: 0; transition-delay: 0s; }
+.letter-scene:not(.open) .paper-wrap { grid-template-rows: 0fr; transition-delay: 0s; }
+.letter-scene:not(.open) .envelope { margin-top: 0; transition-delay: 0s; }
+.letter-scene:not(.open) .wax { opacity: 1; transform: none; pointer-events: auto; animation: wax-pulse 2.2s ease-in-out infinite; }
+.letter-scene:not(.open) .envelope { cursor: pointer; }
+.letter-scene:not(.open) .env-name,
+.letter-scene:not(.open) .open-hint { opacity: 1; }
+.letter-scene:not(.open) .mascot,
+.letter-scene:not(.open) .pet,
+.letter-scene:not(.open) .star-holder { opacity: 0; transform: translateY(36px); transition-delay: 0s; }
+.letter-scene:not(.open) .coil { opacity: 0; transform: scale(.94); transition-delay: 0s; }
+.wax:hover { transform: scale(1.06); }
+.wax:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.wish {
+  font-family: var(--f-display);
+  font-size: 1.32rem;
+  font-weight: 500;
+  line-height: 1.55;
+  margin: 0;
+  max-width: 40ch;
+  color: var(--paper);
+  white-space: pre-line;
+  text-wrap: pretty;
+}
+.wish::first-letter {
+  font-size: 3.1em;
+  float: left;
+  line-height: .82;
+  padding: .06em .1em 0 0;
+  color: var(--season);
+  font-weight: 500;
+}
+.signature { font-family: var(--f-display); font-style: italic; color: var(--paper-dim); font-size: 1.15rem; margin: 0; }
+.signature:empty { display: none; }
+
+/* Letter row: nothing boxed, the side pieces sit straight on the season background.
+   Left: the recipient's photo (only when one is listed in PHOTOS) with the birth-month flower tucked on it.
+   Right: a small star chart of the sign and a handwritten note. */
+.letter-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 540px) minmax(0, 1fr);
+  gap: 24px 30px;
+  align-items: center;
+}
+.letter-row .letter-scene { grid-column: 2; grid-row: 1; }
+.keepsake { position: relative; isolation: isolate; display: grid; justify-items: center; align-content: center; gap: 8px; min-width: 0; text-align: center; }
+/* A soft patch of mist behind the side pieces keeps them readable over busy backgrounds (no box edges). */
+.keepsake::before { content: ''; position: absolute; inset: -16% -18%; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--sky-b) 88%, transparent) 45%, transparent); }
+.keepsake p { text-shadow: 0 0 2px var(--sky-b), 0 0 6px var(--sky-b), 0 0 14px var(--sky-b); }
+.keepsake.left { grid-column: 1; grid-row: 1; }
+.keepsake.right { grid-column: 3; grid-row: 1; }
+.polaroid {
+  margin: 0; width: min(100%, 196px); padding: 9px 9px 0; position: relative; z-index: 1;
+  background: var(--grain), #fbf8f1;
+  box-shadow: 0 12px 26px rgba(30, 20, 10, .24), 0 1px 2px rgba(30, 20, 10, .22);
+  transform: rotate(-4deg);
+  transition: opacity .7s ease 1.5s, transform 1s var(--ease) 1.5s;
+}
+/* A strip of washi tape holding the photo. */
+.polaroid::before {
+  content: ''; position: absolute; top: -11px; left: 50%; width: 70px; height: 22px; margin-left: -35px; rotate: 3deg;
+  background: color-mix(in srgb, var(--season) 30%, rgba(255, 255, 255, .55));
+  box-shadow: 0 1px 2px rgba(30, 20, 10, .12);
+}
+.polaroid img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; display: block; filter: sepia(.1) saturate(.96); }
+.polaroid figcaption { font-family: 'Dancing Script', var(--f-display); font-weight: 600; font-size: 1.3rem; color: #4a3b2e; padding: 6px 4px 10px; overflow-wrap: anywhere; }
+.letter-row:has(.letter-scene:not(.open)) .polaroid { opacity: 0; transform: translateX(70px) rotate(10deg) scale(.88); transition-delay: 0s; }
+.sprig { width: min(100%, 150px); height: auto; overflow: visible; filter: drop-shadow(0 3px 3px rgba(30, 20, 10, .16)); }
+.letter-row.has-photo .sprig { width: 112px; justify-self: end; margin: -96px -10px 0 0; position: relative; z-index: 2; rotate: 16deg; }
+.sprig-cap { margin: 0; font-family: var(--f-display); font-size: 1rem; line-height: 1.35; color: var(--paper-dim); }
+.sprig-cap i { color: var(--season); font-size: 1.1em; }
+.sky-chart { width: min(100%, 168px); height: auto; overflow: visible; color: var(--paper); }
+.sky-chart .grat { fill: none; stroke: currentColor; stroke-opacity: .3; stroke-width: .7; }
+.sky-chart .grat.dots { stroke-dasharray: .6 3.2; stroke-linecap: round; stroke-opacity: .6; stroke-width: 1.1; }
+.sky-chart .bgs { fill: currentColor; opacity: .4; }
+.sky-chart .cl { stroke: color-mix(in srgb, var(--el) 70%, var(--paper)); stroke-width: 1.1; fill: none; stroke-linecap: round; }
+.sky-chart .cs { fill: color-mix(in srgb, var(--el) 55%, var(--paper)); }
+.sky-chart .cs.tw { animation: twinkle 3.4s ease-in-out infinite; animation-delay: var(--d, 0s); }
+.sky-chart .glint { fill: var(--el); opacity: .28; }
+.sky-chart text { font-family: var(--f-body); font-size: 6px; letter-spacing: 1.5px; fill: currentColor; fill-opacity: .55; }
+.chart-cap { margin: 0; font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
+.hand-note { margin: 8px 0 0; font-family: 'Dancing Script', var(--f-display); font-weight: 600; font-size: 1.6rem; line-height: 1.15; color: var(--season); text-wrap: balance; }
+.note-sub { margin: 0; font-family: var(--f-display); font-style: italic; font-size: 1.05rem; color: var(--paper-dim); text-wrap: balance; }
+
+/* Wheel */
+.wheel-wrap { position: relative; width: 100%; max-width: 460px; justify-self: center; }
+.wheel { width: 100%; height: auto; display: block; overflow: visible; }
+/* Ink-and-paper zodiac wheel: a paper band with the sign names, a dark ring of line-art (the 12 sign
+   pictures from cung/ turned into white ink), a ring of glyphs and a sun/moon yin-yang in the middle.
+   The chosen sign turns to the top and lights up: its picture shows in full colour, framed in a glow. */
+.wheel { --w-ink: #141a2c; --w-paper: #f3ebdb; filter: drop-shadow(0 10px 22px rgba(20, 26, 44, .28)); }
+.wheel .w-band { fill: var(--w-paper); stroke: var(--w-ink); stroke-width: 1.6; }
+.wheel .w-dark { fill: var(--w-ink); }
+.wheel .w-line { fill: none; stroke: var(--w-paper); stroke-opacity: .55; stroke-width: .8; }
+.wheel .w-edge { fill: none; stroke: var(--w-ink); stroke-width: 1.2; }
+.wheel .w-div { stroke: var(--w-paper); stroke-opacity: .5; stroke-width: .8; }
+.wheel .w-div.on-band { stroke: var(--w-ink); stroke-opacity: .85; }
+.wheel .wname { font-family: 'Courier New', Courier, monospace; font-weight: 700; font-size: 11.5px; fill: var(--w-ink); transition: fill .8s; }
+.wheel .wname.on { fill: color-mix(in srgb, var(--el) 70%, #000); }
+.wheel .wlit { opacity: 0; transition: opacity .4s ease; }
+.wheel .wlit.on { opacity: 1; transition: opacity 1s ease 1.1s; }
+/* While the wheel turns, the glow frame steps out and comes back on the new sign. */
+.wheel .hl, .wheel .hl-g { transition: opacity .6s ease .2s, fill .8s; }
+.wheel.turning .hl, .wheel.turning .hl-g { opacity: 0; transition: opacity .2s ease; }
+.wheel .wlit path { fill: var(--w-paper); }
+.wheel .glyph { font-family: var(--f-sym); font-size: 17px; fill: var(--w-paper); text-anchor: middle; dominant-baseline: central; transition: fill .8s; }
+.wheel .glyph.on { fill: var(--w-ink); }
+.wheel .hl-g { fill: color-mix(in srgb, var(--el) 70%, var(--w-paper)); transition: fill .8s; }
+.wheel .hl { fill: none; stroke: color-mix(in srgb, var(--el) 80%, #fff); stroke-width: 2.6; stroke-linejoin: round; filter: drop-shadow(0 0 5px var(--el)); animation: hl-glow 3s ease-in-out infinite; }
+@keyframes hl-glow { 50% { stroke-opacity: .55; } }
+.wheel .pointer { fill: var(--el); }
+.wheel .yy-light { fill: var(--w-paper); }
+.wheel .yy-ink { fill: none; stroke: var(--w-ink); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
+.wheel .yy-sun { fill: var(--w-ink); }
+.wheel .yy-moon { fill: var(--w-paper); }
+.wheel .yy-star { fill: var(--w-paper); }
+.wheel .yy-star.tw { animation: twinkle 3s ease-in-out infinite; animation-delay: var(--d, 0s); }
+#yyRays { transform-origin: 200px 152px; transform-box: view-box; animation: spin 60s linear infinite; }
+#dial { transform-origin: 200px 200px; transform-box: view-box; transition: transform 1.8s var(--ease); }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+
+/* Almanac */
+.almanac {
+  background: var(--st-panel);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid color-mix(in srgb, var(--season) 25%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--season) 25%, transparent);
+}
+.cell {
+  padding: 22px 20px 24px;
+  display: grid;
+  grid-template-rows: auto 56px auto 1fr;
+  gap: 10px;
+  min-width: 0;
+  border-left: 1px solid color-mix(in srgb, var(--season) 18%, transparent);
+}
+.cell:first-child { border-left: 0; }
+.cell .k { font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+.cell .vis { display: flex; align-items: center; }
+.cell .t { font-family: var(--f-display); font-size: 1.55rem; line-height: 1.1; margin: 0; }
+.cell .t i { color: var(--paper-dim); font-size: .8em; }
+.cell .d { font-size: 12.5px; color: var(--paper-dim); margin: 0; line-height: 1.55; }
+.cell .d b { color: var(--paper); font-weight: 500; }
+.big-glyph { font-family: var(--f-sym); font-size: 44px; line-height: 1; color: color-mix(in srgb, var(--el) 65%, var(--st-fg)); }
+.gem { width: 52px; height: 46px; }
+.season-icon { width: 48px; height: 48px; color: var(--season); }
+
+/* Footer: a thin rule with stars, a handwritten send-off, birth details and the small QR. */
+.foot { display: grid; gap: 16px; font-size: 12px; color: var(--muted); }
+.foot-rule { display: flex; align-items: center; gap: 16px; color: var(--season); font-size: 11px; letter-spacing: .5em; }
+.foot-rule::before, .foot-rule::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--season) 50%, transparent)); }
+.foot-rule::after { transform: scaleX(-1); }
+.foot-main { display: flex; justify-content: space-between; align-items: center; gap: 16px 32px; flex-wrap: wrap; }
+.foot-text { display: grid; gap: 6px; min-width: 0; }
+.foot-wish { margin: 0; font-family: 'Dancing Script', var(--f-display); font-weight: 600; font-size: 1.75rem; line-height: 1.2; color: var(--paper); }
+.foot-meta { margin: 0; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--paper-dim); }
+.foot-note { font-size: 11px; color: var(--muted); opacity: .8; }
+.foot .runes { font-family: var(--f-rune); color: var(--gold); letter-spacing: .3em; overflow-wrap: anywhere; min-width: 0; }
+
+/* Photo, saving, QR */
+.photo-pick { display: flex; gap: 16px; align-items: center; }
+.photo-thumb { width: 64px; height: 80px; flex: none; border: 1px dashed var(--gold-dim); border-radius: 999px 999px 8px 8px; overflow: hidden; display: grid; place-items: center; text-align: center; color: var(--muted); font-size: 10.5px; line-height: 1.3; padding: 4px; }
+.photo-thumb.has { border-style: solid; padding: 0; }
+.photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-actions { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; min-width: 0; }
+.photo-actions .hint { flex-basis: 100%; font-size: 12px; color: var(--muted); }
+#photo:focus-visible + label { outline: 2px solid var(--gold); outline-offset: 3px; }
+label.btn { cursor: pointer; display: inline-block; }
+.btn.small { padding: 6px 12px; font-size: 12.5px; }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+a.btn { text-decoration: none; display: inline-block; color: var(--paper); }
+.status { font-size: 12.5px; color: var(--paper-dim); min-height: 1.2em; margin: 0; }
+.saved { border-top: 1px solid var(--gold-faint); padding-top: 18px; display: grid; gap: 14px; }
+.gh { display: grid; gap: 12px; padding: 14px 16px; border: 1px solid var(--gold-faint); background: var(--ink-3); }
+.qr-box { display: grid; gap: 10px; }
+.qr-box canvas { width: 100%; max-width: 300px; height: auto; display: block; }
+.qr-state { font-size: 12.5px; color: var(--paper-dim); margin: 0; }
+.qr-link { font-size: 12px; color: var(--gold); overflow-wrap: anywhere; background: var(--ink-3); padding: 8px 10px; user-select: all; }
+.saved-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.saved-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; padding: 10px 12px; border: 1px solid transparent; }
+.saved-list li.on { border-color: var(--gold-dim); background: var(--gold-faint); }
+.saved-list .who { font-family: var(--f-display); font-size: 1.2rem; font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.saved-list .when2 { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.saved-list .acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 12px; grid-row: span 2; }
+.empty { font-size: 13px; color: var(--muted); margin: 0; }
+.empty:empty { display: none; }
+
+.id-row { display: flex; align-items: flex-end; gap: 24px; min-width: 0; }
+.id-text { display: grid; gap: 12px; min-width: 0; }
+.portrait { width: 132px; flex: none; aspect-ratio: 4 / 5; max-width: 40%; border-radius: 999px 999px 10px 10px; padding: 5px; background: var(--st-panel); box-shadow: 0 0 0 1px color-mix(in srgb, var(--season) 55%, transparent); }
+.portrait img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 999px 999px 7px 7px; }
+.foot-qr { display: flex; align-items: center; gap: 12px; font: inherit; font-size: 12px; line-height: 1.4; text-align: left; color: var(--muted); background: none; border: 0; padding: 0; cursor: zoom-in; }
+.foot-qr[hidden] { display: none; }
+.foot-qr small { font-size: 10.5px; opacity: .8; }
+.foot-qr canvas { width: 92px; height: 92px; display: block; transition: transform .25s var(--ease); }
+.foot-qr:hover canvas, .qr-zoom-btn:hover canvas { transform: scale(1.04); }
+.foot-qr:focus-visible, .qr-zoom-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+.qr-zoom-btn { display: block; width: 100%; max-width: 300px; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.qr-zoom-btn canvas { transition: transform .25s var(--ease); }
+/* Enlarged QR: tap anywhere (or Esc) to close. */
+.qr-zoom { border: 0; padding: 0; background: transparent; width: min(92vw, 560px); max-height: 94vh; overflow: visible; text-align: center; cursor: zoom-out; }
+.qr-zoom::backdrop { background: rgba(10, 14, 24, .74); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.qr-zoom img { display: block; width: 100%; max-height: 84vh; object-fit: contain; border-radius: 18px; box-shadow: 0 20px 60px rgba(0, 0, 0, .45); }
+.qr-zoom p { margin: 12px 0 0; font: 12.5px var(--f-body); color: rgba(255, 255, 255, .75); }
+.qr-zoom[open] { animation: qr-in .32s var(--ease); }
+@keyframes qr-in { from { opacity: 0; transform: scale(.86); } }
+.notice { position: relative; min-height: 100%; display: grid; place-items: center; text-align: center; padding: 40px 24px; }
+.notice p { font-family: var(--f-display); font-size: 1.7rem; font-style: italic; max-width: 24ch; margin: 0; color: var(--paper); text-wrap: balance; }
+
+/* Recipient view */
+.back {
+  position: fixed;
+  top: calc(14px + env(safe-area-inset-top, 0px));
+  left: calc(14px + env(safe-area-inset-left, 0px));
+  z-index: 5;
+  background: var(--st-panel);
+  color: var(--st-fg);
+  border-color: color-mix(in srgb, var(--st-fg) 35%, transparent);
+  backdrop-filter: blur(6px);
+}
+.app.solo { grid-template-columns: minmax(0, 1fr); }
+.app.solo .composer { display: none; }
+
+/* Container sizes for the card */
+@container (max-width: 820px) {
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .wheel-wrap { max-width: 400px; order: -1; }
+  .almanac { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cell:nth-child(3) { border-left: 0; }
+  .cell:nth-child(n+3) { border-top: 1px solid color-mix(in srgb, var(--season) 18%, transparent); }
+  /* The letter takes the full width; photo + flower and the star note sit side by side under it. */
+  .letter-row { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .letter-row .letter-scene { grid-column: 1 / -1; }
+  .keepsake.left, .keepsake.right { grid-row: 2; }
+  .keepsake.left { grid-column: 1; }
+  .keepsake.right { grid-column: 2; }
+}
+/* Phone: one tight column — name and age, a smaller wheel, the letter, then a compact 2×2 almanac. */
+@container (max-width: 560px) {
+  .card { padding-block: 30px 38px; padding-left: max(28px, env(safe-area-inset-left, 0px)); padding-right: max(28px, env(safe-area-inset-right, 0px)); gap: 26px; }
+  .name-frame { --nb: 17px; inset: 4px; border-radius: 10px; }
+  .coil { left: -6px; width: calc(100% + 12px); }
+  .nf { font-size: 10.5px; }
+  .meta { font-size: 10px; letter-spacing: .16em; padding-bottom: 10px; }
+  /* Name and age first, then the zodiac wheel large enough to show its pictures. */
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .hero-text { gap: 10px; }
+  .wheel-wrap { order: 0; max-width: min(100%, 340px); }
+  .greet { font-size: 1.05rem; }
+  .name { font-size: clamp(2.1rem, 10.5cqi, 2.9rem); }
+  .name-runes { font-size: 12px; letter-spacing: .25em; }
+  .age-row { gap: 10px 12px; }
+  .age .num { font-size: 2.5rem; }
+  .age .unit { font-size: 1.05rem; }
+  .when { font-size: 10.5px; padding-left: 10px; letter-spacing: .1em; }
+  .when small { font-size: 11px; }
+  .seal { width: 40px; height: 40px; font-size: 24px; }
+  .sign-line { grid-column: 1 / -1; font-size: 1.05rem; max-width: none; }
+  .letter-scene { --head: 64px; --mw: 160px; --sh: 92px; --pw: 128px; }
+  .paper-clip { padding: 0 14px; }
+  .paper { padding: 20px 18px 34px; }
+  .env-name { font-size: 1.35rem; }
+  .paper-to { font-size: 1.12rem; }
+  .wish { font-size: 1.14rem; line-height: 1.5; }
+  .signature { font-size: 1.05rem; }
+  .env-name { font-size: 1.12rem; }
+  .wax { width: 50px; height: 50px; margin: -25px 0 0 -25px; line-height: 50px; font-size: 24px; }
+  .almanac { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cell { padding: 14px 12px 16px; grid-template-rows: auto 40px auto 1fr; gap: 6px; }
+  .cell:nth-child(3) { border-left: 0; }
+  .cell:nth-child(n+3) { border-top: 1px solid color-mix(in srgb, var(--season) 18%, transparent); }
+  .cell .k { font-size: 9.5px; letter-spacing: .14em; }
+  .cell .t { font-size: 1.15rem; }
+  .cell .d { font-size: 11.5px; line-height: 1.45; }
+  .big-glyph { font-size: 32px; }
+  .seal.small { width: 38px; height: 38px; font-size: 22px; }
+  .gem { width: 40px; height: 36px; }
+  .season-icon { width: 36px; height: 36px; }
+  .letter-row { gap: 22px 14px; }
+  .polaroid { width: min(88%, 136px); padding: 7px 7px 0; }
+  .polaroid figcaption { font-size: 1.1rem; padding: 4px 2px 8px; }
+  .sprig { width: 108px; }
+  .letter-row.has-photo .sprig { width: 82px; margin: -70px -8px 0 0; }
+  .sky-chart { width: 128px; }
+  .hand-note { font-size: 1.35rem; }
+  .note-sub { font-size: .95rem; }
+  .foot-main { flex-direction: column; align-items: flex-start; gap: 14px; }
+  .foot-wish { font-size: 1.45rem; }
+  .foot-meta { font-size: 10px; letter-spacing: .12em; line-height: 1.6; }
+}
+
+/* Narrow screens: stack */
+@media (max-width: 900px) {
+  html, body { height: auto; }
+  .app { display: block; height: auto; }
+  .composer { overflow: visible; border-right: 0; border-bottom: 1px solid var(--gold-faint); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .composer-inner { padding: 46px 30px 40px; }
+  .stage { min-height: 100vh; overflow: clip; }
+  .stage-scroll { position: relative; inset: auto; overflow: visible; }
+  /* The season scene stays put behind the card while the page scrolls (portrait picture fits a phone). */
+  .stage-bg { position: sticky; top: 0; height: 100vh; height: 100svh; margin-bottom: -100vh; margin-bottom: -100svh; }
+  .bg-img { filter: blur(.6px) saturate(1.05); }
+  .bg-shade {
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--sky-b) 80%, transparent) 0%, color-mix(in srgb, var(--sky-b) 66%, transparent) 50%, color-mix(in srgb, var(--sky-b) 46%, transparent) 100%);
+  }
+  .letter-scene { margin-top: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" data-keep>
+  <!-- Sign pictures as white ink on the wheel's dark ring: invert the brightness, then tint ink → paper. -->
+  <filter id="inkArt" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+    <feColorMatrix type="matrix" values="-.45 -.885 -.165 0 1.2  -.45 -.885 -.165 0 1.2  -.45 -.885 -.165 0 1.2  0 0 0 1 0"/>
+    <feColorMatrix type="matrix" values=".875 0 0 0 .078  .82 0 0 0 .102  .686 0 0 0 .173  0 0 0 1 0"/>
+  </filter>
+  <filter id="rough">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4"/>
+  </filter>
+  <linearGradient id="gemGrad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#ffffff" stop-opacity=".85"/>
+    <stop offset=".45" stop-color="currentColor" stop-opacity="1"/>
+    <stop offset="1" stop-color="#000000" stop-opacity=".45"/>
+  </linearGradient>
+</svg>
+
+<div class="app" id="app" data-season="dong" data-keep>
+  <aside class="composer" aria-label="Soạn thiệp">
+    <div class="frame" id="frame">
+      <svg class="rune-frame" id="runeFrame" aria-hidden="true"></svg>
+      <div class="composer-inner">
+        <header>
+          <div class="eyebrow">Xưởng thiệp sao trời</div>
+          <h1>Viết một lời chúc <em>dưới bầu trời</em> của họ</h1>
+        </header>
+
+        <form id="form" novalidate>
+          <div class="field">
+            <label for="name">Tên người nhận</label>
+            <input id="name" class="big" type="text" autocomplete="off" maxlength="40" placeholder="Ví dụ: Lan Anh">
+          </div>
+
+          <!-- Photo field kept but hidden: a photo cannot travel inside the QR link. -->
+          <div class="field" hidden>
+            <span class="legend">Hình người nhận</span>
+            <div class="photo-pick">
+              <div class="photo-thumb" id="photoThumb"><span>Chưa có hình</span></div>
+              <div class="photo-actions">
+                <input id="photo" type="file" accept="image/*" class="sr">
+                <label class="btn small" for="photo">Chọn hình</label>
+                <button type="button" class="btn link" id="photoClear" hidden>Bỏ hình</button>
+                <span class="hint" id="photoHint">Hình được tự thu nhỏ trước khi lưu vào thiệp.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="field" role="group" aria-labelledby="dobLegend">
+            <span class="legend" id="dobLegend">Ngày sinh (dương lịch)</span>
+            <div class="date-row">
+              <div class="field">
+                <label for="day" class="sr">Ngày</label>
+                <input id="day" type="number" inputmode="numeric" min="1" max="31" placeholder="dd">
+              </div>
+              <div class="field">
+                <label for="month" class="sr">Tháng</label>
+                <input id="month" type="number" inputmode="numeric" min="1" max="12" placeholder="mm">
+              </div>
+              <div class="field">
+                <label for="year" class="sr">Năm</label>
+                <input id="year" type="number" inputmode="numeric" min="1900" placeholder="yyyy">
+              </div>
+            </div>
+            <p class="error" id="dateError" aria-live="polite"></p>
+          </div>
+
+          <div class="field">
+            <label for="from">Người gửi</label>
+            <input id="from" type="text" autocomplete="off" maxlength="40" placeholder="Để trống nếu muốn ẩn danh">
+          </div>
+
+          <div class="field">
+            <div class="hint-row">
+              <label for="wish">Lời chúc</label>
+              <button type="button" class="btn link" id="suggest">Gợi ý lời chúc khác</button>
+            </div>
+            <textarea id="wish" maxlength="600" placeholder="Viết điều bạn muốn họ đọc vào ngày sinh nhật…"></textarea>
+            <div class="hint-row"><span></span><span class="counter" id="counter">0/600</span></div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn primary" id="saveBtn">Tạo link &amp; QR</button>
+            <button type="button" class="btn" id="viewBtn">Xem như người nhận</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn link" id="replayBtn">Phát lại hiệu ứng</button>
+            <button type="button" class="btn link" id="newBtn">Bắt đầu thiệp mới</button>
+          </div>
+          <p class="status" id="saveStatus" aria-live="polite"></p>
+        </form>
+
+        <section class="saved" aria-labelledby="savedTitle">
+          <div class="eyebrow" id="savedTitle">Link &amp; mã QR</div>
+          <div class="field">
+            <label for="siteUrl">Địa chỉ web thiệp</label>
+            <input id="siteUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://ten-ban.github.io/thiep/">
+            <span class="hint-row" id="siteHint"></span>
+          </div>
+          <div class="qr-box" id="qrBox" hidden>
+            <button type="button" class="qr-zoom-btn" id="qrZoomBtn" aria-label="Phóng to mã QR"><canvas id="qrCanvas" width="720" height="1000" aria-hidden="true"></canvas></button>
+            <code class="qr-link" id="qrLink"></code>
+            <div class="btn-row">
+              <button type="button" class="btn small" id="copyLink">Sao chép link</button>
+              <button type="button" class="btn small" id="saveQR">Tải mã QR (PNG)</button>              <a class="btn small" id="openCard" href="#" target="_blank" rel="noopener">Mở trang thiệp</a>
+            </div>
+          </div>
+          <ul class="saved-list" id="savedList"></ul>
+          <p class="empty" id="savedEmpty"></p>
+        </section>
+      </div>
+    </div>
+  </aside>
+
+  <main class="stage" id="stage" aria-label="Bản xem trước thiệp">
+    <div class="stage-bg" aria-hidden="true"><div class="bg-img" id="bgImg"></div><div class="bg-shade"></div></div>
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <canvas id="tree" aria-hidden="true"></canvas>
+    <div class="stage-scroll">
+      <article class="card" id="card">
+        <div class="name-frame" id="nameFrame" aria-hidden="true">
+          <div class="nf top"><span></span></div><div class="nf right"><span></span></div>
+          <div class="nf bottom"><span></span></div><div class="nf left"><span></span></div>
+        </div>
+        <div class="meta"><span id="metaLeft">Thiệp sinh nhật</span><span id="metaRight"></span></div>
+
+        <section class="hero">
+          <div class="hero-text">
+            <div class="id-row">
+              <div class="portrait" id="portrait" hidden><img id="portraitImg" alt=""></div>
+              <div class="id-text">
+                <p class="greet">Chúc mừng sinh nhật,</p>
+                <h2 class="name" id="nameOut"></h2>
+                <div class="name-runes" id="nameRunes" aria-hidden="true"></div>
+              </div>
+            </div>
+            <div class="age-row">
+              <div class="age"><span class="num" id="ageNum"></span><span class="unit">tuổi</span></div>
+              <div class="when" id="when"></div>
+              <div class="seal" id="sealHero" title=""></div>
+            </div>
+            <p class="sign-line" id="signLine"></p>
+          </div>
+
+          <div class="wheel-wrap">
+            <svg class="wheel" id="wheel" viewBox="-10 -10 420 420" role="img" aria-label="Vòng hoàng đạo"></svg>
+          </div>
+        </section>
+
+        <!-- The letter in the middle; the recipient's photo and a birth-month flower on the left,
+             a small star chart and a handwritten note on the right. -->
+        <div class="letter-row" id="letterRow">
+        <aside class="keepsake left">
+          <figure class="polaroid" id="polaroid" hidden>
+            <img id="polaroidImg" alt="">
+            <figcaption id="polaroidCap"></figcaption>
+          </figure>
+          <svg class="sprig" id="sprig" viewBox="0 0 140 220" aria-hidden="true"></svg>
+          <p class="sprig-cap" id="sprigCap"></p>
+        </aside>
+        <!-- The wish: a letter slid out of an envelope, held up by the year's animal and the zodiac constellation. -->
+        <section class="letter-scene" id="letterScene" aria-label="Thư chúc mừng">
+          <svg class="coil" id="coil" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <svg class="coil coil-back" id="coilBack" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <svg class="mascot m-back" id="mascotBack" viewBox="0 0 200 140" aria-hidden="true"></svg>
+          <svg class="star-holder" id="starHolder" viewBox="0 0 120 120" aria-hidden="true"></svg>
+          <div class="paper-wrap">
+            <div class="paper-clip">
+              <div class="paper">
+                <img class="paper-art" id="paperArt" alt="" hidden>
+                <p class="paper-to" id="paperTo"></p>
+                <p class="wish" id="wishOut"></p>
+                <p class="signature" id="sigOut"></p>
+              </div>
+            </div>
+          </div>
+          <svg class="mascot m-front" id="mascotFront" viewBox="0 0 200 140" aria-hidden="true"></svg>
+          <img class="pet" id="petImg" alt="" hidden>
+          <div class="envelope" id="envelope">
+            <div class="env-back"></div>
+            <div class="env-front">
+              <svg class="env-folds" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <polygon points="0,0 50,54 0,100" fill="rgba(60,40,20,.05)"/>
+                <polygon points="100,0 50,54 100,100" fill="rgba(60,40,20,.08)"/>
+                <polygon points="0,100 50,50 100,100" fill="rgba(255,255,255,.2)"/>
+                <path d="M0 100 L50 50 L100 100" fill="none" stroke="rgba(60,40,20,.28)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+                <path d="M0 99 L50 49 L100 99" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+              </svg>
+              <span class="env-name" id="envName"></span>
+            </div>
+            <div class="env-flap"></div>
+            <div class="stamp" id="stamp" hidden><img id="stampArt" alt=""></div>
+            <svg class="postmark" viewBox="0 0 124 60" aria-hidden="true">
+              <g fill="none" stroke="#2c3550" stroke-width="1.6">
+                <circle cx="30" cy="30" r="27"/><circle cx="30" cy="30" r="21"/>
+                <path d="M60 16 q8 -5 16 0 t16 0 t16 0 t14 0 M60 25 q8 -5 16 0 t16 0 t16 0 t14 0 M60 34 q8 -5 16 0 t16 0 t16 0 t14 0 M60 43 q8 -5 16 0 t16 0 t16 0 t14 0"/>
+              </g>
+              <text x="30" y="27" text-anchor="middle" id="pmDay">03.12</text>
+              <text x="30" y="39" text-anchor="middle" id="pmYear">2001</text>
+            </svg>
+            <button type="button" class="wax" id="wax" aria-label="Mở thư"><span id="waxGlyph"></span></button>
+          </div>
+          <p class="open-hint" id="openHint">Chạm vào con dấu để mở thư</p>
+        </section>
+        <aside class="keepsake right">
+          <svg class="sky-chart" id="skyChart" viewBox="0 0 160 160" aria-hidden="true"></svg>
+          <p class="chart-cap" id="chartCap"></p>
+          <p class="hand-note" id="handNote"></p>
+          <p class="note-sub" id="noteSub"></p>
+        </aside>
+        </div>
+
+        <section class="almanac" aria-label="Lá số ngày sinh">
+          <div class="cell">
+            <span class="k">Cung hoàng đạo</span>
+            <div class="vis"><span class="big-glyph" id="aGlyph"></span></div>
+            <p class="t" id="aSign"></p>
+            <p class="d" id="aSignD"></p>
+          </div>
+          <div class="cell">
+            <span class="k">Con giáp · âm lịch</span>
+            <div class="vis"><div class="seal small" id="sealCell"></div></div>
+            <p class="t" id="aZodiac"></p>
+            <p class="d" id="aZodiacD"></p>
+          </div>
+          <div class="cell">
+            <span class="k">Tháng sinh</span>
+            <div class="vis" id="gemVis"></div>
+            <p class="t" id="aMonth"></p>
+            <p class="d" id="aMonthD"></p>
+          </div>
+          <div class="cell">
+            <span class="k">Mùa</span>
+            <div class="vis" id="seasonVis"></div>
+            <p class="t" id="aSeason"></p>
+            <p class="d" id="aSeasonD"></p>
+          </div>
+        </section>
+
+        <footer class="foot">
+          <div class="foot-rule" aria-hidden="true"><span>✦ ✧ ✦</span></div>
+          <div class="foot-main">
+            <div class="foot-text">
+              <p class="foot-wish" id="footWish"></p>
+              <p class="foot-meta" id="footMeta"></p>
+              <span class="runes" id="footRunes"></span>
+            </div>
+            <button type="button" class="foot-qr" id="footQr" hidden aria-label="Phóng to mã QR"><canvas id="qrSmall" width="320" height="320" aria-hidden="true"></canvas><span>Quét để mở lại thiệp<br><small>Nhấp để phóng to</small></span></button>
+          </div>
+          <span class="foot-note" id="footNote"></span>
+        </footer>
+      </article>
+      <div class="notice" id="notice" hidden><p id="noticeText"></p></div>
+    </div>
+    <button type="button" class="btn back" id="backBtn" hidden>← Quay lại chỉnh sửa</button>
+  </main>
+</div>
+
+<dialog class="qr-zoom" id="qrZoom" aria-label="Mã QR phóng to">
+  <img id="qrZoomImg" alt="Mã QR dẫn tới trang thiệp">
+  <p>Chạm bất kỳ đâu để đóng</p>
+</dialog>
+
+<script type="application/json" id="cards-data" data-keep>{"cards":{}}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" data-keep></script>
+<script data-keep>
+(() => {
+'use strict';
+const $ = (s) => document.querySelector(s);
+// STATE.cards: the cards made on this computer (kept in this browser only, as a list for the editor).
+let STATE = { cards: {} };
+try {
+  const s = JSON.parse(document.getElementById('cards-data')?.textContent || '{}');
+  if (s && s.cards && typeof s.cards === 'object') STATE = s;
+} catch {}
+const NS = 'http://www.w3.org/2000/svg';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ═════════ Data ═════════ */
+const ELEMENTS = {
+  fire:  { vi: 'Lửa',  color: '#f0936a' },
+  earth: { vi: 'Đất',  color: '#cdb67c' },
+  air:   { vi: 'Khí',  color: '#bdb6f4' },
+  water: { vi: 'Nước', color: '#7cc9d6' },
+};
+// Wheel order, Aries first. Constellation points live in a 0–100 box.
+const SIGNS = [
+  { key:'aries', vi:'Bạch Dương', la:'Aries', g:'♈', range:'21/3 – 19/4', el:'fire', planet:'Sao Hỏa',
+    line:'Tuổi mới cứ đi trước một bước, như ngọn lửa mở màn vòng hoàng đạo.',
+    p:[[18,52],[42,40],[60,42],[76,58]], e:[[0,1],[1,2],[2,3]] },
+  { key:'taurus', vi:'Kim Ngưu', la:'Taurus', g:'♉', range:'20/4 – 20/5', el:'earth', planet:'Sao Kim',
+    line:'Mong mọi điều tốt đẹp đến chậm mà chắc, và ở lại thật lâu.',
+    p:[[12,24],[34,42],[50,54],[56,66],[42,66],[37,55],[70,40],[88,28],[64,82]], e:[[0,1],[1,2],[2,3],[1,5],[5,4],[2,6],[6,7],[3,8]] },
+  { key:'gemini', vi:'Song Tử', la:'Gemini', g:'♊', range:'21/5 – 20/6', el:'air', planet:'Sao Thủy',
+    line:'Chúc hai nửa tò mò của bạn luôn có chuyện mới để kể cho nhau.',
+    p:[[28,16],[32,36],[34,56],[28,82],[58,14],[60,34],[63,54],[68,80],[45,42]], e:[[0,1],[1,2],[2,3],[4,5],[5,6],[6,7],[1,8],[8,5]] },
+  { key:'cancer', vi:'Cự Giải', la:'Cancer', g:'♋', range:'21/6 – 22/7', el:'water', planet:'Mặt Trăng',
+    line:'Mong bạn luôn có một nơi để về, và luôn là nơi để người khác trở về.',
+    p:[[50,52],[52,18],[30,76],[74,78],[50,34]], e:[[1,4],[4,0],[0,2],[0,3]] },
+  { key:'leo', vi:'Sư Tử', la:'Leo', g:'♌', range:'23/7 – 22/8', el:'fire', planet:'Mặt Trời',
+    line:'Năm nay cứ đứng giữa ánh sáng, vì đó vốn là chỗ của bạn.',
+    p:[[30,20],[20,30],[24,44],[34,50],[40,36],[40,64],[70,58],[84,72],[68,40]], e:[[0,1],[1,2],[2,3],[3,5],[3,4],[4,8],[8,6],[5,6],[6,7]] },
+  { key:'virgo', vi:'Xử Nữ', la:'Virgo', g:'♍', range:'23/8 – 22/9', el:'earth', planet:'Sao Thủy',
+    line:'Chúc mọi chi tiết đều vừa vặn, và bạn cho phép mình được nghỉ ngơi.',
+    p:[[14,32],[30,40],[45,36],[55,52],[70,50],[86,60],[50,70],[40,86],[62,24]], e:[[0,1],[1,2],[2,3],[3,4],[4,5],[3,6],[6,7],[2,8]] },
+  { key:'libra', vi:'Thiên Bình', la:'Libra', g:'♎', range:'23/9 – 22/10', el:'air', planet:'Sao Kim',
+    line:'Mong cán cân của bạn luôn nghiêng về phía những điều dịu dàng.',
+    p:[[50,18],[28,42],[72,42],[24,72],[74,70]], e:[[0,1],[0,2],[1,2],[1,3],[2,4]] },
+  { key:'scorpio', vi:'Bọ Cạp', la:'Scorpio', g:'♏', range:'23/10 – 21/11', el:'water', planet:'Sao Diêm Vương',
+    line:'Chúc chiều sâu trong bạn luôn được người đáng tin nhìn thấy.',
+    p:[[14,26],[20,14],[22,38],[35,42],[45,50],[52,62],[54,76],[64,86],[78,84],[86,72],[80,62]], e:[[1,0],[0,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,10]] },
+  { key:'sagittarius', vi:'Nhân Mã', la:'Sagittarius', g:'♐', range:'22/11 – 21/12', el:'fire', planet:'Sao Mộc',
+    line:'Mũi tên năm nay bay xa hơn, và lần nào cũng trúng chỗ vui.',
+    p:[[30,46],[46,40],[56,50],[46,64],[30,64],[62,30],[74,46],[72,64],[16,58]], e:[[0,1],[1,2],[2,3],[3,4],[4,0],[1,5],[5,6],[6,2],[6,7],[4,8]] },
+  { key:'capricorn', vi:'Ma Kết', la:'Capricorn', g:'♑', range:'22/12 – 19/1', el:'earth', planet:'Sao Thổ',
+    line:'Mỗi bậc đá bạn leo năm nay đều có một tầm nhìn đẹp chờ sẵn.',
+    p:[[14,26],[22,38],[36,64],[56,74],[78,60],[88,36],[70,42],[46,42]], e:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,1]] },
+  { key:'aquarius', vi:'Bảo Bình', la:'Aquarius', g:'♒', range:'20/1 – 18/2', el:'air', planet:'Sao Thiên Vương',
+    line:'Chúc những ý tưởng lạ của bạn tìm được người cùng tần số.',
+    p:[[18,26],[34,32],[48,22],[58,36],[50,52],[62,64],[72,78],[44,72],[30,86],[82,30]], e:[[0,1],[1,2],[2,3],[3,9],[3,4],[4,5],[5,6],[4,7],[7,8]] },
+  { key:'pisces', vi:'Song Ngư', la:'Pisces', g:'♓', range:'19/2 – 20/3', el:'water', planet:'Sao Hải Vương',
+    line:'Mong những giấc mơ của bạn tìm được đường bơi vào đời thật.',
+    p:[[18,18],[24,32],[30,50],[38,70],[50,82],[60,72],[70,68],[82,64],[90,72],[84,84],[74,82],[12,10],[28,10]], e:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,10],[10,7],[0,11],[0,12]] },
+];
+
+const CAN = ['Giáp','Ất','Bính','Đinh','Mậu','Kỷ','Canh','Tân','Nhâm','Quý'];
+const CHI = [
+  { vi:'Tý',   animal:'Chuột', han:'子', trait:'lanh lợi, nhìn đâu cũng thấy cơ hội' },
+  { vi:'Sửu',  animal:'Trâu',  han:'丑', trait:'bền bỉ, việc gì đã cày là ra mùa' },
+  { vi:'Dần',  animal:'Hổ',    han:'寅', trait:'gan dạ, bước tới đâu rừng nhường lối' },
+  { vi:'Mão',  animal:'Mèo',   han:'卯', trait:'mềm mại, ở đâu cũng mang theo bình yên' },
+  { vi:'Thìn', animal:'Rồng',  han:'辰', trait:'rực rỡ, mây gió tự kéo về' },
+  { vi:'Tỵ',   animal:'Rắn',   han:'巳', trait:'sâu sắc, lặng lẽ mà tinh tường' },
+  { vi:'Ngọ',  animal:'Ngựa',  han:'午', trait:'phóng khoáng, đường xa cũng thành gần' },
+  { vi:'Mùi',  animal:'Dê',    han:'未', trait:'hiền hòa, đi đâu cũng có người thương' },
+  { vi:'Thân', animal:'Khỉ',   han:'申', trait:'nhanh trí, nụ cười không bao giờ cạn' },
+  { vi:'Dậu',  animal:'Gà',    han:'酉', trait:'chăm chỉ, ngày nào cũng gáy đúng giờ' },
+  { vi:'Tuất', animal:'Chó',   han:'戌', trait:'trung thành, đã thương ai là thương trọn' },
+  { vi:'Hợi',  animal:'Lợn',   han:'亥', trait:'phúc hậu, ăn ngon ngủ yên cả năm' },
+];
+// Nạp âm: one name per pair of the 60-year cycle, starting at Giáp Tý.
+const NAP_AM = ['Hải Trung Kim','Lư Trung Hỏa','Đại Lâm Mộc','Lộ Bàng Thổ','Kiếm Phong Kim','Sơn Đầu Hỏa','Giản Hạ Thủy','Thành Đầu Thổ','Bạch Lạp Kim','Dương Liễu Mộc','Tuyền Trung Thủy','Ốc Thượng Thổ','Tích Lịch Hỏa','Tùng Bách Mộc','Trường Lưu Thủy','Sa Trung Kim','Sơn Hạ Hỏa','Bình Địa Mộc','Bích Thượng Thổ','Kim Bạch Kim','Phú Đăng Hỏa','Thiên Hà Thủy','Đại Trạch Thổ','Thoa Xuyến Kim','Tang Đố Mộc','Đại Khê Thủy','Sa Trung Thổ','Thiên Thượng Hỏa','Thạch Lựu Mộc','Đại Hải Thủy'];
+
+const MONTHS = [
+  { vi:'Tháng Một',     gem:'Ngọc hồng lựu', gemLa:'Garnet',     color:'#b0253d', flower:'cẩm chướng' },
+  { vi:'Tháng Hai',     gem:'Thạch anh tím', gemLa:'Amethyst',   color:'#9a6ad0', flower:'violet' },
+  { vi:'Tháng Ba',      gem:'Ngọc xanh biển', gemLa:'Aquamarine', color:'#7fd1d9', flower:'thủy tiên vàng' },
+  { vi:'Tháng Tư',      gem:'Kim cương',     gemLa:'Diamond',    color:'#e6eeff', flower:'cúc họa mi' },
+  { vi:'Tháng Năm',     gem:'Ngọc lục bảo',  gemLa:'Emerald',    color:'#2fae7a', flower:'linh lan' },
+  { vi:'Tháng Sáu',     gem:'Ngọc trai',     gemLa:'Pearl',      color:'#efe4d6', flower:'hoa hồng' },
+  { vi:'Tháng Bảy',     gem:'Hồng ngọc',     gemLa:'Ruby',       color:'#d8264f', flower:'phi yến' },
+  { vi:'Tháng Tám',     gem:'Peridot',       gemLa:'Peridot',    color:'#a8cc4c', flower:'lay ơn' },
+  { vi:'Tháng Chín',    gem:'Lam ngọc',      gemLa:'Sapphire',   color:'#3a66e0', flower:'cúc tây' },
+  { vi:'Tháng Mười',    gem:'Opal',          gemLa:'Opal',       color:'#f2c9e2', flower:'cúc vạn thọ' },
+  { vi:'Tháng Mười Một', gem:'Topaz vàng',   gemLa:'Topaz',      color:'#f0a830', flower:'cúc' },
+  { vi:'Tháng Mười Hai', gem:'Ngọc lam',     gemLa:'Turquoise',  color:'#40c4c0', flower:'thủy tiên trắng' },
+];
+
+const SEASONS = {
+  xuan: { vi:'Mùa Xuân', months:'tháng 1 – 3', line:'Sinh giữa mùa đâm chồi, mang theo sức sống của nắng mới và hoa đào.', fx:'Cánh đào bay', tree:'cây đào' },
+  ha:   { vi:'Mùa Hạ',   months:'tháng 4 – 6', line:'Sinh giữa mùa phượng đỏ, mang theo nắng vàng và tiếng ve.', fx:'Cánh phượng rơi', tree:'cây phượng vĩ' },
+  thu:  { vi:'Mùa Thu',  months:'tháng 7 – 9', line:'Sinh giữa mùa lá đổi màu, mang theo sự dịu dàng của gió heo may.', fx:'Lá rơi', tree:'cây phong lá đỏ' },
+  dong: { vi:'Mùa Đông', months:'tháng 10 – 12', line:'Sinh giữa mùa sương giá, mang theo ánh sáng trong vắt của những đêm lạnh.', fx:'Tuyết và sao băng', tree:'cây thông phủ tuyết' },
+};
+const SEASON_ICONS = {
+  xuan: '<svg class="season-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.2"><g transform="translate(24 24)">' +
+        [0,72,144,216,288].map(a => `<ellipse cx="0" cy="-10" rx="6" ry="9" transform="rotate(${a})" fill="currentColor" fill-opacity=".18"/>`).join('') +
+        '<circle r="3" fill="currentColor"/></g></svg>',
+  ha:   '<svg class="season-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="24" cy="24" r="4" fill="currentColor"/><circle cx="24" cy="24" r="10" stroke-opacity=".5"/><circle cx="24" cy="24" r="17" stroke-opacity=".22"/><circle cx="38" cy="10" r="1.6" fill="currentColor"/><circle cx="9" cy="36" r="1.2" fill="currentColor"/></svg>',
+  thu:  '<svg class="season-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M24 5 C35 13 37 26 24 41 C11 26 13 13 24 5 Z" fill="currentColor" fill-opacity=".2"/><path d="M24 9 V45 M24 20 L31 15 M24 27 L33 21 M24 20 L17 15 M24 27 L15 21"/></svg>',
+  dong: '<svg class="season-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><g transform="translate(24 24)">' +
+        [0,60,120].map(a => `<g transform="rotate(${a})"><path d="M0 -19 V19"/><path d="M-4 -15 L0 -11 L4 -15 M-4 15 L0 11 L4 15"/></g>`).join('') +
+        '<circle r="2.5" fill="currentColor"/></g></svg>',
+};
+
+const WEEKDAYS = ['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+
+const WISHES = [
+  'Chúc {name} tuổi mới thật nhiều niềm vui, sức khỏe dồi dào và luôn giữ được ánh mắt lấp lánh như bây giờ.\nMong mọi điều {name} ước dưới bầu trời đêm nay đều thành sự thật.',
+  'Một năm nữa đi qua, và {name} vẫn là một trong những điều đẹp nhất của nó.\nChúc tuổi mới bình an, được thương nhiều hơn, và có thật nhiều buổi sáng muốn thức dậy.',
+  'Chúc {name} sinh nhật vui vẻ! Mong năm nay bạn được làm điều mình thích, ở cạnh người mình thương, và ngủ đủ giấc.',
+  'Gửi {name}: cảm ơn vì đã có mặt trên đời này.\nChúc tuổi mới nhẹ nhàng, những ngày khó qua nhanh, những ngày vui ở lại lâu.',
+  'Chúc {name} một năm mới của riêng mình thật rực rỡ: học được điều hay, gặp được người tốt, và luôn tìm thấy đường về nhà.',
+];
+
+/* ═════════ Lunar calendar (Hồ Ngọc Đức's algorithm, UTC+7) ═════════ */
+const INT = Math.floor;
+function jdFromDate(dd, mm, yy) {
+  const a = INT((14 - mm) / 12), y = yy + 4800 - a, m = mm + 12 * a - 3;
+  let jd = dd + INT((153 * m + 2) / 5) + 365 * y + INT(y / 4) - INT(y / 100) + INT(y / 400) - 32045;
+  if (jd < 2299161) jd = dd + INT((153 * m + 2) / 5) + 365 * y + INT(y / 4) - 32083;
+  return jd;
+}
+function newMoonDay(k, tz) {
+  const T = k / 1236.85, T2 = T * T, T3 = T2 * T, dr = Math.PI / 180;
+  let jd1 = 2415020.75933 + 29.53058868 * k + 0.0001178 * T2 - 0.000000155 * T3;
+  jd1 += 0.00033 * Math.sin((166.56 + 132.87 * T - 0.009173 * T2) * dr);
+  const M = 359.2242 + 29.10535608 * k - 0.0000333 * T2 - 0.00000347 * T3;
+  const Mpr = 306.0253 + 385.81691806 * k + 0.0107306 * T2 + 0.00001236 * T3;
+  const F = 21.2964 + 390.67050646 * k - 0.0016528 * T2 - 0.00000239 * T3;
+  let C1 = (0.1734 - 0.000393 * T) * Math.sin(M * dr) + 0.0021 * Math.sin(2 * dr * M);
+  C1 = C1 - 0.4068 * Math.sin(Mpr * dr) + 0.0161 * Math.sin(dr * 2 * Mpr);
+  C1 = C1 - 0.0004 * Math.sin(dr * 3 * Mpr);
+  C1 = C1 + 0.0104 * Math.sin(dr * 2 * F) - 0.0051 * Math.sin(dr * (M + Mpr));
+  C1 = C1 - 0.0074 * Math.sin(dr * (M - Mpr)) + 0.0004 * Math.sin(dr * (2 * F + M));
+  C1 = C1 - 0.0004 * Math.sin(dr * (2 * F - M)) - 0.0006 * Math.sin(dr * (2 * F + Mpr));
+  C1 = C1 + 0.0010 * Math.sin(dr * (2 * F - Mpr)) + 0.0005 * Math.sin(dr * (2 * Mpr + M));
+  const deltat = T < -11
+    ? 0.001 + 0.000839 * T + 0.0002261 * T2 - 0.00000845 * T3 - 0.000000081 * T * T3
+    : -0.000278 + 0.000265 * T + 0.000262 * T2;
+  return INT(jd1 + C1 - deltat + 0.5 + tz / 24);
+}
+function sunLongitude(jdn, tz) {
+  const T = (jdn - 2451545.5 - tz / 24) / 36525, T2 = T * T, dr = Math.PI / 180;
+  const M = 357.52910 + 35999.05030 * T - 0.0001559 * T2 - 0.00000048 * T * T2;
+  const L0 = 280.46645 + 36000.76983 * T + 0.0003032 * T2;
+  let DL = (1.914600 - 0.004817 * T - 0.000014 * T2) * Math.sin(dr * M);
+  DL += (0.019993 - 0.000101 * T) * Math.sin(dr * 2 * M) + 0.000290 * Math.sin(dr * 3 * M);
+  let L = (L0 + DL) * dr;
+  L = L - Math.PI * 2 * INT(L / (Math.PI * 2));
+  return INT(L / Math.PI * 6);
+}
+function lunarMonth11(yy, tz) {
+  const off = jdFromDate(31, 12, yy) - 2415021;
+  const k = INT(off / 29.530588853);
+  let nm = newMoonDay(k, tz);
+  if (sunLongitude(nm, tz) >= 9) nm = newMoonDay(k - 1, tz);
+  return nm;
+}
+function leapMonthOffset(a11, tz) {
+  const k = INT((a11 - 2415021.076998695) / 29.530588853 + 0.5);
+  let last, i = 1, arc = sunLongitude(newMoonDay(k + i, tz), tz);
+  do { last = arc; i++; arc = sunLongitude(newMoonDay(k + i, tz), tz); } while (arc !== last && i < 14);
+  return i - 1;
+}
+function solarToLunar(dd, mm, yy, tz = 7) {
+  const dayNumber = jdFromDate(dd, mm, yy);
+  const k = INT((dayNumber - 2415021.076998695) / 29.530588853);
+  let monthStart = newMoonDay(k + 1, tz);
+  if (monthStart > dayNumber) monthStart = newMoonDay(k, tz);
+  let a11 = lunarMonth11(yy, tz), b11 = a11, lunarYear;
+  if (a11 >= monthStart) { lunarYear = yy; a11 = lunarMonth11(yy - 1, tz); }
+  else { lunarYear = yy + 1; b11 = lunarMonth11(yy + 1, tz); }
+  const lunarDay = dayNumber - monthStart + 1;
+  const diff = INT((monthStart - a11) / 29);
+  let leap = false, lunarMonth = diff + 11;
+  if (b11 - a11 > 365) {
+    const leapDiff = leapMonthOffset(a11, tz);
+    if (diff >= leapDiff) { lunarMonth = diff + 10; if (diff === leapDiff) leap = true; }
+  }
+  if (lunarMonth > 12) lunarMonth -= 12;
+  if (lunarMonth >= 11 && diff < 4) lunarYear -= 1;
+  return { day: lunarDay, month: lunarMonth, year: lunarYear, leap };
+}
+window.__solarToLunar = solarToLunar;
+
+/* ═════════ Derivations ═════════ */
+const SIGN_CUT = [20, 19, 21, 20, 21, 21, 23, 23, 23, 23, 22, 22];
+const SIGN_BY_MONTH = ['capricorn','aquarius','pisces','aries','taurus','gemini','cancer','leo','virgo','libra','scorpio','sagittarius','capricorn'];
+function signIndex(m, d) {
+  const key = d >= SIGN_CUT[m - 1] ? SIGN_BY_MONTH[m] : SIGN_BY_MONTH[m - 1];
+  return SIGNS.findIndex((s) => s.key === key);
+}
+function seasonKey(m) { return m <= 3 ? 'xuan' : m <= 6 ? 'ha' : m <= 9 ? 'thu' : 'dong'; }
+function canChi(ly) { return { can: CAN[(ly + 6) % 10], chi: CHI[(ly + 8) % 12], napam: NAP_AM[INT((((ly - 4) % 60) + 60) % 60 / 2)] }; }
+
+function ageInfo(d, m, y) {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const Y = today.getFullYear();
+  const isLeap = (yy) => (yy % 4 === 0 && yy % 100 !== 0) || yy % 400 === 0;
+  const bday = (yy) => new Date(yy, m - 1, (m === 2 && d === 29 && !isLeap(yy)) ? 28 : d);
+  const diff = Math.round((bday(Y) - today) / 864e5);
+  if (diff === 0) return { age: Y - y, state: 'today' };
+  if (diff > 0) return { age: Y - y, state: 'soon', days: diff };
+  if (diff >= -30) return { age: Y - y, state: 'recent', days: -diff };
+  return { age: Y + 1 - y, state: 'soon', days: Math.round((bday(Y + 1) - today) / 864e5) };
+}
+
+const RUNE_MAP = { a:'ᚨ', b:'ᛒ', c:'ᚲ', d:'ᛞ', e:'ᛖ', f:'ᚠ', g:'ᚷ', h:'ᚺ', i:'ᛁ', j:'ᛃ', k:'ᚲ', l:'ᛚ', m:'ᛗ', n:'ᚾ', o:'ᛟ', p:'ᛈ', q:'ᚲ', r:'ᚱ', s:'ᛊ', t:'ᛏ', u:'ᚢ', v:'ᚹ', w:'ᚹ', x:'ᚲᛊ', y:'ᛃ', z:'ᛉ' };
+function plain(s) { return s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D'); }
+function toRunes(s) {
+  let t = plain(s).toLowerCase(), out = '';
+  for (let i = 0; i < t.length; i++) {
+    const two = t.slice(i, i + 2);
+    if (two === 'th') { out += 'ᚦ'; i++; continue; }
+    if (two === 'ng') { out += 'ᛜ'; i++; continue; }
+    const c = t[i];
+    if (RUNE_MAP[c]) out += RUNE_MAP[c];
+    else if (/\s/.test(c)) out += ' ᛫ ';
+  }
+  return out.replace(/( ᛫ )+/g, ' ᛫ ').trim();
+}
+
+/* ═════════ Rune frame (composer border) ═════════ */
+const frame = $('#frame'), rf = $('#runeFrame');
+let runeText = '', runeAnim = null;
+function buildRuneFrame() {
+  const w = frame.clientWidth, h = frame.clientHeight;
+  if (!w || !h) return;
+  rf.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  const rr = (inset, r) => {
+    const x0 = inset, y0 = inset, x1 = w - inset, y1 = h - inset;
+    return `M${x0 + r} ${y0} H${x1 - r} A${r} ${r} 0 0 1 ${x1} ${y0 + r} V${y1 - r} A${r} ${r} 0 0 1 ${x1 - r} ${y1} H${x0 + r} A${r} ${r} 0 0 1 ${x0} ${y1 - r} V${y0 + r} A${r} ${r} 0 0 1 ${x0 + r} ${y0} Z`;
+  };
+  const knots = [[17, 17], [w - 17, 17], [w - 17, h - 17], [17, h - 17]]
+    .map(([x, y]) => `<g transform="translate(${x} ${y}) rotate(45)"><rect class="knot" x="-6" y="-6" width="12" height="12"/><circle class="knot-dot" r="1.8"/></g>`).join('');
+  rf.innerHTML = `
+    <path class="line strong" d="${rr(4, 22)}"/>
+    <path class="line" d="${rr(7, 19)}"/>
+    <path class="line" d="${rr(27, 6)}"/>
+    <path id="runePath" fill="none" d="${rr(17, 12)}"/>
+    <text dy="4.5"><textPath id="runeTP" href="#runePath" startOffset="0"></textPath></text>
+    ${knots}`;
+  fillRunes();
+}
+function fillRunes() {
+  const tp = $('#runeTP'), path = $('#runePath');
+  if (!tp || !path) return;
+  const unit = runeText + '   ᛟ   ';
+  tp.textContent = unit;
+  const unitLen = tp.getComputedTextLength();
+  // Composer hidden (still checking who is viewing): nothing to measure yet. It is redrawn once the composer shows.
+  if (!unitLen || unitLen < 5) { cancelAnimationFrame(runeAnim); return; }
+  const pathLen = path.getTotalLength();
+  const copies = Math.ceil(pathLen / unitLen) + 2;
+  tp.textContent = unit.repeat(copies);
+  cancelAnimationFrame(runeAnim);
+  if (reduce) return;
+  const t0 = performance.now();
+  const loop = (t) => {
+    const off = -(((t - t0) / 1000 * 14) % unitLen);
+    tp.setAttribute('startOffset', off.toFixed(1));
+    runeAnim = requestAnimationFrame(loop);
+  };
+  runeAnim = requestAnimationFrame(loop);
+}
+
+/* ═════════ Zodiac wheel ═════════ */
+const wheel = $('#wheel');
+const C = 200;
+function polar(r, deg) { const a = (deg - 90) * Math.PI / 180; return [C + r * Math.cos(a), C + r * Math.sin(a)]; }
+function arc(r1, r2, a1, a2) {
+  const [x1, y1] = polar(r2, a1), [x2, y2] = polar(r2, a2), [x3, y3] = polar(r1, a2), [x4, y4] = polar(r1, a1);
+  return `M${x1} ${y1} A${r2} ${r2} 0 0 1 ${x2} ${y2} L${x3} ${y3} A${r1} ${r1} 0 0 0 ${x4} ${y4} Z`;
+}
+// Rings (radius in the 400-unit wheel): name band 176–199 · pictures 112–176 · glyphs 84–112 · yin-yang < 84.
+const W_BAND = 176, W_ART = 112, W_GLYPH = 84;
+function buildWheel() {
+  const n = (v) => v.toFixed(2);
+  let defs = '', art = '', lit = '', glyphs = '', names = '', divs = '';
+  for (let i = 0; i < 12; i++) {
+    const a = i * 30, s = SIGNS[i], src = `cung/${s.key}.webp`;
+    // Picture, clipped to its wedge and turned to face outwards.
+    const [cx, cy] = polar(145, a), sz = 80, x = n(cx - sz / 2), y = n(cy - sz / 2);
+    const img = (extra) => `<image href="${src}" xlink:href="${src}" x="${x}" y="${y}" width="${sz}" height="${sz}" preserveAspectRatio="xMidYMid meet" transform="rotate(${a} ${n(cx)} ${n(cy)})"${extra}/>`;
+    defs += `<clipPath id="wc${i}"><path d="${arc(W_ART, W_BAND, a - 15, a + 15)}"/></clipPath>`;
+    art += `<g clip-path="url(#wc${i})">${img(' filter="url(#inkArt)"')}</g>`;
+    lit += `<g class="wlit" data-i="${i}" clip-path="url(#wc${i})"><path d="${arc(W_ART, W_BAND, a - 15, a + 15)}"/>${img('')}</g>`;
+    // Name along the band, letters spaced to fit the arc.
+    const [x1, y1] = polar(183.5, a - 14), [x2, y2] = polar(183.5, a + 14);
+    const name = s.la.toLowerCase(), ls = Math.min(3, (86 - name.length * 6.9) / name.length);
+    defs += `<path id="wn${i}" d="M${n(x1)} ${n(y1)} A183.5 183.5 0 0 1 ${n(x2)} ${n(y2)}"/>`;
+    names += `<text class="wname" data-i="${i}" letter-spacing="${ls.toFixed(2)}"><textPath href="#wn${i}" xlink:href="#wn${i}" startOffset="50%" text-anchor="middle">${name}</textPath></text>`;
+    const [gx, gy] = polar((W_GLYPH + W_ART) / 2, a);
+    glyphs += `<text class="glyph" data-i="${i}" x="${n(gx)}" y="${n(gy)}" transform="rotate(${a} ${n(gx)} ${n(gy)})">${s.g}︎</text>`;
+    const [d1x, d1y] = polar(W_GLYPH, a + 15), [d2x, d2y] = polar(W_BAND, a + 15), [d3x, d3y] = polar(199, a + 15);
+    divs += `<line class="w-div" x1="${n(d1x)}" y1="${n(d1y)}" x2="${n(d2x)}" y2="${n(d2y)}"/><line class="w-div on-band" x1="${n(d2x)}" y1="${n(d2y)}" x2="${n(d3x)}" y2="${n(d3y)}"/>`;
+  }
+  // Centre: a yin-yang of day and night — a black sun with turning rays and hills on the light side,
+  // a crescent moon and stars on the dark side.
+  let rays = '';
+  for (let k = 0; k < 24; k++) {
+    const [ax, ay] = [200 + Math.cos(k * Math.PI / 12) * 16, 152 + Math.sin(k * Math.PI / 12) * 16];
+    const L = k % 2 ? 22 : 26, [bx, by] = [200 + Math.cos(k * Math.PI / 12) * L, 152 + Math.sin(k * Math.PI / 12) * L];
+    rays += `M${n(ax)} ${n(ay)}L${n(bx)} ${n(by)}`;
+  }
+  const stars = [[232, 196, 1.3], [250, 176, .9], [226, 222, 1], [256, 214, 1.4], [178, 266, .9], [222, 270, 1.1], [244, 236, .8], [216, 180, .8]]
+    .map(([x, y, r], k) => `<circle class="yy-star${k % 2 ? ' tw' : ''}" style="--d:${(k * .4).toFixed(1)}s" cx="${x}" cy="${y}" r="${r}"/>`).join('');
+  const yinyang = `<circle class="w-dark" cx="200" cy="200" r="${W_GLYPH}"/>`
+    + `<path class="yy-light" d="M200 116 A84 84 0 0 0 200 284 A42 42 0 0 1 200 200 A42 42 0 0 0 200 116 Z"/>`
+    + `<g id="yyRays"><path class="yy-ink" d="${rays}"/></g><circle class="yy-sun" cx="200" cy="152" r="13"/>`
+    + `<path class="yy-ink" d="M126 226 L137 210 L144 218 L154 202 L163 214 M131 236 h18 M140 242 h12 M150 178 q5 -4 10 0 q4 -3 8 0 M226 134 q4 -3 8 0 q4 -3 8 0"/>`
+    + `<path class="yy-moon" d="M206 233 A15 15 0 1 0 206 263 A20 20 0 0 1 206 233 Z"/>` + stars;
+  wheel.innerHTML = `<defs>${defs}</defs>
+    <circle class="w-band" cx="200" cy="200" r="199"/>
+    <g id="dial">
+      <circle class="w-dark" cx="200" cy="200" r="${W_BAND}"/>
+      ${art}${lit}
+      <path class="hl-g" id="hlg" d="${arc(W_GLYPH, W_ART, -15, 15)}"/>
+      ${divs}${glyphs}${names}
+      <circle class="w-line" cx="200" cy="200" r="${W_ART}"/><circle class="w-line" cx="200" cy="200" r="${W_GLYPH}"/>
+      <circle class="w-edge" cx="200" cy="200" r="${W_BAND}"/>
+      <path class="hl" id="hl" d="${arc(W_GLYPH, 199, -15, 15)}"/>
+    </g>
+    ${yinyang}
+    <path class="pointer" d="M200 -6 L194 -16 L206 -16 Z"/>`;
+}
+let dialRot = 0, currentSign = -1, wheelTimer = 0, wheelDone = null;
+function setWheel(i, animate) {
+  const sign = SIGNS[i];
+  let t = -i * 30;
+  while (t - dialRot > 180) t -= 360;
+  while (t - dialRot < -180) t += 360;
+  const turned = t !== dialRot;
+  dialRot = t;
+  $('#dial').style.transform = `rotate(${t}deg)`;
+  const setHl = () => {
+    $('#hl').setAttribute('d', arc(W_GLYPH, 199, i * 30 - 15, i * 30 + 15));
+    $('#hlg').setAttribute('d', arc(W_GLYPH, W_ART, i * 30 - 15, i * 30 + 15));
+  };
+  clearTimeout(wheelTimer);
+  if (wheelDone) $('#dial').removeEventListener('transitionend', wheelDone);
+  if (turned && !reduce) {
+    wheel.classList.add('turning');
+    const done = (e) => {
+      if (e && (e.target !== e.currentTarget || e.propertyName !== 'transform')) return; // ignore children's colour fades
+      clearTimeout(wheelTimer); $('#dial').removeEventListener('transitionend', done); wheelDone = null; setHl(); wheel.classList.remove('turning'); };
+    wheelDone = done;
+    $('#dial').addEventListener('transitionend', done);
+    wheelTimer = setTimeout(done, 2400);
+  } else { setHl(); wheel.classList.remove('turning'); }
+  wheel.querySelectorAll('[data-i]').forEach((g) => g.classList.toggle('on', +g.dataset.i === i));
+  wheel.setAttribute('aria-label', `Vòng hoàng đạo, đang chỉ cung ${sign.vi}`);
+  // Replay the light-up: the coloured picture fades in again once the wheel has turned.
+  if (animate) wheel.querySelectorAll('.wlit.on').forEach((g) => { g.classList.remove('on'); void g.getBoundingClientRect(); g.classList.add('on'); });
+}
+
+/* ═════════ Sky canvas ═════════ */
+const stage = $('#stage'), canvas = $('#sky'), ctx = canvas.getContext('2d');
+const sky = { w: 0, h: 0, dpr: 1, stars: [], parts: [], season: 'dong', shoot: null, nextShoot: 4000, raf: 0, last: 0 };
+const rand = (a, b) => a + Math.random() * (b - a);
+function sizeSky() {
+  const r = stage.getBoundingClientRect();
+  sky.dpr = Math.min(window.devicePixelRatio || 1, 2);
+  sky.w = r.width; sky.h = r.height;
+  canvas.width = Math.round(r.width * sky.dpr); canvas.height = Math.round(r.height * sky.dpr);
+  ctx.setTransform(sky.dpr, 0, 0, sky.dpr, 0, 0);
+  const n = Math.min(380, Math.round(sky.w * sky.h / 4200));
+  sky.stars = Array.from({ length: n }, () => ({ x: Math.random() * sky.w, y: Math.random() * sky.h, r: Math.random() < .08 ? rand(1, 1.6) : rand(.3, .9), ph: rand(0, 6.28), sp: rand(.4, 1.6) }));
+  makeParts();
+  if (reduce) drawSky(0, 0);
+}
+function spawn(p, initial) {
+  const s = sky.season;
+  p.x = rand(0, sky.w);
+  p.y = initial ? rand(0, sky.h) : -20;
+  p.rot = rand(0, 6.28); p.vr = rand(-.02, .02); p.ph = rand(0, 6.28);
+  if (s === 'xuan') { p.size = rand(3, 6); p.vy = rand(.25, .6); p.vx = rand(-.35, -.08); p.col = ['226,110,150', '242,150,180', '255,236,242'][INT(rand(0, 3))]; }
+  if (s === 'ha')   { p.size = rand(3, 5.5); p.vy = rand(.35, .75); p.vx = rand(-.4, -.1); p.col = ['214,52,28', '236,94,44', '246,150,60'][INT(rand(0, 3))]; }
+  if (s === 'thu')  { p.size = rand(5, 9); p.vy = rand(.45, .9); p.vx = rand(-.4, .1); p.vr = rand(-.03, .03); p.col = ['176,58,22', '206,96,30', '150,40,18', '222,150,48'][INT(rand(0, 4))]; }
+  if (s === 'dong') { p.size = rand(.8, 2.6); p.vy = rand(.25, .8); p.vx = rand(-.15, .15); p.col = '235,242,255'; }
+  // A few extras per season: butterflies in spring, drifting sun motes in summer (and a few in autumn), soft bokeh in winter.
+  p.kind = s;
+  const r = Math.random();
+  if (s === 'xuan' && r < .1) {
+    p.kind = 'fly'; p.size = rand(5, 8); p.vy = rand(-.15, .2); p.vx = rand(.25, .6) * (Math.random() < .5 ? -1 : 1);
+    p.col = ['250,196,92', '247,168,198', '255,255,255'][INT(rand(0, 3))];
+    if (!initial) { p.y = rand(sky.h * .3, sky.h * .9); p.x = p.vx > 0 ? -20 : sky.w + 20; }
+  } else if ((s === 'ha' && r < .35) || (s === 'thu' && r < .12)) {
+    p.kind = 'mote'; p.size = rand(1.5, 3.5); p.vy = rand(-.35, -.08); p.vx = rand(-.15, .15);
+    p.col = s === 'ha' ? '255,232,150' : '255,200,120';
+    if (!initial) p.y = sky.h + 20;
+  } else if (s === 'dong' && r < .14) {
+    p.kind = 'bokeh'; p.size = rand(6, 16); p.vy = rand(.05, .2); p.vx = rand(-.08, .08); p.col = '255,255,255';
+  }
+  return p;
+}
+function makeParts() {
+  const n = Math.max(24, Math.min(70, Math.round(sky.w * sky.h / 16000)));
+  sky.parts = Array.from({ length: n }, () => spawn({}, true));
+}
+function setSeason(s) { if (s === sky.season && sky.parts.length) return; sky.season = s; makeParts(); if (reduce) drawSky(0, 0); }
+function drawParticle(p, t) {
+  const s = sky.season;
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  if (p.kind === 'fly') {
+    // Butterfly: two pairs of wings flapping around a small body.
+    const z = p.size, f = Math.abs(Math.sin(t / 110 + p.ph));
+    ctx.rotate(Math.sin(t / 900 + p.ph) * .3);
+    ctx.fillStyle = `rgba(${p.col},.92)`; ctx.strokeStyle = 'rgba(70,45,40,.55)'; ctx.lineWidth = .8;
+    for (const sg of [-1, 1]) {
+      ctx.save(); ctx.scale(sg * (.25 + .75 * f), 1);
+      ctx.beginPath(); ctx.ellipse(z * .55, -z * .25, z * .6, z * .42, -.5, 0, 6.283); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(z * .45, z * .35, z * .38, z * .3, .4, 0, 6.283); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+    ctx.strokeStyle = 'rgba(70,45,40,.85)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(0, -z * .5); ctx.lineTo(0, z * .6); ctx.stroke();
+  } else if (p.kind === 'mote') {
+    const a = .45 + .55 * (.5 + .5 * Math.sin(t / 700 + p.ph));
+    ctx.fillStyle = `rgba(${p.col},${(a * .22).toFixed(3)})`;
+    ctx.beginPath(); ctx.arc(0, 0, p.size * 4.5, 0, 6.283); ctx.fill();
+    ctx.fillStyle = `rgba(${p.col},${a.toFixed(3)})`;
+    ctx.beginPath(); ctx.arc(0, 0, p.size, 0, 6.283); ctx.fill();
+  } else if (p.kind === 'bokeh') {
+    ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.strokeStyle = 'rgba(255,255,255,.38)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(0, 0, p.size, 0, 6.283); ctx.fill(); ctx.stroke();
+  } else if (s === 'xuan' || s === 'ha') {
+    ctx.rotate(p.rot);
+    ctx.fillStyle = `rgba(${p.col},.85)`;
+    ctx.beginPath(); ctx.ellipse(0, 0, p.size, p.size * .62, 0, 0, Math.PI * 2); ctx.fill();
+  } else if (s === 'thu') {
+    ctx.rotate(p.rot);
+    const z = p.size;
+    ctx.fillStyle = `rgba(${p.col},.8)`;
+    ctx.beginPath(); ctx.moveTo(0, -z); ctx.quadraticCurveTo(z * .9, 0, 0, z); ctx.quadraticCurveTo(-z * .9, 0, 0, -z); ctx.fill();
+    ctx.strokeStyle = 'rgba(40,20,10,.35)'; ctx.lineWidth = .6;
+    ctx.beginPath(); ctx.moveTo(0, -z); ctx.lineTo(0, z * 1.25); ctx.stroke();
+  } else {
+    // Snow, with a faint blue rim so it still shows on the light winter scene.
+    ctx.fillStyle = 'rgba(110,130,165,.28)';
+    ctx.beginPath(); ctx.arc(0, 0, p.size + .9, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = `rgba(${p.col},${(.55 + p.size / 6).toFixed(2)})`;
+    ctx.beginPath(); ctx.arc(0, 0, p.size, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+function drawSky(t, dt) {
+  ctx.clearRect(0, 0, sky.w, sky.h);
+  const night = sky.season === 'dong' && !document.body.classList.contains('has-bg');
+  if (night) for (const s of sky.stars) {
+    const a = .3 + .4 * (.5 + .5 * Math.sin(t / 1000 * s.sp + s.ph));
+    ctx.fillStyle = `rgba(255,248,234,${a.toFixed(3)})`;
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+  }
+  if (!reduce && night) {
+    sky.nextShoot -= dt;
+    if (!sky.shoot && sky.nextShoot <= 0) {
+      sky.shoot = { x: rand(sky.w * .3, sky.w), y: rand(0, sky.h * .35), vx: -rand(6, 9), vy: rand(2, 3.5), life: 1 };
+      sky.nextShoot = rand(6000, 12000);
+    }
+    if (sky.shoot) {
+      const sh = sky.shoot;
+      const g = ctx.createLinearGradient(sh.x, sh.y, sh.x - sh.vx * 12, sh.y - sh.vy * 12);
+      g.addColorStop(0, `rgba(255,250,235,${sh.life.toFixed(2)})`); g.addColorStop(1, 'rgba(255,250,235,0)');
+      ctx.strokeStyle = g; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(sh.x, sh.y); ctx.lineTo(sh.x - sh.vx * 12, sh.y - sh.vy * 12); ctx.stroke();
+      sh.x += sh.vx * dt / 16; sh.y += sh.vy * dt / 16; sh.life -= dt / 1100;
+      if (sh.life <= 0) sky.shoot = null;
+    }
+  }
+  const k = dt / 16;
+  for (const p of sky.parts) {
+    if (!reduce) {
+      p.x += (p.vx + Math.sin(t / 1400 + p.ph) * .35) * k;
+      p.y += (p.vy + (p.kind === 'fly' ? Math.sin(t / 600 + p.ph) * .45 : 0)) * k; p.rot += p.vr * k;
+      if (p.y > sky.h + 20 || p.y < -40 || p.x > sky.w + 30 || p.x < -30) spawn(p, false);
+    }
+    drawParticle(p, t);
+  }
+}
+function loop(t) {
+  const dt = Math.min(50, t - (sky.last || t)); sky.last = t;
+  drawSky(t, dt);
+  sky.raf = requestAnimationFrame(loop);
+}
+
+/* ═════════ Season tree (grows on the right of the card) ═════════ */
+const treeCanvas = $('#tree'), tctx = treeCanvas.getContext('2d');
+const tree = { segs: [], tips: [], tiers: [], season: '', w: 0, h: 0, dpr: 1, t0: 0, raf: 0, total: 0, pending: false };
+const TREE_STYLE = {
+  xuan: { bark: '#4a2626', spread: .62, lenK: .74, petals: ['#ef84a9', '#f6b0c6', '#dc4d79', '#fde6ee'], center: '#f2c94c' },
+  ha:   { bark: '#4a3a2c', spread: .9,  lenK: .72, leaves: ['#3e7b38', '#58963f', '#2c5e2e', '#6aa84a'], flowers: ['#e23d1c', '#f2642a', '#c62d16'] },
+  thu:  { bark: '#3c2414', spread: .68, lenK: .75, leaves: ['#c4441b', '#de7526', '#a52f17', '#e6a238'] },
+  dong: { bark: '#3a2a20', needle: ['#1d4636', '#265744', '#16392c'], snow: '#f6f9ff' },
+};
+function seeded(seed) {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+function makeTip(x, y, start, r) {
+  const st = TREE_STYLE[tree.season], items = [];
+  const pick = (arr) => arr[INT(r() * arr.length)];
+  if (tree.season === 'xuan') {
+    const n = 2 + INT(r() * 3);
+    for (let i = 0; i < n; i++) items.push({ k: 'flower', dx: (r() - .5) * 22, dy: (r() - .5) * 20, s: 2.4 + r() * 2.6, c: pick(st.petals) });
+  } else if (tree.season === 'ha') {
+    for (let i = 0; i < 6; i++) items.push({ k: 'leaf', dx: (r() - .5) * 36, dy: (r() - .5) * 20, rx: 7 + r() * 5, ry: 2.6 + r() * 1.6, rot: (r() - .5) * 1.4, c: pick(st.leaves) });
+    if (r() < .55) for (let i = 0; i < 3; i++) items.push({ k: 'dot', dx: (r() - .5) * 24, dy: (r() - .7) * 16, s: 2.6 + r() * 2.4, c: pick(st.flowers) });
+  } else {
+    const n = 3 + INT(r() * 3);
+    for (let i = 0; i < n; i++) items.push({ k: 'leaf', dx: (r() - .5) * 26, dy: (r() - .5) * 22, rx: 4 + r() * 4, ry: 2.6 + r() * 2.2, rot: r() * 6.28, c: pick(st.leaves) });
+  }
+  return { x, y, start, items };
+}
+function buildTree() {
+  const r = seeded(2026 + tree.season.charCodeAt(0) * 131);
+  const w = tree.w, visH = Math.min(tree.h, window.innerHeight || tree.h);
+  const H = Math.min(visH * .85, 660, w * .95);
+  const baseX = w * (w < 700 ? .84 : .9), baseY = tree.h + 4;
+  const st = TREE_STYLE[tree.season];
+  tree.segs = []; tree.tips = []; tree.tiers = [];
+  if (tree.season === 'dong') {
+    const n = 8;
+    tree.segs.push({ x: baseX, y: baseY, x2: baseX, y2: baseY - H * .92, w: Math.max(6, H * .028), start: 0, dur: .9 });
+    for (let i = 0; i < n; i++) {
+      const f = i / (n - 1);
+      tree.tiers.push({ x: baseX, y: baseY - H * .14 - f * H * .74, hw: (1 - f * .82) * H * .3, th: H * .2 * (1 - f * .35), start: .3 + i * .2, dur: .55, c: st.needle[i % 3] });
+    }
+    tree.total = .3 + n * .2 + .7;
+    return;
+  }
+  let maxEnd = 0;
+  const grow = (x, y, ang, len, wd, depth, start) => {
+    const x2 = x + Math.cos(ang) * len, y2 = y + Math.sin(ang) * len, dur = .2 + len / H * .7;
+    tree.segs.push({ x, y, x2, y2, w: wd, start, dur });
+    const end = start + dur;
+    maxEnd = Math.max(maxEnd, end);
+    if (depth >= 8 || len < 7) { tree.tips.push(makeTip(x2, y2, end, r)); return; }
+    if (depth >= 4 && r() < .4) tree.tips.push(makeTip((x + x2) / 2, (y + y2) / 2, end, r));
+    const kids = depth < 2 ? 2 : (r() < .35 ? 3 : 2);
+    for (let k = 0; k < kids; k++) {
+      let a = ang + (k - (kids - 1) / 2) * st.spread * (.7 + r() * .6) + (r() - .5) * .25;
+      a = Math.max(-Math.PI + .12, Math.min(-.12, a));
+      grow(x2, y2, a, len * st.lenK * (.85 + r() * .25), Math.max(.8, wd * .68), depth + 1, end);
+    }
+  };
+  grow(baseX, baseY, -Math.PI / 2 - .2, H * .3, Math.max(5, H * .042), 0, 0);
+  tree.total = maxEnd + .8;
+}
+const ease = (p) => 1 - Math.pow(1 - p, 3);
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+function drawTree(T) {
+  const st = TREE_STYLE[tree.season];
+  tctx.clearRect(0, 0, tree.w, tree.h);
+  if (!st) return;
+  tctx.globalAlpha = tree.w < 700 ? .45 : .95;
+  tctx.lineCap = 'round';
+  tctx.strokeStyle = st.bark;
+  for (const s of tree.segs) {
+    const p = clamp01((T - s.start) / s.dur);
+    if (p <= 0) continue;
+    tctx.lineWidth = s.w;
+    tctx.beginPath(); tctx.moveTo(s.x, s.y); tctx.lineTo(s.x + (s.x2 - s.x) * p, s.y + (s.y2 - s.y) * p); tctx.stroke();
+  }
+  for (const t of tree.tips) {
+    const p = ease(clamp01((T - t.start) / .7));
+    if (p <= 0) continue;
+    for (const it of t.items) {
+      const x = t.x + it.dx * p, y = t.y + it.dy * p;
+      tctx.fillStyle = it.c;
+      if (it.k === 'flower') {
+        const s = it.s * p;
+        for (let i = 0; i < 5; i++) { const a = i * 1.2566; tctx.beginPath(); tctx.arc(x + Math.cos(a) * s * .7, y + Math.sin(a) * s * .7, s * .62, 0, 6.283); tctx.fill(); }
+        tctx.fillStyle = st.center; tctx.beginPath(); tctx.arc(x, y, s * .3, 0, 6.283); tctx.fill();
+      } else if (it.k === 'leaf') {
+        tctx.beginPath(); tctx.ellipse(x, y, it.rx * p, it.ry * p, it.rot, 0, 6.283); tctx.fill();
+      } else {
+        tctx.beginPath(); tctx.arc(x, y, it.s * p, 0, 6.283); tctx.fill();
+      }
+    }
+  }
+  for (const tr of tree.tiers) {
+    const p = ease(clamp01((T - tr.start) / tr.dur));
+    if (p <= 0) continue;
+    const { x, y } = tr, hw = tr.hw * p, th = tr.th * p;
+    tctx.fillStyle = tr.c;
+    tctx.beginPath();
+    tctx.moveTo(x, y - th);
+    tctx.quadraticCurveTo(x - hw * .35, y - th * .45, x - hw, y);
+    tctx.quadraticCurveTo(x, y - th * .16, x + hw, y);
+    tctx.quadraticCurveTo(x + hw * .35, y - th * .45, x, y - th);
+    tctx.fill();
+    tctx.strokeStyle = st.snow; tctx.lineWidth = Math.max(2, hw * .045);
+    tctx.beginPath();
+    tctx.moveTo(x - hw * .92, y - th * .04);
+    tctx.quadraticCurveTo(x - hw * .35, y - th * .45, x, y - th);
+    tctx.quadraticCurveTo(x + hw * .2, y - th * .7, x + hw * .45, y - th * .38);
+    tctx.stroke();
+  }
+  tctx.globalAlpha = 1;
+}
+function animateTree() {
+  cancelAnimationFrame(tree.raf);
+  if (reduce) { drawTree(1e9); return; }
+  tree.t0 = performance.now();
+  tree.animating = true;
+  const step = (now) => {
+    const T = (now - tree.t0) / 1000;
+    drawTree(T);
+    if (T < tree.total) tree.raf = requestAnimationFrame(step);
+    else tree.animating = false;
+  };
+  tree.raf = requestAnimationFrame(step);
+}
+function sizeTree() {
+  const r = stage.getBoundingClientRect();
+  tree.dpr = Math.min(window.devicePixelRatio || 1, 2);
+  tree.w = r.width; tree.h = r.height;
+  treeCanvas.width = Math.round(r.width * tree.dpr); treeCanvas.height = Math.round(r.height * tree.dpr);
+  tctx.setTransform(tree.dpr, 0, 0, tree.dpr, 0, 0);
+  if (!tree.season) return;
+  buildTree();
+  if (tree.pending) { tree.pending = false; animateTree(); }
+  else if (!tree.animating) drawTree(1e9);
+}
+function setTreeSeason(s, force) {
+  if (s === tree.season && !force) return;
+  tree.season = s;
+  if (!tree.w) { tree.pending = true; return; }
+  buildTree(); animateTree();
+}
+
+/* ═════════ Form + render ═════════ */
+const form = { name: $('#name'), day: $('#day'), month: $('#month'), year: $('#year'), from: $('#from'), wish: $('#wish') };
+const thisYear = new Date().getFullYear();
+form.year.max = thisYear;
+
+const DEFAULTS = { name: 'Lan Anh', day: '3', month: '12', year: '2001', from: 'Minh', wish: WISHES[0].replaceAll('{name}', 'Lan Anh') };
+let wishIdx = 0;
+const STORE_KEY = 'thiep-sao-troi:draft';
+function loadDraft() { try { return JSON.parse(localStorage.getItem(STORE_KEY)) || null; } catch { return null; } }
+function saveDraft(v) {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(v)); }
+  catch { try { localStorage.setItem(STORE_KEY, JSON.stringify({ ...v, photo: '' })); } catch {} }
+}
+
+function readForm() {
+  return { name: form.name.value.trim(), day: +form.day.value, month: +form.month.value, year: +form.year.value, from: form.from.value.trim(), wish: form.wish.value.trim() };
+}
+function validate(v) {
+  if (!v.day || !v.month || !v.year) return 'Nhập đủ ngày, tháng và năm sinh.';
+  if (!Number.isInteger(v.month) || v.month < 1 || v.month > 12) return 'Tháng cần là số từ 1 đến 12.';
+  if (v.year < 1900 || v.year > thisYear) return `Năm sinh cần nằm trong khoảng 1900 – ${thisYear}.`;
+  const dim = new Date(v.year, v.month, 0).getDate();
+  if (v.day < 1 || v.day > dim) return `${MONTHS[v.month - 1].vi} năm ${v.year} chỉ có ${dim} ngày.`;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  if (new Date(v.year, v.month - 1, v.day) > today) return 'Ngày sinh không thể nằm sau hôm nay.';
+  return '';
+}
+function esc(s) { return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function renderName(name, animate) {
+  const el = $('#nameOut');
+  let i = 0;
+  el.innerHTML = esc(name).split(' ').filter(Boolean).map((w) =>
+    `<span class="w">${[...w].map((ch) => `<span class="ch" style="--i:${i++}">${ch}</span>`).join('')}</span>`).join(' ');
+  el.classList.remove('reveal');
+  if (animate) { void el.offsetWidth; el.classList.add('reveal'); }
+}
+function gemSVG(color) {
+  return `<svg class="gem" viewBox="-1 -1 42 36" style="color:${color}" aria-hidden="true">
+    <polygon points="8,1 32,1 40,12 20,34 0,12" fill="url(#gemGrad)" stroke="${color}" stroke-width="1"/>
+    <g fill="none" stroke="rgba(255,255,255,.55)" stroke-width=".7">
+      <path d="M0 12 H40 M8 1 L14 12 L20 1 L26 12 L32 1 M14 12 L20 34 L26 12"/>
+    </g></svg>`;
+}
+
+let last = { sign: -1, season: '', valid: null };
+function render(opts = {}) {
+  const v = readForm();
+  const err = validate(v);
+  $('#dateError').textContent = err;
+  [form.day, form.month, form.year].forEach((f) => f.setAttribute('aria-invalid', err ? 'true' : 'false'));
+  $('#counter').textContent = `${form.wish.value.length}/600`;
+
+  const name = v.name || 'Người thương';
+  renderName(name, opts.animate);
+  $('#wishOut').textContent = v.wish || 'Lời chúc của bạn sẽ hiện ở đây.';
+  $('#sigOut').textContent = v.from ? `— ${v.from}` : '';
+  runeText = toRunes(`chuc mung sinh nhat ${name}`);
+  $('#nameRunes').textContent = toRunes(name);
+  $('#footRunes').textContent = toRunes(name);
+  fillRunes();
+
+  const dateOk = !err ? v : last.valid;
+  const portrait = $('#portrait'), thumb = $('#photoThumb');
+  if (currentPhoto) {
+    $('#portraitImg').src = currentPhoto;
+    $('#portraitImg').alt = `Ảnh của ${name}`;
+    portrait.hidden = false;
+    if (thumb.dataset.src !== currentPhoto.slice(-40)) {
+      thumb.innerHTML = ''; const im = new Image(); im.src = currentPhoto; im.alt = ''; thumb.append(im);
+      thumb.dataset.src = currentPhoto.slice(-40);
+    }
+    thumb.classList.add('has');
+  } else {
+    portrait.hidden = true; $('#portraitImg').removeAttribute('src');
+    thumb.innerHTML = '<span>Chưa có hình</span>'; thumb.dataset.src = ''; thumb.classList.remove('has');
+  }
+  $('#photoClear').hidden = !currentPhoto;
+
+  if (viewMode !== 'card' && viewMode !== 'none') {
+    saveDraft({ name: form.name.value, day: form.day.value, month: form.month.value, year: form.year.value, from: form.from.value, wish: form.wish.value, photo: currentPhoto });
+  }
+  if (!dateOk) return;
+  last.valid = dateOk;
+  const { day: d, month: m, year: y } = dateOk;
+
+  const si = signIndex(m, d), sign = SIGNS[si], el = ELEMENTS[sign.el];
+  const sk = seasonKey(m), season = SEASONS[sk];
+  const mon = MONTHS[m - 1];
+  const lunar = solarToLunar(d, m, y);
+  const cc = canChi(lunar.year);
+  const age = ageInfo(d, m, y);
+  const born = new Date(y, m - 1, d);
+
+  const app = $('#app');
+  app.dataset.season = sk;
+  app.style.setProperty('--el', el.color);
+  app.style.setProperty('--gem', mon.color);
+  setSeason(sk);
+  setTreeSeason(sk, opts.animate);
+  setBackground(m, sk);
+
+  const signChanged = si !== last.sign;
+  setWheel(si, signChanged || opts.animate);
+  last.sign = si; last.season = sk;
+
+  const dd = String(d).padStart(2, '0'), mm = String(m).padStart(2, '0');
+  $('#metaLeft').textContent = `Thiệp sinh nhật · ${season.vi}`;
+  $('#metaRight').textContent = `${dd} · ${mm} · ${y}`;
+  $('#pmDay').textContent = `${dd}.${mm}`;
+  $('#pmYear').textContent = y;
+
+  $('#ageNum').textContent = age.age;
+  const whenMain = age.state === 'today' ? 'Đúng hôm nay' : age.state === 'recent' ? `Đã tròn ${age.days} ngày trước` : `Còn ${age.days} ngày nữa`;
+  $('#when').innerHTML = `${esc(whenMain)}<small>Tuổi tính theo dương lịch · sinh vào ${WEEKDAYS[born.getDay()]}</small>`;
+  const sealTitle = `Tuổi ${cc.chi.vi} (${cc.chi.animal}), năm ${cc.can} ${cc.chi.vi}`;
+  ['#sealHero', '#sealCell'].forEach((s) => { const e = $(s); e.textContent = cc.chi.han; e.title = sealTitle; e.setAttribute('aria-label', sealTitle); e.setAttribute('role', 'img'); });
+  $('#signLine').textContent = sign.line;
+  renderLetter(sign, cc, name, CHI.indexOf(cc.chi));
+  renderKeepsake(name, d, m, sign, si, age.age, `mỗi vòng, một điều ước mới`);
+  if (opts.animate) playLetter();
+
+  $('#aGlyph').textContent = sign.g + '︎';
+  $('#aSign').innerHTML = `${esc(sign.vi)} <i>${esc(sign.la)}</i>`;
+  $('#aSignD').innerHTML = `${sign.range} · nguyên tố <b>${el.vi}</b><br>Hành tinh chủ quản: ${sign.planet}`;
+
+  $('#aZodiac').innerHTML = `Tuổi ${esc(cc.chi.vi)} <i>${esc(cc.chi.animal)}</i>`;
+  $('#aZodiacD').innerHTML = `Năm <b>${cc.can} ${cc.chi.vi}</b>, mệnh ${cc.napam}<br>Âm lịch: ${lunar.day}/${lunar.month}${lunar.leap ? ' (nhuận)' : ''}/${lunar.year}<br>Người tuổi ${cc.chi.vi} ${cc.chi.trait}.`;
+
+  $('#gemVis').innerHTML = gemSVG(mon.color);
+  $('#aMonth').textContent = mon.vi;
+  $('#aMonthD').innerHTML = `Đá: <b>${mon.gem}</b> (${mon.gemLa})<br>Hoa: ${mon.flower}`;
+
+  $('#seasonVis').innerHTML = SEASON_ICONS[sk];
+  $('#aSeason').textContent = season.vi;
+  $('#aSeasonD').innerHTML = `${esc(season.line)}<br>Cây của mùa: <b>${season.tree}</b>`;
+
+  $('#footWish').textContent = `Hẹn ${name} ở vòng quanh Mặt Trời tiếp theo`;
+  $('#footMeta').textContent = [v.from && `Thương gửi từ ${v.from}`, `${dd} · ${mm} · ${y}`, sign.vi, `năm ${cc.can} ${cc.chi.vi}`].filter(Boolean).join('  ·  ');
+  renderNameFrame(name);
+  if (viewMode === 'edit') scheduleQR();
+}
+
+/* ═════════ The recipient's name around the card: Vietnamese, then another script, then Vietnamese again … ═════════
+   Chinese uses Hán-Việt characters for known name syllables; Korean and Japanese follow the usual way
+   Vietnamese names are spelled there; the rest swap letters for sound-alike letters (not translations). */
+const mkMap = (s) => { const a = s.trim().split(/\s+/), m = {}; for (let i = 0; i < a.length; i += 2) m[a[i]] = a[i + 1]; return m; };
+// Lowercase, tone marks removed, vowel shapes (â ă ê ô ơ ư) and đ kept.
+const toneless = (w) => w.toLowerCase().normalize('NFD').replace(/[̣̀́̃̉]/g, '').normalize('NFC');
+
+const HAN = mkMap(`an 安 anh 英 ánh 映 bảo 寶 bích 碧 bình 平 bội 佩 cẩm 錦 cường 強 châu 珠 chi 枝 chí 志 công 公 cúc 菊
+  diễm 豔 diệp 葉 diệu 妙 dung 蓉 dũng 勇 duy 維 duyên 緣 dương 陽 đại 大 đan 丹 đào 桃 đạt 達 điệp 蝶 đình 庭 đông 東 đức 德
+  gia 家 giang 江 giao 交 hà 河 hạ 夏 hải 海 hạnh 幸 hảo 好 hào 豪 hằng 姮 hân 欣 hiên 軒 hiền 賢 hiếu 孝 hoa 花 hoà 和 hòa 和
+  hoài 懷 hoan 歡 hoàn 完 hoàng 黃 hội 會 hồng 紅 huệ 蕙 hùng 雄 hưng 興 hương 香 hữu 有 huy 輝 huyền 玄 huỳnh 黃 kha 柯
+  khải 凱 khang 康 khanh 卿 khánh 慶 khoa 科 khôi 魁 khuê 閨 kiên 堅 kiệt 傑 kim 金 kỳ 奇 lam 藍 lan 蘭 lâm 林 lê 黎 liên 蓮
+  liễu 柳 linh 玲 loan 鸞 long 龍 lộc 祿 lợi 利 luân 倫 ly 璃 lý 李 mai 梅 mạnh 孟 mẫn 敏 minh 明 mộc 木 my 美 mỹ 美 nam 南
+  nga 娥 ngân 銀 nghĩa 義 ngọc 玉 ngô 吳 nguyên 元 nguyễn 阮 nguyệt 月 nhã 雅 nhàn 閒 nhân 仁 nhật 日 nhi 兒 như 如 nhung 絨
+  oanh 鶯 phạm 范 phan 潘 phát 發 phong 風 phú 富 phúc 福 phụng 鳳 phương 芳 phượng 鳳 quang 光 quân 軍 quế 桂 quốc 國 quý 貴
+  quyên 娟 quỳnh 瓊 sơn 山 tài 才 tâm 心 tân 新 thanh 青 thành 成 thảo 草 thắng 勝 thị 氏 thiên 天 thịnh 盛 thơ 詩 thu 秋
+  thùy 垂 thủy 水 thuỷ 水 thư 書 thy 詩 tiên 仙 tiến 進 tiểu 小 toàn 全 trang 莊 trâm 簪 trần 陳 trí 智 trinh 貞 trúc 竹
+  trung 忠 trường 長 tú 秀 tuấn 俊 tuệ 慧 tùng 松 tuyết 雪 uyên 鴛 văn 文 vân 雲 vi 薇 việt 越 vinh 榮 vĩ 偉 vỹ 偉 võ 武
+  vũ 武 vương 王 vy 薇 xuân 春 yên 安 yến 燕 ý 意 đặng 鄧 bùi 裴 đỗ 杜 hồ 胡 đinh 丁 tô 蘇 mạc 莫 lương 梁 trịnh 鄭 hoàng 黃`);
+
+// Split a Vietnamese syllable into initial consonant, vowel letters and final consonant.
+const INITIALS = ['ngh', 'ng', 'nh', 'ch', 'gh', 'gi', 'kh', 'ph', 'th', 'tr', 'qu', 'b', 'c', 'd', 'đ', 'g', 'h', 'k', 'l', 'm', 'n', 'p', 'r', 's', 't', 'v', 'x'];
+const FINALS = ['ng', 'nh', 'ch', 'c', 'm', 'n', 'p', 't'];
+function syllable(w) {
+  const s = toneless(w);
+  let ini = INITIALS.find((i) => s.startsWith(i) && s.length > i.length) || '';
+  let rest = s.slice(ini.length);
+  if (ini === 'gi' && !/[aăâeêoôơuưy]/.test(rest)) { ini = 'g'; rest = 'i' + rest; }
+  if (ini === 'qu') rest = 'u' + rest;
+  const fin = FINALS.find((f) => rest.endsWith(f) && rest.length > f.length) || '';
+  return { ini, nuc: rest.slice(0, rest.length - fin.length), fin };
+}
+
+// Korean: compose Hangul syllables (initial, vowel, final jamo indexes).
+const KO_L = { b: 7, c: 1, k: 1, qu: 1, ch: 13, d: 12, đ: 3, g: 0, gh: 0, gi: 12, h: 18, kh: 15, l: 5, m: 6, n: 2, ng: 11, ngh: 11, nh: 2, p: 8, ph: 17, r: 5, s: 9, t: 4, th: 16, tr: 13, v: 7, x: 10, '': 11 };
+const KO_V = { a: 0, ă: 0, â: 4, e: 1, ê: 5, i: 20, y: 20, o: 8, ô: 8, ơ: 4, u: 13, ư: 18 };
+const KO_NUC = { oa: [9], oă: [9], oe: [10], uy: [16], uê: [15], uyê: [13, 7], iê: [20, 5], ia: [20, 0], yê: [20, 5], ya: [20, 0], uô: [13, 4], ua: [13, 4], ươ: [18, 4], ưa: [18, 4] };
+const KO_T = { c: 1, ch: 1, m: 16, n: 4, ng: 21, nh: 4, p: 17, t: 19 };
+function toKorean(name) {
+  return name.trim().split(/\s+/).map((w) => {
+    const { ini, nuc, fin } = syllable(w);
+    let vs = KO_NUC[nuc] ? [...KO_NUC[nuc]] : [...nuc].map((ch) => KO_V[ch]).filter((v) => v !== undefined);
+    if (!vs.length) vs = [18];
+    if (fin === 'nh' || fin === 'ch') { if (vs[vs.length - 1] !== 20) vs.push(20); }
+    let out = '';
+    vs.forEach((v, i) => {
+      const L = i === 0 ? (KO_L[ini] ?? 11) : 11, T = i === vs.length - 1 ? (KO_T[fin] || 0) : 0;
+      out += String.fromCharCode(0xAC00 + (L * 21 + v) * 28 + T);
+    });
+    return out;
+  }).join(' ');
+}
+
+// Japanese: katakana, one consonant row per initial, plain vowels after it, ン/ム/ック… for finals.
+const JA_ROWS = {
+  '': 'ア イ ウ エ オ', k: 'カ キ ク ケ コ', g: 'ガ ギ グ ゲ ゴ', s: 'サ シ ス セ ソ', z: 'ザ ジ ズ ゼ ゾ', t: 'タ ティ トゥ テ ト',
+  d: 'ダ ディ ドゥ デ ド', n: 'ナ ニ ヌ ネ ノ', h: 'ハ ヒ フ ヘ ホ', b: 'バ ビ ブ ベ ボ', p: 'パ ピ プ ペ ポ', m: 'マ ミ ム メ モ',
+  r: 'ラ リ ル レ ロ', f: 'ファ フィ フ フェ フォ', ch: 'チャ チ チュ チェ チョ', ny: 'ニャ ニ ニュ ニェ ニョ',
+};
+const JA_ROW_OF = { b: 'b', c: 'k', k: 'k', qu: 'k', ch: 'ch', d: 'z', đ: 'd', g: 'g', gh: 'g', gi: 'z', h: 'h', kh: 'k', l: 'r', m: 'm', n: 'n', ng: 'g', ngh: 'g', nh: 'ny', p: 'p', ph: 'f', r: 'z', s: 's', t: 't', th: 't', tr: 'ch', v: 'b', x: 's', '': '' };
+const JA_V = { a: 0, ă: 0, â: 0, ơ: 0, i: 1, y: 1, u: 2, ư: 2, e: 3, ê: 3, o: 4, ô: 4 };
+const JA_FIN = { n: 'ン', ng: 'ン', nh: 'ン', m: 'ム', c: 'ック', ch: 'ック', t: 'ット', p: 'ップ' };
+function toJapanese(name) {
+  return name.trim().split(/\s+/).map((w) => {
+    const { ini, nuc, fin } = syllable(w);
+    let vs = [...nuc].map((ch) => JA_V[ch]).filter((v) => v !== undefined);
+    vs = vs.filter((v, i) => i === 0 || v !== vs[i - 1]);
+    if (!vs.length) vs = [2];
+    if ((fin === 'nh' || fin === 'ch') && vs[vs.length - 1] !== 1) vs.push(1);
+    const row = JA_ROWS[JA_ROW_OF[ini] ?? ''].split(' '), bare = JA_ROWS[''].split(' ');
+    return vs.map((v, i) => (i === 0 ? row : bare)[v]).join('') + (JA_FIN[fin] || '');
+  }).join('・');
+}
+
+const toChinese = (name) => name.trim().split(/\s+/).map((w) => HAN[w.toLowerCase().normalize('NFC')] || HAN[toneless(w)] || plain(w)).join('');
+
+// Hindi (Devanagari): consonant + vowel sign; a vowel opening a word is written in full.
+const HI_C = mkMap('b ब c क ch च d द g ग gh ग gi ज h ह k क kh ख l ल m म n न ng ङ्ग nh न्ह p प ph फ q क r र s स t त th थ tr त्र v व x स y य');
+const HI_V = { a: ['आ', 'ा'], e: ['ए', 'े'], i: ['इ', 'ि'], y: ['इ', 'ि'], o: ['ओ', 'ो'], u: ['उ', 'ु'] };
+function toHindi(name) {
+  return plain(name).toLowerCase().split(/\s+/).filter(Boolean).map((w) => {
+    let out = '', prevC = false;
+    for (let i = 0; i < w.length; i++) {
+      const two = w.slice(i, i + 2), c = HI_C[two] ? two : w[i];
+      if (HI_C[c]) { out += HI_C[c]; prevC = true; i += c.length - 1; continue; }
+      if (HI_V[w[i]]) { out += HI_V[w[i]][prevC ? 1 : 0]; prevC = false; }
+    }
+    return out;
+  }).join(' ');
+}
+
+const SCRIPTS = [
+  { name: 'Trung', fn: toChinese },
+  { name: 'Hàn', fn: toKorean },
+  { name: 'Nhật', fn: toJapanese },
+  { name: 'Nga', cased: true, map: mkMap('a а b б c к d д e е f ф g г h х i и j й k к l л m м n н o о p п q к r р s с t т u у v в w в x кс y и z з ch ч kh х nh нь ph ф th т tr ч gh г ng нг') },
+  { name: 'Ả Rập', rtl: true, map: mkMap('a ا b ب c ك d د e ي f ف g غ h ه i ي j ج k ك l ل m م n ن o و p ب q ق r ر s س t ت u و v ف w و x كس y ي z ز ch تش kh خ th ث ph ف gh غ') },
+  { name: 'Hy Lạp', cased: true, map: mkMap('a α b β c κ d δ e ε f φ g γ h χ i ι j ι k κ l λ m μ n ν o ο p π q κ r ρ s σ t τ u ου v β w ω x ξ y υ z ζ th θ ph φ kh χ ch χ ng γγ'), post: (w) => w.replace(/σ$/, 'ς') },
+  { name: 'Hindi', fn: toHindi },
+  { name: 'Rune Bắc Âu', old: true, fn: toRunes },
+  { name: 'Ogham (Ireland cổ)', old: true, space: ' ', wrap: ['᚛', '᚜'], map: mkMap('b ᚁ l ᚂ f ᚃ v ᚃ s ᚄ n ᚅ h ᚆ d ᚇ t ᚈ c ᚉ k ᚉ q ᚊ m ᚋ g ᚌ z ᚎ r ᚏ a ᚐ o ᚑ u ᚒ e ᚓ i ᚔ p ᚚ x ᚕ y ᚔ j ᚔ w ᚒ ng ᚍ') },
+  { name: 'Gothic', old: true, map: mkMap('a 𐌰 b 𐌱 g 𐌲 d 𐌳 e 𐌴 q 𐌵 z 𐌶 h 𐌷 i 𐌹 k 𐌺 c 𐌺 l 𐌻 m 𐌼 n 𐌽 j 𐌾 y 𐌾 u 𐌿 p 𐍀 r 𐍂 s 𐍃 t 𐍄 w 𐍅 v 𐍅 f 𐍆 x 𐍇 o 𐍉 th 𐌸') },
+  { name: 'Phoenicia', old: true, rtl: true, map: mkMap('a 𐤀 b 𐤁 c 𐤊 d 𐤃 e 𐤄 f 𐤐 g 𐤂 h 𐤄 i 𐤉 j 𐤉 k 𐤊 l 𐤋 m 𐤌 n 𐤍 o 𐤅 p 𐤐 q 𐤒 r 𐤓 s 𐤎 t 𐤕 u 𐤅 v 𐤅 w 𐤅 x 𐤊𐤎 y 𐤉 z 𐤆 kh 𐤇 th 𐤈') },
+  { name: 'Etrusca (Ý cổ)', old: true, map: mkMap('a 𐌀 b 𐌁 c 𐌂 d 𐌃 e 𐌄 f 𐌚 g 𐌂 h 𐌇 i 𐌉 j 𐌉 k 𐌊 l 𐌋 m 𐌌 n 𐌍 o 𐌏 p 𐌐 q 𐌒 r 𐌓 s 𐌔 t 𐌕 u 𐌖 v 𐌅 w 𐌖 x 𐌗 y 𐌉 z 𐌆 th 𐌈') },
+  { name: 'Glagolitic (Slav cổ)', old: true, cased: true, map: mkMap('a ⰰ b ⰱ c ⰽ d ⰴ e ⰵ f ⱇ g ⰳ h ⱈ i ⰹ j ⰺ k ⰽ l ⰾ m ⰿ n ⱀ o ⱁ p ⱂ q ⰽ r ⱃ s ⱄ t ⱅ u ⱆ v ⰲ w ⰲ x ⱈ y ⰺ z ⰸ ch ⱍ kh ⱈ') },
+  { name: 'Copt (Ai Cập cổ)', old: true, cased: true, map: mkMap('a ⲁ b ⲃ c ⲕ d ⲇ e ⲉ f ϥ g ⲅ h ϩ i ⲓ j ϫ k ⲕ l ⲗ m ⲙ n ⲛ o ⲟ p ⲡ q ⲕ r ⲣ s ⲥ t ⲧ u ⲟⲩ v ⲃ w ⲱ x ⲝ y ⲓ z ⲍ th ⲑ ph ⲫ kh ⲭ ch ϭ') },
+  { name: 'Tifinagh (Berber cổ)', old: true, map: mkMap('a ⴰ b ⴱ c ⴽ d ⴷ e ⴻ f ⴼ g ⴳ h ⵀ i ⵉ j ⵊ k ⴽ l ⵍ m ⵎ n ⵏ o ⵓ p ⴱ q ⵇ r ⵔ s ⵙ t ⵜ u ⵓ v ⵡ w ⵡ x ⵅ y ⵢ z ⵣ ch ⵛ kh ⵅ gh ⵖ') },
+];
+function inScript(name, sc) {
+  if (sc.fn) return sc.fn(name);
+  const words = plain(name).toLowerCase().split(/\s+/).filter(Boolean).map((w) => {
+    let out = '';
+    for (let i = 0; i < w.length; i++) {
+      const two = w.slice(i, i + 2);
+      if (sc.map[two]) { out += sc.map[two]; i++; continue; }
+      if (sc.map[w[i]]) out += sc.map[w[i]];
+    }
+    if (sc.post) out = sc.post(out);
+    if (sc.cased && out) out = out[0].toUpperCase() + out.slice(1);
+    return out;
+  }).filter(Boolean);
+  let s = words.join(sc.space || ' ');
+  if (sc.wrap) s = sc.wrap[0] + s + sc.wrap[1];
+  // Keep right-to-left scripts in their own direction island so the separators stay in place.
+  return sc.rtl ? '⁧' + s + '⁩' : s;
+}
+let nameFrameKey = '';
+function renderNameFrame(name) {
+  if (name === nameFrameKey) return;
+  nameFrameKey = name;
+  const SEP = '   ✦   ';
+  // Vietnamese name, then one other script, then the Vietnamese name again…
+  const seq = SCRIPTS.map((sc) => inScript(name, sc)).filter(Boolean).map((s) => name + SEP + s).join(SEP);
+  const half = Array(3).fill(seq).join(SEP) + SEP;
+  document.querySelectorAll('#nameFrame .nf span').forEach((s) => { s.textContent = half + half; });
+}
+
+/* ═════════ The year's animal holding the letter ═════════
+   Each animal peeks over the top edge of the letter (y = 118 in a 200×140 box) with two paws on the paper.
+   Dragon and snake also wrap their body around the whole letter. Drawn as soft line art, eyes closed and smiling. */
+const INK = '#3b2b23';
+// Mirror a shape to the other side of the face (x → 200 - x).
+const both = (s) => s + `<g transform="translate(200 0) scale(-1 1)">${s}</g>`;
+function face({ ey = 84, ex = 16, mouth } = {}) {
+  const eye = (cx) => `<path d="M${cx - 6} ${ey} q6 5 12 0" fill="none"/>`;
+  const blush = (cx) => `<ellipse cx="${cx}" cy="${ey + 11}" rx="7" ry="4" fill="#f29aa8" opacity=".55" stroke="none"/>`;
+  return eye(100 - ex) + eye(100 + ex) + blush(100 - ex - 10) + blush(100 + ex + 10)
+    + (mouth === undefined ? `<path d="M95 ${ey + 13} q5 4 10 0" fill="none"/>` : mouth);
+}
+const whiskers = (y) => `<path d="M80 ${y} L56 ${y - 4} M80 ${y + 5} L56 ${y + 9} M120 ${y} L144 ${y - 4} M120 ${y + 5} L144 ${y + 9}" fill="none" stroke-width="1.4"/>`;
+const MASCOTS = [
+  { // Tý · Chuột
+    fill: '#d9d4de',
+    back: (f) => both(`<circle cx="60" cy="50" r="22" fill="${f}"/><circle cx="60" cy="50" r="12" fill="#f4b9c4" stroke="none"/>`)
+      + `<ellipse cx="100" cy="88" rx="40" ry="37" fill="${f}"/>` + face({ ey: 84, mouth: `<path d="M96 101 q4 3 8 0" fill="none"/>` })
+      + `<circle cx="100" cy="95" r="4" fill="#e98a9c"/>` + whiskers(96),
+  },
+  { // Sửu · Trâu
+    fill: '#b08a6c',
+    back: (f) => both(`<path d="M66 60 C46 56 38 38 46 22 C52 38 62 46 76 50 Z" fill="#f3e6cf"/><ellipse cx="54" cy="76" rx="14" ry="8" transform="rotate(-22 54 76)" fill="${f}"/>`)
+      + `<ellipse cx="100" cy="86" rx="44" ry="40" fill="${f}"/>` + face({ ey: 78, mouth: '' })
+      + `<ellipse cx="100" cy="104" rx="26" ry="15" fill="#ecd3bb"/><circle cx="91" cy="103" r="2.6" fill="${INK}" stroke="none"/><circle cx="109" cy="103" r="2.6" fill="${INK}" stroke="none"/>`,
+  },
+  { // Dần · Hổ
+    fill: '#f2a346',
+    back: (f) => both(`<circle cx="66" cy="52" r="14" fill="${f}"/><circle cx="66" cy="52" r="6.5" fill="${INK}" stroke="none"/>`)
+      + `<circle cx="100" cy="87" r="42" fill="${f}"/>`
+      + `<path d="M100 47 v12 M88 51 l3 10 M112 51 l-3 10 M60 82 h12 M60 92 h10 M140 82 h-12 M140 92 h-10" fill="none" stroke-width="2.8"/>`
+      + `<ellipse cx="100" cy="101" rx="20" ry="13" fill="#fff5e6"/>` + face({ ey: 82, mouth: `<path d="M95 104 q5 4 10 0" fill="none"/>` })
+      + `<path d="M95 95 h10 l-5 5 Z" fill="${INK}"/>` + whiskers(98),
+  },
+  { // Mão · Mèo
+    fill: '#f7f2ea',
+    back: (f) => both(`<path d="M64 64 L68 30 L92 52 Z" fill="${f}"/><path d="M70 56 L71 39 L84 51 Z" fill="#f4b9c4" stroke="none"/>`)
+      + `<ellipse cx="100" cy="88" rx="42" ry="38" fill="${f}"/>` + face({ ey: 84, mouth: `<path d="M92 100 q4 4 8 0 q4 4 8 0" fill="none"/>` })
+      + `<path d="M97 95 h6 l-3 3 Z" fill="#e98a9c"/>` + whiskers(97),
+  },
+  { // Thìn · Rồng (also coils around the letter)
+    fill: '#74b99d', coil: 'dragon',
+    back: (f) => both(`<path d="M80 52 C72 36 74 22 84 12 M77 36 L66 30" fill="none" stroke="#b98d3e" stroke-width="3.4"/><path d="M60 72 L44 62 L60 58 L52 44 L70 52" fill="#5a9c80"/>`)
+      + `<ellipse cx="100" cy="86" rx="42" ry="38" fill="${f}"/>` + face({ ey: 80, mouth: '' })
+      + `<ellipse cx="100" cy="103" rx="23" ry="13" fill="#aee0c9"/><circle cx="92" cy="101" r="2.3" fill="${INK}" stroke="none"/><circle cx="108" cy="101" r="2.3" fill="${INK}" stroke="none"/>`
+      + `<path d="M80 105 C62 108 54 100 44 110 M120 105 C138 108 146 100 156 110" fill="none" stroke-width="1.6"/>`,
+  },
+  { // Tỵ · Rắn (coils around the letter, no paws)
+    fill: '#93c26e', coil: 'snake', noPaws: true,
+    back: (f) => `<path d="M100 62 C126 62 140 80 136 95 C132 108 116 114 100 114 C84 114 68 108 64 95 C60 80 74 62 100 62 Z" fill="${f}"/>`
+      + `<path d="M100 68 l8 8 l-8 8 l-8 -8 Z" fill="#6f9e4f" stroke="none"/><path d="M80 74 l5 5 l-5 5 l-5 -5 Z M120 74 l5 5 l-5 5 l-5 -5 Z" fill="#6f9e4f" stroke="none"/>`
+      + face({ ey: 90, ex: 15, mouth: `<path d="M94 102 q6 4 12 0" fill="none"/>` })
+      + `<path d="M100 106 v6 l-5 5 M100 112 l5 5" fill="none" stroke="#d6405a" stroke-width="2"/>`,
+  },
+  { // Ngọ · Ngựa
+    fill: '#ad7552',
+    back: (f) => both(`<path d="M78 48 L80 22 L95 42 Z" fill="${f}"/>`)
+      + `<ellipse cx="100" cy="84" rx="35" ry="44" fill="${f}"/>`
+      + `<path d="M84 44 C92 30 110 30 118 42 C108 38 98 40 92 50 C90 44 87 43 84 44 Z" fill="#4a3226"/>`
+      + face({ ey: 76, ex: 14, mouth: '' })
+      + `<ellipse cx="100" cy="110" rx="24" ry="13" fill="#dbb491"/><ellipse cx="92" cy="109" rx="2.5" ry="3.5" fill="${INK}" stroke="none"/><ellipse cx="108" cy="109" rx="2.5" ry="3.5" fill="${INK}" stroke="none"/>`,
+  },
+  { // Mùi · Dê
+    fill: '#f5f1e9',
+    back: (f) => both(`<ellipse cx="54" cy="86" rx="15" ry="7" transform="rotate(14 54 86)" fill="${f}"/><path d="M72 56 C52 40 34 56 44 72 C52 82 66 72 58 62" fill="none" stroke="#b58a5a" stroke-width="5.5"/>`)
+      + `<ellipse cx="100" cy="88" rx="38" ry="40" fill="${f}"/>`
+      + `<path d="M84 54 q6 -12 16 -5 q10 -8 16 5" fill="${f}"/>` + face({ ey: 86, ex: 14 }),
+  },
+  { // Thân · Khỉ
+    fill: '#b9825a',
+    back: (f) => both(`<circle cx="56" cy="86" r="14" fill="${f}"/><circle cx="56" cy="86" r="7.5" fill="#f1d2b0" stroke="none"/>`)
+      + `<circle cx="100" cy="86" r="40" fill="${f}"/>`
+      + `<path d="M100 66 C88 58 72 64 73 82 C73 100 86 112 100 112 C114 112 127 100 127 82 C128 64 112 58 100 66 Z" fill="#f1d2b0"/>`
+      + `<path d="M94 48 q6 -10 12 0" fill="none"/>` + face({ ey: 84, ex: 13 }),
+  },
+  { // Dậu · Gà (wings instead of paws)
+    fill: '#fbf7ee',
+    back: (f) => `<path d="M84 54 C78 38 92 32 96 44 C96 30 110 30 108 44 C116 34 126 42 116 56 Z" fill="#e0453a"/>`
+      + `<circle cx="100" cy="90" r="38" fill="${f}"/>` + face({ ey: 86, ex: 14, mouth: '' })
+      + `<path d="M93 97 L107 97 L100 107 Z" fill="#f2a933"/><path d="M100 107 c-5 6 -1 11 3 8" fill="#e0453a"/>`,
+  },
+  { // Tuất · Chó
+    fill: '#dcae74',
+    back: (f) => both(`<path d="M64 58 C46 58 42 88 52 98 C62 92 66 76 72 64 Z" fill="#9c6b3f"/>`)
+      + `<ellipse cx="100" cy="87" rx="42" ry="38" fill="${f}"/>`
+      + `<ellipse cx="100" cy="103" rx="19" ry="12" fill="#f5dfc0"/>` + face({ ey: 82, mouth: `<path d="M95 106 q5 4 10 0" fill="none"/>` })
+      + `<ellipse cx="100" cy="97" rx="6.5" ry="4.5" fill="${INK}" stroke="none"/><path d="M98 108 q2 7 5 0" fill="#ef8a9a"/>`,
+  },
+  { // Hợi · Lợn
+    fill: '#f6bac7',
+    back: (f) => both(`<path d="M62 60 L64 36 L86 52 Z" fill="${f}"/>`)
+      + `<ellipse cx="100" cy="88" rx="44" ry="38" fill="${f}"/>` + face({ ey: 80, mouth: '' })
+      + `<ellipse cx="100" cy="101" rx="17" ry="11" fill="#ee9aad"/><ellipse cx="95" cy="101" rx="2.5" ry="4" fill="${INK}" stroke="none"/><ellipse cx="105" cy="101" rx="2.5" ry="4" fill="${INK}" stroke="none"/>`,
+  },
+];
+const paws = (f) => [66, 134].map((x) => `<ellipse cx="${x}" cy="118" rx="14" ry="9" fill="${f}"/><path d="M${x - 5} 113 v6 M${x + 5} 113 v6" fill="none" stroke-width="1.6"/>`).join('');
+const inkGroup = (s) => `<g stroke="${INK}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">${s}</g>`;
+// A body that runs from behind the head, down the left side, under the envelope and up the right side.
+const COIL_PATH = 'M 40 2 C 8 2, -2 18, 5 33 C 11 46, -1 56, 3 71 C 8 92, 30 100, 52 97 C 74 94, 86 104, 96 88 C 104 72, 92 60, 97 44 C 101 30, 96 17, 86 11';
+function coilSVG(kind, f) {
+  const w = kind === 'dragon' ? 20 : 14;
+  const line = (attrs) => `<path d="${COIL_PATH}" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" ${attrs}/>`;
+  return line(`stroke="${INK}" stroke-width="${w + 4}"`) + line(`stroke="${f}" stroke-width="${w}"`)
+    + (kind === 'dragon'
+      ? line(`stroke="#c8ead9" stroke-width="5" stroke-dasharray="3 11"`) + line(`stroke="#5a9c80" stroke-width="2" stroke-dasharray="1 7"`)
+      : line(`stroke="#6f9e4f" stroke-width="4" stroke-dasharray="2 12"`));
+}
+let letterKey = '';
+function renderLetter(sign, cc, name, chiIndex) {
+  $('#paperTo').textContent = `Gửi ${name} thân mến,`;
+  $('#envName').textContent = `Gửi ${name}`;
+  $('#waxGlyph').textContent = sign.g + '︎';
+  const key = `${chiIndex}|${sign.key}`;
+  if (key === letterKey) return;
+  letterKey = key;
+  const m = MASCOTS[chiIndex];
+  $('#mascotBack').innerHTML = inkGroup(m.back(m.fill));
+  $('#mascotFront').innerHTML = m.noPaws ? '' : inkGroup(paws(m.fill));
+  // Behind the paper: the whole body. In front: only the stretch around the envelope (lower part of the box).
+  // Painted animal for the year, if its picture exists (Mão keeps the drawn cat: the sheet has a rabbit).
+  const pet = $('#petImg'), scene = $('#letterScene'), file = PET_FILES[chiIndex];
+  if (file) {
+    pet.onload = () => { pet.hidden = false; scene.classList.add('has-pet'); };
+    pet.onerror = () => { pet.hidden = true; scene.classList.remove('has-pet'); };
+    pet.alt = `${CHI[chiIndex].animal} ôm thư`;
+    pet.src = `linhvat/${file}.webp`;
+  } else {
+    pet.hidden = true; scene.classList.remove('has-pet'); pet.removeAttribute('src');
+  }
+  const coilBack = $('#coilBack'), coil = $('#coil');
+  coilBack.hidden = coil.hidden = !m.coil;
+  coilBack.innerHTML = m.coil ? coilSVG(m.coil, m.fill) : '';
+  coil.innerHTML = m.coil
+    ? `<defs><clipPath id="coilFront" clipPathUnits="userSpaceOnUse"><rect x="-5" y="64" width="110" height="45"/></clipPath></defs><g clip-path="url(#coilFront)">${coilSVG(m.coil, m.fill)}</g>`
+    : '';
+  // The sign's dragon (cung/<sign>.webp) on the letter and on a stamp; hidden if the picture is missing.
+  const art = `cung/${sign.key}.webp`;
+  [['#paperArt', '#paperArt'], ['#stampArt', '#stamp']].forEach(([imgSel, boxSel]) => {
+    const img = $(imgSel), box = $(boxSel);
+    img.onload = () => { box.hidden = false; };
+    img.onerror = () => { box.hidden = true; };
+    img.src = art;
+  });
+  // The zodiac constellation holds the letter's top-left corner with its brightest star.
+  const pts = sign.p.map(([x, y]) => [20 + x * .84, 4 + y * .84]);
+  const anchor = [12, 108];
+  let near = 0;
+  pts.forEach((p, i) => { if (Math.hypot(p[0] - anchor[0], p[1] - anchor[1]) < Math.hypot(pts[near][0] - anchor[0], pts[near][1] - anchor[1])) near = i; });
+  $('#starHolder').innerHTML =
+    sign.e.map(([a, b]) => `<line class="sl" x1="${pts[a][0]}" y1="${pts[a][1]}" x2="${pts[b][0]}" y2="${pts[b][1]}"/>`).join('')
+    + `<line class="sl dot" x1="${pts[near][0]}" y1="${pts[near][1]}" x2="${anchor[0]}" y2="${anchor[1]}"/>`
+    + pts.map((p, i) => `<circle class="st" cx="${p[0]}" cy="${p[1]}" r="${i === 0 ? 3 : 1.9}"/>`).join('')
+    + `<circle class="glow" cx="${anchor[0]}" cy="${anchor[1]}" r="9"/><circle class="st" cx="${anchor[0]}" cy="${anchor[1]}" r="3.6"/>`;
+  $('#letterScene').setAttribute('aria-label', `Thư chúc mừng, ${CHI[chiIndex].animal.toLowerCase()} và chòm sao ${sign.vi} cùng cầm thư`);
+}
+// Picture file per earthly branch (Tý … Hợi) in linhvat/. null = use the drawn animal.
+const PET_FILES = ['ty', 'suu', 'dan', null, 'thin', 'ti', 'ngo', 'mui', 'than', 'dau', 'tuat', 'hoi'];
+
+/* ═════════ Ảnh riêng theo tên người nhận ═════════
+   Bỏ hình vào thư mục anh/ rồi thêm một dòng bên dưới: 'tên viết thường không dấu': 'anh/tên-file'.
+   Hai người trùng tên thì thêm ngày/tháng sinh vào sau tên, ví dụ 'lan anh 3/12'.
+   Link và mã QR không đổi: trang tự tìm ảnh theo tên (và ngày sinh) có sẵn trong link. */
+const PHOTOS = {
+  // 'nhat lam 14/2': 'anh/nhat-lam.jpg',
+  // 'minh dan 14/2': 'anh/minh-dan.jpg',
+  // 'bao hien 8/2': 'anh/bao-hien.jpg',
+  // 'quang minh 15/12': 'anh/quang-minh.jpg',
+  // 'kim khanh 11/12': 'anh/kim-khanh.jpg',
+  // 'thai ha 1/2': 'anh/thai-ha.jpg',
+  // 'cam nhi 19/01': 'anh/cam-nhi.jpg',
+  // 'ngoc thanh 5/12': 'anh/ngoc-thanh.jpg',
+  // 'phuong anh 20/9': 'anh/phuong-anh.jpg',
+  
+};
+function photoFor(name, d, m) {
+  const k = plain(name).toLowerCase().replace(/\s+/g, ' ').trim();
+  return PHOTOS[`${k} ${d}/${m}`] || PHOTOS[k] || '';
+}
+
+/* Birth-month flower, drawn like an old botanical plate: ink outline over a soft wash.
+   [shape, petal colour, centre colour] for Jan … Dec (see MONTHS[].flower). */
+const FLOWERS = [
+  ['ruffle', '#e06a7a', '#a93a52'], ['five', '#8a5cc2', '#f2d36b'], ['narcissus', '#f4d35e', '#e8902c'],
+  ['daisy', '#fbf7ee', '#e8b830'], ['bell', '#fbfaf4', '#dfe8c8'], ['rose', '#e2708a', '#b8455f'],
+  ['spike', '#5a7fd6', '#efeaff'], ['spike', '#ec6f86', '#fff0d0'], ['daisy', '#a48ad8', '#f0c23a'],
+  ['ruffle', '#f2a020', '#c9620c'], ['daisy', '#f5c542', '#b97a16'], ['narcissus', '#fbf8ee', '#f2b51e'],
+];
+function sprigSVG(m) {
+  const [kind, pc, cc] = FLOWERS[m - 1];
+  const ink = 'stroke="#4a3b2e" stroke-opacity=".6" stroke-width=".7"';
+  const f = (n) => n.toFixed(1);
+  const ring = (n, draw, off = 0) => Array.from({ length: n }, (_, i) => draw(off + i * 360 / n)).join('');
+  const leaf = (x, y, a, s) => `<path d="M0 0 C${f(6 * s)} ${f(-6 * s)} ${f(18 * s)} ${f(-6 * s)} ${f(25 * s)} 0 C${f(18 * s)} ${f(6 * s)} ${f(6 * s)} ${f(6 * s)} 0 0 Z M1 0 L${f(22 * s)} 0" transform="translate(${x} ${y}) rotate(${a})" fill="#93a87c" fill-opacity=".9" ${ink}/>`;
+  const fivePetal = (r) => ring(5, (a) => `<ellipse cy="${f(-r * .5)}" rx="${f(r * .4)}" ry="${f(r * .52)}" transform="rotate(${a})"/>`);
+  const flower = (x, y, r, tilt = 0) => {
+    let g = '';
+    if (kind === 'daisy') g = `<g fill="${pc}" ${ink}>${ring(15, (a) => `<ellipse cy="${f(-r * .56)}" rx="${f(r * .15)}" ry="${f(r * .46)}" transform="rotate(${a})"/>`)}</g><circle r="${f(r * .26)}" fill="${cc}" ${ink}/>`;
+    else if (kind === 'five') g = `<g fill="${pc}" ${ink}>${fivePetal(r)}</g><circle r="${f(r * .16)}" fill="${cc}" ${ink}/>`;
+    else if (kind === 'narcissus') g = `<g fill="${pc}" ${ink}>${ring(6, (a) => `<path d="M0 0 Q${f(r * .42)} ${f(-r * .5)} 0 ${f(-r)} Q${f(-r * .42)} ${f(-r * .5)} 0 0Z" transform="rotate(${a})"/>`)}</g><circle r="${f(r * .34)}" fill="${cc}" ${ink}/><circle r="${f(r * .18)}" fill="none" ${ink}/>`;
+    else if (kind === 'ruffle') g = `<g fill="${pc}" ${ink} stroke-dasharray="1.6 .9">${ring(9, (a) => `<circle cy="${f(-r * .5)}" r="${f(r * .42)}" transform="rotate(${a})"/>`)}</g><g fill="${cc}" fill-opacity=".85" ${ink}>${ring(6, (a) => `<circle cy="${f(-r * .26)}" r="${f(r * .28)}" transform="rotate(${a})"/>`, 30)}</g>`;
+    else if (kind === 'rose') g = `<circle r="${f(r * .86)}" fill="${pc}" ${ink}/><path d="M${f(-r * .55)} 0 A${f(r * .55)} ${f(r * .55)} 0 1 1 0 ${f(r * .55)} A${f(r * .36)} ${f(r * .36)} 0 1 1 ${f(r * .22)} ${f(-r * .12)} A${f(r * .18)} ${f(r * .18)} 0 1 0 ${f(-r * .1)} ${f(r * .1)}" fill="none" stroke="${cc}" stroke-width="1.3" stroke-linecap="round"/>`;
+    else if (kind === 'bell') {
+      // lily of the valley: an arching stalk with little bells hanging straight down from it
+      const P1 = [r * 1.3, -r * .9], P2 = [r * 2.7, r * .5];
+      g = `<path d="M0 0 Q${f(P1[0])} ${f(P1[1])} ${f(P2[0])} ${f(P2[1])}" fill="none" stroke="#6d7f55" stroke-width="1"/>`;
+      for (let i = 0; i < 4; i++) {
+        const t = .22 + i * .24, u = 1 - t, s = r * (.62 - i * .07);
+        const bx = 2 * u * t * P1[0] + t * t * P2[0], by = 2 * u * t * P1[1] + t * t * P2[1], y0 = by + s * .7, w = s * .55;
+        g += `<g transform="rotate(${-tilt} ${f(bx)} ${f(by)})"><path d="M${f(bx)} ${f(by)} q${f(s * .2)} ${f(s * .35)} 0 ${f(s * .7)}" fill="none" stroke="#6d7f55" stroke-width=".8"/>`
+          + `<path d="M${f(bx - w)} ${f(y0 + s * 1.05)} C${f(bx - w * 1.1)} ${f(y0 + s * .05)} ${f(bx + w * 1.1)} ${f(y0 + s * .05)} ${f(bx + w)} ${f(y0 + s * 1.05)} q${f(-w / 3)} ${f(-s * .22)} ${f(-w * 2 / 3)} 0 q${f(-w / 3)} ${f(-s * .22)} ${f(-w * 2 / 3)} 0 q${f(-w / 3)} ${f(-s * .22)} ${f(-w * 2 / 3)} 0Z" fill="${pc}" ${ink}/></g>`;
+      }
+    } else {
+      // spike: florets stacked up a stalk, smaller towards the top, buds at the tip
+      r *= .72;
+      g = `<path d="M0 ${f(r * .6)} L0 ${f(-r * 4.4)}" stroke="#6d7f55" stroke-width="1.1"/>`;
+      for (let i = 0; i < 5; i++) {
+        const s = r * (1 - i * .14), sx = (i % 2 ? 1 : -1) * r * .22;
+        g += `<g transform="translate(${f(sx)} ${f(-i * r * .95)})"><g fill="${pc}" ${ink}>${fivePetal(s * .9)}</g><circle r="${f(s * .14)}" fill="${cc}" ${ink}/></g>`;
+      }
+      g += `<ellipse cx="0" cy="${f(-r * 4.9)}" rx="${f(r * .18)}" ry="${f(r * .4)}" fill="${pc}" ${ink}/>`;
+    }
+    return `<g transform="translate(${x} ${y}) rotate(${tilt})">${g}</g>`;
+  };
+  const stem = 'fill="none" stroke="#6d7f55" stroke-width="1.5" stroke-linecap="round"';
+  const tall = kind === 'spike';
+  return `<path d="M66 216 C72 172 52 134 62 96 S74 46 68 ${tall ? 70 : 28}" ${stem}/>`
+    + `<path d="M62 124 C80 112 92 98 98 ${tall ? 92 : 74}" ${stem} stroke-width="1.2"/>`
+    + `<path d="M61 152 C46 142 36 128 32 ${tall ? 124 : 108}" ${stem} stroke-width="1.2"/>`
+    + leaf(64, 186, -150, 1.15) + leaf(66, 168, -28, 1.05) + leaf(61, 136, -162, .9) + leaf(64, 82, -24, .78) + leaf(60, 108, -150, .7)
+    + flower(98, tall ? 92 : 74, kind === 'bell' ? 13 : 12, kind === 'bell' ? -10 : 12)
+    + flower(32, tall ? 124 : 108, kind === 'bell' ? 11 : 10, kind === 'bell' ? -105 : -14)
+    + flower(68, tall ? 70 : 28, kind === 'bell' ? 15 : 16, kind === 'bell' ? -35 : 0);
+}
+
+/* A small celestial chart of the sign: graticule, ticks, faint background stars and the constellation. */
+function skyChartSVG(sign, seed) {
+  const c = 80, R = 72;
+  let s = seed % 233280;
+  const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  let bg = '';
+  for (let i = 0; i < 38; i++) {
+    const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * R * .94;
+    bg += `<circle class="bgs" cx="${(c + Math.cos(a) * r).toFixed(1)}" cy="${(c + Math.sin(a) * r).toFixed(1)}" r="${(.35 + rnd() * .65).toFixed(2)}"/>`;
+  }
+  let ticks = '';
+  for (let i = 0; i < 72; i++) {
+    const a = i * Math.PI / 36, r1 = R, r2 = R + (i % 6 ? 2.5 : 5);
+    ticks += `M${(c + Math.cos(a) * r1).toFixed(1)} ${(c + Math.sin(a) * r1).toFixed(1)}L${(c + Math.cos(a) * r2).toFixed(1)} ${(c + Math.sin(a) * r2).toFixed(1)}`;
+  }
+  const pts = sign.p.map(([x, y]) => [36 + x * .88, 36 + y * .88]);
+  return `<g class="grat"><circle cx="${c}" cy="${c}" r="${R}"/><circle cx="${c}" cy="${c}" r="${R * .5}"/>`
+    + `<ellipse cx="${c}" cy="${c}" rx="${R * .5}" ry="${R}"/><ellipse cx="${c}" cy="${c}" rx="${R}" ry="${R * .36}"/>`
+    + `<path d="M${c - R} ${c}H${c + R}M${c} ${c - R}V${c + R}${ticks}"/></g>`
+    + `<circle class="grat dots" cx="${c}" cy="${c}" r="${R + 9}"/>${bg}`
+    + sign.e.map(([a, b]) => `<line class="cl" x1="${pts[a][0].toFixed(1)}" y1="${pts[a][1].toFixed(1)}" x2="${pts[b][0].toFixed(1)}" y2="${pts[b][1].toFixed(1)}"/>`).join('')
+    + pts.map((p, i) => (i === 0 ? `<circle class="glint" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="6"/>` : '')
+      + `<circle class="cs${i % 2 ? ' tw' : ''}" style="--d:${(i * .45).toFixed(2)}s" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i === 0 ? 2.6 : 1.7}"/>`).join('')
+    + `<text x="${c}" y="${c - R - 14}" text-anchor="middle">N</text>`;
+}
+
+let photoSrc = '';
+function renderKeepsake(name, d, m, sign, si, ageNum, meta) {
+  const mon = MONTHS[m - 1];
+  $('#sprig').innerHTML = sprigSVG(m);
+  $('#sprigCap').innerHTML = `Hoa ${esc(mon.vi.toLowerCase())}<br><i>${esc(mon.flower)}</i>`;
+  $('#skyChart').innerHTML = skyChartSVG(sign, si * 97 + d * 13 + m);
+  $('#chartCap').textContent = `Chòm ${sign.vi} · ${sign.la}`;
+  $('#handNote').textContent = `Vòng thứ ${ageNum} quanh Mặt Trời`;
+  $('#noteSub').textContent = meta;
+  // The recipient's own photo, looked up by name (and birthday) — nothing extra travels in the link.
+  const row = $('#letterRow'), fig = $('#polaroid'), img = $('#polaroidImg'), src = photoFor(name, d, m);
+  img.alt = `Ảnh của ${name}`;
+  $('#polaroidCap').textContent = name;
+  if (src === photoSrc) return;
+  photoSrc = src;
+  if (!src) { fig.hidden = true; row.classList.remove('has-photo'); img.removeAttribute('src'); return; }
+  img.onload = () => { fig.hidden = false; row.classList.add('has-photo'); };
+  img.onerror = () => { fig.hidden = true; row.classList.remove('has-photo'); };
+  img.src = src;
+}
+let letterTimer = 0;
+// In the editor the letter stays open so the wish can be read while typing. For the recipient (and the
+// "Xem như người nhận" preview, or "Phát lại hiệu ứng") it stays sealed until they tap the seal or the envelope.
+function playLetter(force) {
+  const sc = $('#letterScene');
+  clearTimeout(letterTimer);
+  if (viewMode === 'edit' && !force) { sc.classList.add('open'); return; }
+  sc.classList.remove('open');
+}
+function openLetter() {
+  clearTimeout(letterTimer);
+  const sc = $('#letterScene');
+  if (sc.classList.contains('open')) return;
+  sc.classList.add('open');
+  burst();
+}
+// A ring of little stars that bursts out of the envelope as it opens.
+function burst() {
+  if (reduce) return;
+  const sc = $('#letterScene');
+  for (let i = 0; i < 18; i++) {
+    const s = document.createElement('span');
+    s.className = 'spark' + (i % 3 ? '' : ' gold');
+    const a = Math.random() * Math.PI * 2, d = 70 + Math.random() * 140;
+    s.style.setProperty('--dx', `${(Math.cos(a) * d).toFixed(0)}px`);
+    s.style.setProperty('--dy', `${(Math.sin(a) * d * .7 - 30).toFixed(0)}px`);
+    s.style.animationDelay = `${(.8 + Math.random() * .35).toFixed(2)}s`;
+    s.style.scale = (.6 + Math.random() * .8).toFixed(2);
+    sc.append(s);
+    setTimeout(() => s.remove(), 2000);
+  }
+}
+
+/* One painted scene per birth month (mua/thang-01.webp … thang-12.webp), grouped by season:
+   Xuân 1–3, Hạ 4–6, Thu 7–9, Đông 10–12. Falls back to mua/<season>.webp, then to the drawn sky and tree.
+   pos  = which part of the picture stays in view
+   veil = extra wash over a light picture so the dark text stays clear (0 … .4)
+   dark = for dark pictures (night, deep forest): light text on a dark wash; a/b = wash colours, acc = accent */
+const BG_MONTHS = [
+  { pos: 'center 55%', veil: .14 },                                                  // 1  làng hoa anh đào bên suối
+  { pos: '35% 55%', veil: .16 },                                                     // 2  đường hoa ven hồ lúc hoàng hôn
+  { pos: 'center 55%', veil: .12 },                                                  // 3  hàng anh đào trong phố
+  { pos: 'center 50%', dark: { a: '#0f2422', b: '#132220', acc: '#f4abc9' } },       // 4  hồ tử đằng lung linh
+  { pos: 'center 40%', veil: .14 },                                                  // 5  tán lá xanh, trời xanh
+  { pos: 'center 45%', dark: { a: '#0c2116', b: '#10231a', acc: '#ead27e' } },       // 6  rừng xanh nắng xuyên lá
+  { pos: 'center 40%', veil: .04 },                                                  // 7  trời thu màu nước
+  { pos: 'center 50%', veil: .22 },                                                  // 8  cầu gỗ lá phong
+  { pos: 'center 55%', veil: .2 },                                                   // 9  đường lá thu lúc hoàng hôn
+  { pos: 'center 45%', veil: .14 },                                                  // 10 hồ tuyết ráng hồng
+  { pos: 'center 45%', veil: .18 },                                                  // 11 hồ băng dưới trăng non
+  { pos: 'center 40%', dark: { a: '#0b1530', b: '#0f1a33', acc: '#a9d6f6' } },       // 12 rừng tuyết cực quang
+];
+let bgKey = '';
+function setBackground(m, sk) {
+  const key = `${m}|${sk}`;
+  if (key === bgKey) return;
+  bgKey = key;
+  const el = $('#bgImg'), app = $('#app'), cfg = BG_MONTHS[m - 1] || {};
+  const tone = (on, c) => {
+    app.dataset.tone = on && c.dark ? 'dark' : 'light';
+    app.style.setProperty('--veil', on && !c.dark ? c.veil ?? .12 : 0);
+    ['--sky-a', '--sky-b', '--season'].forEach((p) => app.style.removeProperty(p));
+    if (on && c.dark) { app.style.setProperty('--sky-a', c.dark.a); app.style.setProperty('--sky-b', c.dark.b); app.style.setProperty('--season', c.dark.acc); }
+  };
+  const show = (src, c) => {
+    const swap = () => {
+      if (bgKey !== key) return;
+      el.style.backgroundImage = `url("${src}")`; el.style.backgroundPosition = c.pos || 'center 35%';
+      el.style.opacity = '1'; document.body.classList.add('has-bg'); tone(true, c);
+    };
+    if (el.style.backgroundImage) { el.style.opacity = '0'; setTimeout(swap, 450); } else swap();
+  };
+  const tryLoad = (srcs) => {
+    if (!srcs.length) { el.style.opacity = '0'; el.style.backgroundImage = ''; document.body.classList.remove('has-bg'); tone(false, {}); return; }
+    const [src, c] = srcs[0], img = new Image();
+    img.onload = () => { if (bgKey === key) show(src, c); };
+    img.onerror = () => { if (bgKey === key) tryLoad(srcs.slice(1)); };
+    img.src = src;
+  };
+  tryLoad([[`mua/thang-${String(m).padStart(2, '0')}.webp`, cfg], [`mua/${sk}.webp`, {}]]);
+}
+
+/* ═════════ Editor and recipient views ═════════ */
+// One file, two views. Opened normally it is the editor. Opened with #t=... (the link inside the QR code)
+// it shows only the card, rebuilt from the text packed into that link. Nothing is uploaded or stored online.
+// Address the QR code opens when the editor runs from a file on this computer:
+const DEFAULT_SITE = 'https://s1mple8254.github.io/mylove/';
+const onWeb = /^https?:$/.test(location.protocol) && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+let viewMode = 'edit';                      // edit | preview | card | none
+let currentPhoto = '', editingId = '', selectedId = '';
+const LS_SEL = 'thiep-sao-troi:selected', LS_EDIT = 'thiep-sao-troi:editing';
+const LS_SITE = 'thiep-sao-troi:site', LS_CARDS = 'thiep-sao-troi:cards';
+let siteUrl = '';
+const lsGet = (k) => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
+const lsSet = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch {} };
+const cardOf = (id) => (id && Object.prototype.hasOwnProperty.call(STATE.cards, id)) ? STATE.cards[id] : null;
+const say = (msg) => { $('#saveStatus').textContent = msg; };
+
+function normSite(u) {
+  u = (u || '').trim();
+  if (!/^https:\/\/[^\s/]+/.test(u)) return '';
+  u = u.split('#')[0];
+  return u.endsWith('/') || /\.html?$/.test(u) ? u : u + '/';
+}
+// The page a QR code opens: this website itself, or (from a file on this computer) the address in the editor.
+function siteBase() {
+  if (onWeb) return location.origin + location.pathname;
+  return siteUrl || DEFAULT_SITE;
+}
+
+/* Pack a card into the link: JSON → deflate (when the browser can) → base64url. */
+const toB64u = (bytes) => {
+  let s = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+};
+const fromB64u = (s) => {
+  s = s.replace(/-/g, '+').replace(/_/g, '/');
+  while (s.length % 4) s += '=';
+  return Uint8Array.from(atob(s), (ch) => ch.charCodeAt(0));
+};
+async function pipeBytes(bytes, stream) {
+  return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+}
+async function packCard(c) {
+  const raw = new TextEncoder().encode(JSON.stringify([1, c.name, c.day, c.month, c.year, c.from, c.wish]));
+  if (typeof CompressionStream === 'function') {
+    try {
+      const z = await pipeBytes(raw, new CompressionStream('deflate-raw'));
+      if (z.length < raw.length) return 'z' + toB64u(z);
+    } catch {}
+  }
+  return 'j' + toB64u(raw);
+}
+async function unpackCard(code) {
+  const bytes = fromB64u(code.slice(1));
+  const raw = code[0] === 'z' ? await pipeBytes(bytes, new DecompressionStream('deflate-raw')) : bytes;
+  const a = JSON.parse(new TextDecoder().decode(raw));
+  if (!Array.isArray(a) || a[0] !== 1) return null;
+  return cleanCard({ name: a[1], day: a[2], month: a[3], year: a[4], from: a[5], wish: a[6] });
+}
+async function cardLink(c) { return siteBase() + '#t=' + await packCard(c); }
+const linkCode = () => (location.hash.startsWith('#t=') ? location.hash.slice(3) : '');
+
+function cleanCard(c) {
+  if (!c || typeof c !== 'object') return null;
+  const out = {
+    name: String(c.name || '').slice(0, 40), day: +c.day, month: +c.month, year: +c.year,
+    from: String(c.from || '').slice(0, 40), wish: String(c.wish || '').slice(0, 600), updated: +c.updated || 0,
+  };
+  return validate(out) ? null : out;
+}
+// The list of cards made on this computer is only a convenience: each link already carries its card.
+function persistLocal() {
+  try { localStorage.setItem(LS_CARDS, JSON.stringify(STATE.cards)); }
+  catch { say('Trình duyệt này không lưu được danh sách, nhưng link và mã QR vẫn dùng bình thường.'); }
+}
+function makeId(name) {
+  const slug = plain(name || 'thiep').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24) || 'thiep';
+  let id;
+  do { id = `sn-${slug}-${Math.random().toString(36).slice(2, 6)}`; } while (cardOf(id));
+  return id;
+}
+function fillForm(c) {
+  form.name.value = c.name || ''; form.day.value = c.day ? String(c.day) : ''; form.month.value = c.month ? String(c.month) : '';
+  form.year.value = c.year ? String(c.year) : ''; form.from.value = c.from || ''; form.wish.value = c.wish || '';
+}
+function restoreDraft() { fillForm(loadDraft() || DEFAULTS); currentPhoto = ''; }
+function updateSaveLabel() {
+  $('#saveBtn').textContent = editingId && cardOf(editingId) ? 'Cập nhật link & QR' : 'Tạo link & QR';
+}
+
+let openToken = 0;
+function applyMode() {
+  const code = linkCode();
+  const app = $('#app'), back = $('#backBtn');
+  if (code) {
+    // Recipient: show only the card packed into the link.
+    const my = ++openToken;
+    viewMode = 'none'; app.classList.add('solo'); back.hidden = true;
+    $('#card').hidden = true; $('#notice').hidden = false; $('#noticeText').textContent = 'Đang mở thiệp…';
+    unpackCard(code).catch(() => null).then((card) => {
+      if (my !== openToken) return;
+      if (!card) { $('#noticeText').textContent = 'Link thiệp này bị thiếu hoặc hỏng. Hãy quét lại mã QR hoặc xin lại đường link.'; return; }
+      viewMode = 'card';
+      fillForm(card); currentPhoto = '';
+      $('#card').hidden = false; $('#notice').hidden = true;
+      document.title = card.name ? `Sinh nhật ${card.name}` : 'Thiệp Sao Trời';
+      last.sign = -1; render({ animate: true });
+      drawSmallQR(location.href, card);
+    });
+    return;
+  }
+  openToken++;
+  $('#footQr').hidden = true;
+  document.title = 'Thiệp Sao Trời';
+  if (viewMode === 'card' || viewMode === 'none') restoreDraft();
+  viewMode = 'edit';
+  app.classList.remove('solo'); back.hidden = true;
+  $('#card').hidden = false; $('#notice').hidden = true;
+  render({ animate: true });
+  renderSaved();
+  requestAnimationFrame(buildRuneFrame);
+}
+function enterPreview() {
+  viewMode = 'preview';
+  $('#app').classList.add('solo');
+  const back = $('#backBtn'); back.hidden = false; back.textContent = '← Quay lại chỉnh sửa';
+  last.sign = -1; render({ animate: true });
+  document.documentElement.requestFullscreen?.().catch(() => {});
+  back.focus();
+}
+function exitSolo() {
+  if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+  if (viewMode === 'card') { location.hash = ''; return; }
+  viewMode = 'edit';
+  $('#app').classList.remove('solo'); $('#backBtn').hidden = true;
+  requestAnimationFrame(buildRuneFrame);
+  $('#viewBtn').focus();
+}
+
+function saveCard() {
+  const v = readForm(), err = validate(v);
+  if (err) { say(err); form.day.focus(); return; }
+  const wasEditing = !!cardOf(editingId);
+  const id = wasEditing ? editingId : makeId(v.name);
+  STATE.cards[id] = { name: v.name, day: v.day, month: v.month, year: v.year, from: v.from, wish: v.wish, updated: Date.now() };
+  selectedId = id; editingId = id; lsSet(LS_SEL, id); lsSet(LS_EDIT, id);
+  say(wasEditing
+    ? 'Đã cập nhật. Nội dung nằm ngay trong link nên link và mã QR đã đổi theo, nhớ gửi mã mới.'
+    : 'Đã tạo link và mã QR. Quét thử hoặc bấm “Mở trang thiệp” để xem.');
+  persistLocal();
+  updateSaveLabel(); renderSaved();
+}
+function deleteCard(id) {
+  delete STATE.cards[id]; persistLocal();
+  if (selectedId === id) { selectedId = ''; lsSet(LS_SEL, ''); }
+  if (editingId === id) { editingId = ''; lsSet(LS_EDIT, ''); updateSaveLabel(); }
+  renderSaved();
+  say('Đã xóa khỏi danh sách trên máy này. Link đã gửi đi vẫn mở được, vì nội dung nằm trong link.');
+}
+function editCard(id) {
+  const c = cardOf(id); if (!c) return;
+  fillForm(c); currentPhoto = '';
+  editingId = id; selectedId = id; lsSet(LS_EDIT, id); lsSet(LS_SEL, id);
+  updateSaveLabel(); say(`Đang sửa thiệp của ${c.name || 'người nhận'}. Bấm “Cập nhật link & QR” khi xong.`);
+  render({ animate: true }); renderSaved();
+  form.name.focus();
+}
+function newCard() {
+  editingId = ''; selectedId = ''; lsSet(LS_EDIT, ''); lsSet(LS_SEL, '');
+  fillForm({}); currentPhoto = '';
+  updateSaveLabel(); say('');
+  render(); renderSaved();
+  form.name.focus();
+}
+
+function renderSaved() {
+  const list = $('#savedList');
+  list.innerHTML = '';
+  const ids = Object.keys(STATE.cards).sort((a, b) => (STATE.cards[b].updated || 0) - (STATE.cards[a].updated || 0));
+  $('#savedEmpty').textContent = '';
+  const mk = (label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn link'; b.textContent = label; b.addEventListener('click', fn); return b; };
+  for (const id of ids) {
+    const c = STATE.cards[id];
+    const li = document.createElement('li');
+    li.classList.toggle('on', id === selectedId);
+    const who = document.createElement('span'); who.className = 'who'; who.textContent = c.name || 'Không tên';
+    const when = document.createElement('span'); when.className = 'when2';
+    when.textContent = `${String(c.day).padStart(2, '0')}/${String(c.month).padStart(2, '0')}/${c.year}${id === editingId ? ' · đang sửa' : ''}`;
+    const acts = document.createElement('div'); acts.className = 'acts';
+    const del = mk('Xóa', () => {
+      if (del.dataset.arm) { deleteCard(id); return; }
+      del.dataset.arm = '1'; del.textContent = 'Bấm lần nữa để xóa';
+      setTimeout(() => { delete del.dataset.arm; del.textContent = 'Xóa'; }, 4000);
+    });
+    acts.append(mk('Mã QR', () => { selectedId = id; lsSet(LS_SEL, id); renderSaved(); }), mk('Sửa', () => editCard(id)), del);
+    li.append(who, acts, when);
+    list.append(li);
+  }
+  updateQRBox();
+}
+
+/* ═════════ QR code, styled by the birth date ═════════ */
+const QR_THEME = {
+  xuan: { frameA: '#f2bfcb', frameB: '#fff3ec', ink: '#3a1825', dim: '#7a4a5c', line: 'rgba(58,24,37,.28)', dot: '#3a1825', eye: '#a8264f', panel: '#fffdfb' },
+  ha:   { frameA: '#a3d3e3', frameB: '#f4faee', ink: '#0f2636', dim: '#47616f', line: 'rgba(15,38,54,.25)', dot: '#0f2636', eye: '#b52d16', panel: '#fffdfb' },
+  thu:  { frameA: '#e8a76d', frameB: '#fdebd2', ink: '#301707', dim: '#6e4223', line: 'rgba(48,23,7,.28)', dot: '#301707', eye: '#8a3510', panel: '#fffdfb' },
+  dong: { frameA: '#1d2b4a', frameB: '#3a5180', ink: '#f5f8fd', dim: '#c9d5ea', line: 'rgba(245,248,253,.3)', dot: '#1a2747', eye: '#3d5f95', panel: '#fffdfb' },
+};
+function cardInfo(c) {
+  const sign = SIGNS[signIndex(c.month, c.day)], sk = seasonKey(c.month);
+  const cc = canChi(solarToLunar(c.day, c.month, c.year).year);
+  return { sign, sk, season: SEASONS[sk], cc, mon: MONTHS[c.month - 1] };
+}
+// The link carries the whole card, so long wishes make bigger codes. Use the strongest error correction
+// that keeps the code at a scannable size (the zodiac emblem in the middle relies on it).
+function qrMatrix(text) {
+  if (typeof window.qrcode !== 'function') return null;
+  for (const ecl of ['H', 'Q', 'M', 'L']) {
+    try {
+      const q = window.qrcode(0, ecl); q.addData(text); q.make();
+      if (q.getModuleCount() <= 89 || ecl === 'L') return { n: q.getModuleCount(), dark: (r, c) => q.isDark(r, c) };
+    } catch {}
+  }
+  return null;
+}
+function rrect(ctx, x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+const spacing = (ctx, v) => { if ('letterSpacing' in ctx) ctx.letterSpacing = v; };
+function fontsFor(info) {
+  if (!document.fonts) return Promise.resolve();
+  return Promise.allSettled([
+    document.fonts.load('italic 500 64px "Cormorant Garamond"'),
+    document.fonts.load('500 20px "Be Vietnam Pro"'),
+    document.fonts.load('40px "Noto Sans Symbols"', info.sign.g),
+    document.fonts.load('16px "Noto Sans Runic"', 'ᚠᚢᚦ'),
+    document.fonts.load('700 34px "Noto Serif TC"', info.cc.chi.han),
+  ]);
+}
+// Dots for data, rounded eyes in the season accent, a zodiac emblem with the birthstone in the centre.
+function drawQRCode(ctx, m, x, y, size, th, info) {
+  const n = m.n, cell = size / n, mid = n / 2, rEmb = n * .12;
+  const inEye = (r, c) => (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7);
+  ctx.fillStyle = th.dot;
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+    if (!m.dark(r, c) || inEye(r, c)) continue;
+    if (Math.hypot(c + .5 - mid, r + .5 - mid) < rEmb + .9) continue;
+    // Soft rounded squares: small round dots look nice but many phone scanners fail to read them.
+    const s = cell * .9, o = (cell - s) / 2;
+    rrect(ctx, x + c * cell + o, y + r * cell + o, s, s, s * .32); ctx.fill();
+  }
+  for (const [r0, c0] of [[0, 0], [0, n - 7], [n - 7, 0]]) {
+    const ex = x + c0 * cell, ey = y + r0 * cell;
+    ctx.fillStyle = th.eye; rrect(ctx, ex, ey, 7 * cell, 7 * cell, 2.2 * cell); ctx.fill();
+    ctx.fillStyle = th.panel; rrect(ctx, ex + cell, ey + cell, 5 * cell, 5 * cell, 1.5 * cell); ctx.fill();
+    ctx.fillStyle = th.dot; rrect(ctx, ex + 2 * cell, ey + 2 * cell, 3 * cell, 3 * cell, cell); ctx.fill();
+  }
+  const cx = x + size / 2, cy = y + size / 2, R = rEmb * cell;
+  ctx.fillStyle = th.eye; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.2832); ctx.fill();
+  ctx.strokeStyle = th.panel; ctx.lineWidth = Math.max(1.5, cell * .35);
+  ctx.beginPath(); ctx.arc(cx, cy, R - cell * .75, 0, 6.2832); ctx.stroke();
+  ctx.fillStyle = '#fffaf2'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = `${Math.round(R * 1.05)}px "Noto Sans Symbols", "Segoe UI Symbol", sans-serif`;
+  ctx.fillText(info.sign.g + '︎', cx, cy + R * .04);
+  ctx.save(); ctx.translate(cx, cy + R); ctx.rotate(Math.PI / 4);
+  const s = cell * 1.5;
+  ctx.fillStyle = info.mon.color; ctx.strokeStyle = th.panel; ctx.lineWidth = cell * .4;
+  ctx.fillRect(-s / 2, -s / 2, s, s); ctx.strokeRect(-s / 2, -s / 2, s, s);
+  ctx.restore();
+  ctx.textBaseline = 'alphabetic';
+}
+async function drawQRCard(cv, url, c) {
+  const info = cardInfo(c), th = QR_THEME[info.sk], m = qrMatrix(url);
+  await fontsFor(info);
+  const W = 720, H = 1000, ctx = cv.getContext('2d');
+  cv.width = W; cv.height = H;
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, th.frameB); g.addColorStop(1, th.frameA);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = th.line; ctx.lineWidth = 1.5; rrect(ctx, 22, 22, W - 44, H - 44, 30); ctx.stroke();
+  ctx.lineWidth = 1; rrect(ctx, 31, 31, W - 62, H - 62, 22); ctx.stroke();
+  ctx.textAlign = 'center';
+  spacing(ctx, '5px'); ctx.fillStyle = th.dim; ctx.font = '500 17px "Be Vietnam Pro", system-ui, sans-serif';
+  ctx.fillText(`THIỆP SINH NHẬT · ${info.season.vi.toUpperCase()}`, W / 2, 96);
+  spacing(ctx, '0px'); ctx.fillStyle = th.ink;
+  const nm = c.name || 'Người thương';
+  let fs = 68;
+  do { ctx.font = `italic 500 ${fs}px "Cormorant Garamond", Georgia, serif`; fs -= 2; } while (ctx.measureText(nm).width > W - 140 && fs > 28);
+  ctx.fillText(nm, W / 2, 172);
+  spacing(ctx, '6px'); ctx.font = '500 19px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillStyle = th.dim;
+  ctx.fillText(`${String(c.day).padStart(2, '0')} · ${String(c.month).padStart(2, '0')} · ${c.year}`, W / 2, 214);
+  spacing(ctx, '0px');
+  const size = 456, px = (W - size) / 2, py = 272;
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.14)'; ctx.shadowBlur = 26; ctx.shadowOffsetY = 6;
+  ctx.fillStyle = th.panel; rrect(ctx, px - 30, py - 30, size + 60, size + 60, 30); ctx.fill(); ctx.restore();
+  if (m) drawQRCode(ctx, m, px, py, size, th, info);
+  else { ctx.fillStyle = th.dot; ctx.font = '18px "Be Vietnam Pro", sans-serif'; ctx.fillText('Chưa tải được bộ tạo mã QR', W / 2, py + size / 2); }
+  const y1 = py + size + 90;
+  ctx.fillStyle = th.ink; ctx.font = '500 21px "Be Vietnam Pro", system-ui, sans-serif';
+  ctx.fillText(`${info.sign.vi}  ·  ${info.cc.can} ${info.cc.chi.vi}  ·  ${info.mon.gem}`, W / 2, y1);
+  const y2 = y1 + 62;
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = th.ink; ctx.font = '34px "Noto Sans Symbols", "Segoe UI Symbol", sans-serif';
+  ctx.fillText(info.sign.g + '︎', W / 2 - 78, y2);
+  ctx.save(); ctx.translate(W / 2, y2); ctx.rotate(-.07);
+  ctx.fillStyle = '#b3392c'; rrect(ctx, -28, -28, 56, 56, 6); ctx.fill();
+  ctx.strokeStyle = 'rgba(246,232,216,.8)'; ctx.lineWidth = 1.5; rrect(ctx, -23, -23, 46, 46, 4); ctx.stroke();
+  ctx.fillStyle = '#f6e8d8'; ctx.font = '700 32px "Noto Serif TC", "PMingLiU", serif'; ctx.fillText(info.cc.chi.han, 0, 2);
+  ctx.restore();
+  ctx.save(); ctx.translate(W / 2 + 78, y2); ctx.rotate(Math.PI / 4);
+  ctx.fillStyle = info.mon.color; ctx.strokeStyle = th.ink; ctx.lineWidth = 1.2;
+  ctx.fillRect(-11, -11, 22, 22); ctx.strokeRect(-11, -11, 22, 22); ctx.restore();
+  ctx.textBaseline = 'alphabetic';
+  spacing(ctx, '6px'); ctx.fillStyle = th.dim; ctx.font = '17px "Noto Sans Runic", "Segoe UI Historic", sans-serif';
+  ctx.fillText(toRunes(nm), W / 2, H - 60);
+  spacing(ctx, '0px');
+}
+async function drawSmallQR(url, c) {
+  const m = qrMatrix(url);
+  if (!m) { $('#footQr').hidden = true; return; }
+  const info = cardInfo(c), th = QR_THEME[info.sk], cv = $('#qrSmall'), ctx = cv.getContext('2d');
+  await fontsFor(info);
+  ctx.clearRect(0, 0, 320, 320);
+  ctx.fillStyle = th.panel; rrect(ctx, 0, 0, 320, 320, 28); ctx.fill();
+  drawQRCode(ctx, m, 24, 24, 272, th, info);
+  smallQR = { m, th, info };
+  $('#footQr').hidden = false;
+}
+let smallQR = null;
+// Tap a QR (the one in the editor, or the small one at the card's foot) to see it large.
+function zoomQR(src) {
+  const dlg = $('#qrZoom');
+  $('#qrZoomImg').src = src;
+  if (!dlg.open) dlg.showModal();
+}
+function zoomSmallQR() {
+  if (!smallQR) return;
+  const S = 760, big = document.createElement('canvas'), ctx = big.getContext('2d');
+  big.width = big.height = S;
+  ctx.fillStyle = smallQR.th.panel; rrect(ctx, 0, 0, S, S, 56); ctx.fill();
+  drawQRCode(ctx, smallQR.m, 52, 52, S - 104, smallQR.th, smallQR.info);
+  zoomQR(big.toDataURL('image/png'));
+}
+let qrTimer = 0, qrRun = 0;
+function scheduleQR() { clearTimeout(qrTimer); qrTimer = setTimeout(updateQRBox, 350); }
+async function updateQRBox() {
+  const my = ++qrRun, box = $('#qrBox');
+  const saved = cardOf(selectedId);
+  let c = saved;
+  if (!c) { const v = readForm(); if (validate(v)) { box.hidden = true; return; } c = v; }
+  const url = await cardLink(c);
+  if (my !== qrRun) return;
+  box.hidden = false;
+  $('#qrLink').textContent = url;
+  $('#openCard').href = url;
+  await drawQRCard($('#qrCanvas'), url, c);
+}
+
+function setupAdmin() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(LS_CARDS) || '{}');
+    for (const [k, c] of Object.entries(saved)) { const ok = cleanCard(c); if (ok) STATE.cards[k] = ok; }
+  } catch {}
+  // The web address field only matters when the editor runs from a file on this computer.
+  siteUrl = normSite(lsGet(LS_SITE));
+  const siteInput = $('#siteUrl');
+  siteInput.closest('.field').hidden = onWeb;
+  siteInput.value = siteUrl || DEFAULT_SITE;
+  siteInput.addEventListener('change', () => {
+    const v = siteInput.value.trim();
+    const n = normSite(v);
+    $('#siteHint').textContent = v && !n ? 'Địa chỉ cần bắt đầu bằng https://, ví dụ https://ten-ban.github.io/thiep/'
+      : '';
+    siteInput.setAttribute('aria-invalid', v && !n ? 'true' : 'false');
+    if (v && !n) return;
+    siteUrl = n; siteInput.value = n || DEFAULT_SITE; lsSet(LS_SITE, n);
+    updateQRBox();
+  });
+  editingId = cardOf(lsGet(LS_EDIT)) ? lsGet(LS_EDIT) : '';
+  selectedId = cardOf(lsGet(LS_SEL)) ? lsGet(LS_SEL) : '';
+  $('#saveBtn').addEventListener('click', saveCard);
+  $('#newBtn').addEventListener('click', newCard);
+  $('#copyLink').addEventListener('click', () => {
+    const text = $('#qrLink').textContent;
+    const pick = () => { const r = document.createRange(); r.selectNodeContents($('#qrLink')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); say('Đã chọn sẵn link, bấm Ctrl+C để sao chép.'); };
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(() => say('Đã sao chép link thiệp.'), pick);
+    else pick();
+  });
+  $('#saveQR').addEventListener('click', () => {
+    const name = `qr-${selectedId || 'thiep'}.png`;
+    $('#qrCanvas').toBlob((blob) => {
+      if (!blob) return;
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      say('Đã tải mã QR.');
+    }, 'image/png');
+  });
+  $('#qrZoomBtn').addEventListener('click', () => zoomQR($('#qrCanvas').toDataURL('image/png')));
+  $('#footQr').addEventListener('click', zoomSmallQR);
+  $('#qrZoom').addEventListener('click', () => $('#qrZoom').close());
+  $('#wax').addEventListener('click', openLetter);
+  $('#envelope').addEventListener('click', () => { if (!$('#letterScene').classList.contains('open')) openLetter(); });
+  window.addEventListener('hashchange', applyMode);
+  updateSaveLabel();
+  applyMode();
+}
+
+/* ═════════ Wire up ═════════ */
+function init() {
+  const draft = loadDraft() || DEFAULTS;
+  Object.keys(form).forEach((k) => { form[k].value = draft[k] ?? DEFAULTS[k]; });
+  currentPhoto = '';
+  buildWheel();
+  render({ animate: true });
+  buildRuneFrame();
+  new ResizeObserver(() => buildRuneFrame()).observe(frame);
+  new ResizeObserver(() => { sizeSky(); sizeTree(); }).observe(stage);
+  sizeSky();
+  sizeTree();
+  if (!reduce) sky.raf = requestAnimationFrame(loop);
+
+  let t;
+  Object.values(form).forEach((f) => f.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => render(), f === form.name || f === form.wish || f === form.from ? 0 : 120); }));
+  form.month.addEventListener('change', () => render());
+  $('#form').addEventListener('submit', (e) => e.preventDefault());
+
+  $('#suggest').addEventListener('click', () => {
+    wishIdx = (wishIdx + 1) % WISHES.length;
+    const n = form.name.value.trim() || 'bạn';
+    form.wish.value = WISHES[wishIdx].replaceAll('{name}', n);
+    render();
+  });
+  $('#replayBtn').addEventListener('click', () => { last.sign = -1; render({ animate: true }); playLetter(true); });
+
+  $('#viewBtn').addEventListener('click', enterPreview);
+  $('#backBtn').addEventListener('click', exitSolo);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && viewMode === 'preview' && !$('#qrZoom').open) exitSolo(); });
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && viewMode === 'preview') exitSolo(); });
+  setupAdmin();
+  document.addEventListener('visibilitychange', () => {
+    if (reduce) return;
+    if (document.hidden) cancelAnimationFrame(sky.raf);
+    else { sky.last = 0; sky.raf = requestAnimationFrame(loop); }
+  });
+  if (document.fonts) document.fonts.ready.then(() => buildRuneFrame());
+}
+init();
+})();
+</script>
+</body>
+</html>
