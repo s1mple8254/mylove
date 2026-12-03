@@ -248,9 +248,18 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
     linear-gradient(90deg, color-mix(in srgb, var(--sky-b) 74%, transparent) 0%, color-mix(in srgb, var(--sky-b) 46%, transparent) 52%, color-mix(in srgb, var(--sky-b) 16%, transparent) 100%),
     linear-gradient(180deg, transparent 60%, color-mix(in srgb, var(--sky-a) 30%, transparent));
 }
+/* Extra even wash, stronger for busy or bright pictures (--veil is set per month in BG_MONTHS). */
+.bg-shade::after { content: ''; position: absolute; inset: 0; background: var(--sky-b); opacity: var(--veil, 0); transition: opacity .7s ease; }
+/* Dark pictures (night, deep forest): light text on a dark wash. The wash colours come from BG_MONTHS. */
+.app[data-tone="dark"] { --st-fg: #f7f2ea; --st-dim: #d9d1c3; --st-panel: rgba(14, 20, 28, .58); }
+.app[data-tone="dark"] .bg-shade::after { opacity: .18; }
 .has-bg #tree { display: none; }
-.has-bg .sign-line { color: color-mix(in srgb, var(--el) 35%, var(--st-fg)); }
-.has-bg .name, .has-bg .greet, .has-bg .age, .has-bg .when, .has-bg .sign-line, .has-bg .meta { text-shadow: 0 1px 14px color-mix(in srgb, var(--sky-b) 90%, transparent); }
+.has-bg .sign-line { color: color-mix(in srgb, var(--el) 20%, var(--st-fg)); }
+/* A soft halo in the wash colour behind every line of text that sits straight on the picture. */
+.has-bg :is(.name, .greet, .age, .when, .sign-line, .meta, .name-runes, .open-hint, .foot-wish, .foot-meta, .foot-note, .foot-qr span, .foot .runes) {
+  text-shadow: 0 0 2px color-mix(in srgb, var(--sky-b) 70%, transparent), 0 1px 14px color-mix(in srgb, var(--sky-b) 95%, transparent);
+}
+.has-bg :is(.meta, .open-hint, .foot-meta, .foot-note, .foot-qr span) { font-weight: 500; }
 /* Sparkles that burst out when the letter opens. */
 .spark {
   position: absolute; z-index: 7; left: 50%; top: calc(var(--head) + 40px); width: 12px; height: 12px; pointer-events: none;
@@ -587,34 +596,92 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .signature { font-family: var(--f-display); font-style: italic; color: var(--paper-dim); font-size: 1.15rem; margin: 0; }
 .signature:empty { display: none; }
 
+/* Letter row: nothing boxed, the side pieces sit straight on the season background.
+   Left: the recipient's photo (only when one is listed in PHOTOS) with the birth-month flower tucked on it.
+   Right: a small star chart of the sign and a handwritten note. */
+.letter-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 540px) minmax(0, 1fr);
+  gap: 24px 30px;
+  align-items: center;
+}
+.letter-row .letter-scene { grid-column: 2; grid-row: 1; }
+.keepsake { position: relative; isolation: isolate; display: grid; justify-items: center; align-content: center; gap: 8px; min-width: 0; text-align: center; }
+/* A soft patch of mist behind the side pieces keeps them readable over busy backgrounds (no box edges). */
+.keepsake::before { content: ''; position: absolute; inset: -16% -18%; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--sky-b) 88%, transparent) 45%, transparent); }
+.keepsake p { text-shadow: 0 0 2px var(--sky-b), 0 0 6px var(--sky-b), 0 0 14px var(--sky-b); }
+.keepsake.left { grid-column: 1; grid-row: 1; }
+.keepsake.right { grid-column: 3; grid-row: 1; }
+.polaroid {
+  margin: 0; width: min(100%, 196px); padding: 9px 9px 0; position: relative; z-index: 1;
+  background: var(--grain), #fbf8f1;
+  box-shadow: 0 12px 26px rgba(30, 20, 10, .24), 0 1px 2px rgba(30, 20, 10, .22);
+  transform: rotate(-4deg);
+  transition: opacity .7s ease 1.5s, transform 1s var(--ease) 1.5s;
+}
+/* A strip of washi tape holding the photo. */
+.polaroid::before {
+  content: ''; position: absolute; top: -11px; left: 50%; width: 70px; height: 22px; margin-left: -35px; rotate: 3deg;
+  background: color-mix(in srgb, var(--season) 30%, rgba(255, 255, 255, .55));
+  box-shadow: 0 1px 2px rgba(30, 20, 10, .12);
+}
+.polaroid img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; display: block; filter: sepia(.1) saturate(.96); }
+.polaroid figcaption { font-family: 'Dancing Script', var(--f-display); font-weight: 600; font-size: 1.3rem; color: #4a3b2e; padding: 6px 4px 10px; overflow-wrap: anywhere; }
+.letter-row:has(.letter-scene:not(.open)) .polaroid { opacity: 0; transform: translateX(70px) rotate(10deg) scale(.88); transition-delay: 0s; }
+.sprig { width: min(100%, 150px); height: auto; overflow: visible; filter: drop-shadow(0 3px 3px rgba(30, 20, 10, .16)); }
+.letter-row.has-photo .sprig { width: 112px; justify-self: end; margin: -96px -10px 0 0; position: relative; z-index: 2; rotate: 16deg; }
+.sprig-cap { margin: 0; font-family: var(--f-display); font-size: 1rem; line-height: 1.35; color: var(--paper-dim); }
+.sprig-cap i { color: var(--season); font-size: 1.1em; }
+.sky-chart { width: min(100%, 168px); height: auto; overflow: visible; color: var(--paper); }
+.sky-chart .grat { fill: none; stroke: currentColor; stroke-opacity: .3; stroke-width: .7; }
+.sky-chart .grat.dots { stroke-dasharray: .6 3.2; stroke-linecap: round; stroke-opacity: .6; stroke-width: 1.1; }
+.sky-chart .bgs { fill: currentColor; opacity: .4; }
+.sky-chart .cl { stroke: color-mix(in srgb, var(--el) 70%, var(--paper)); stroke-width: 1.1; fill: none; stroke-linecap: round; }
+.sky-chart .cs { fill: color-mix(in srgb, var(--el) 55%, var(--paper)); }
+.sky-chart .cs.tw { animation: twinkle 3.4s ease-in-out infinite; animation-delay: var(--d, 0s); }
+.sky-chart .glint { fill: var(--el); opacity: .28; }
+.sky-chart text { font-family: var(--f-body); font-size: 6px; letter-spacing: 1.5px; fill: currentColor; fill-opacity: .55; }
+.chart-cap { margin: 0; font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
+.hand-note { margin: 8px 0 0; font-family: 'Dancing Script', var(--f-display); font-weight: 600; font-size: 1.6rem; line-height: 1.15; color: var(--season); text-wrap: balance; }
+.note-sub { margin: 0; font-family: var(--f-display); font-style: italic; font-size: 1.05rem; color: var(--paper-dim); text-wrap: balance; }
+
 /* Wheel */
 .wheel-wrap { position: relative; width: 100%; max-width: 460px; justify-self: center; }
 .wheel { width: 100%; height: auto; display: block; overflow: visible; }
-.wheel .ring { fill: none; stroke: var(--paper); stroke-opacity: .32; stroke-width: 1; }
-.wheel .ring.faint { stroke-opacity: .14; }
-.wheel .ring.dots { stroke-dasharray: 1 5; stroke-opacity: .5; stroke-linecap: round; }
-.wheel .tick { stroke: var(--paper); stroke-opacity: .3; stroke-width: 1; }
-.wheel .tick.major { stroke-opacity: .6; }
-.wheel .divider { stroke: var(--paper); stroke-opacity: .22; stroke-width: 1; }
-.wheel .glyph { font-family: var(--f-sym); font-size: 19px; fill: var(--paper); fill-opacity: .55; text-anchor: middle; dominant-baseline: central; transition: fill .8s, fill-opacity .8s; }
-.wheel .glyph.on { fill: color-mix(in srgb, var(--el) 65%, var(--st-fg)); fill-opacity: 1; }
-.wheel .hl { fill: var(--el); fill-opacity: .14; stroke: var(--el); stroke-opacity: .7; stroke-width: 1; transition: fill .8s, stroke .8s; }
-.wheel .disc { fill: #121a2e; fill-opacity: .86; stroke: var(--paper); stroke-opacity: .3; }
-.wheel .dial-bg { fill: var(--st-panel); }
+/* Ink-and-paper zodiac wheel: a paper band with the sign names, a dark ring of line-art (the 12 sign
+   pictures from cung/ turned into white ink), a ring of glyphs and a sun/moon yin-yang in the middle.
+   The chosen sign turns to the top and lights up: its picture shows in full colour, framed in a glow. */
+.wheel { --w-ink: #141a2c; --w-paper: #f3ebdb; filter: drop-shadow(0 10px 22px rgba(20, 26, 44, .28)); }
+.wheel .w-band { fill: var(--w-paper); stroke: var(--w-ink); stroke-width: 1.6; }
+.wheel .w-dark { fill: var(--w-ink); }
+.wheel .w-line { fill: none; stroke: var(--w-paper); stroke-opacity: .55; stroke-width: .8; }
+.wheel .w-edge { fill: none; stroke: var(--w-ink); stroke-width: 1.2; }
+.wheel .w-div { stroke: var(--w-paper); stroke-opacity: .5; stroke-width: .8; }
+.wheel .w-div.on-band { stroke: var(--w-ink); stroke-opacity: .85; }
+.wheel .wname { font-family: 'Courier New', Courier, monospace; font-weight: 700; font-size: 11.5px; fill: var(--w-ink); transition: fill .8s; }
+.wheel .wname.on { fill: color-mix(in srgb, var(--el) 70%, #000); }
+.wheel .wlit { opacity: 0; transition: opacity .4s ease; }
+.wheel .wlit.on { opacity: 1; transition: opacity 1s ease 1.1s; }
+/* While the wheel turns, the glow frame steps out and comes back on the new sign. */
+.wheel .hl, .wheel .hl-g { transition: opacity .6s ease .2s, fill .8s; }
+.wheel.turning .hl, .wheel.turning .hl-g { opacity: 0; transition: opacity .2s ease; }
+.wheel .wlit path { fill: var(--w-paper); }
+.wheel .glyph { font-family: var(--f-sym); font-size: 17px; fill: var(--w-paper); text-anchor: middle; dominant-baseline: central; transition: fill .8s; }
+.wheel .glyph.on { fill: var(--w-ink); }
+.wheel .hl-g { fill: color-mix(in srgb, var(--el) 70%, var(--w-paper)); transition: fill .8s; }
+.wheel .hl { fill: none; stroke: color-mix(in srgb, var(--el) 80%, #fff); stroke-width: 2.6; stroke-linejoin: round; filter: drop-shadow(0 0 5px var(--el)); animation: hl-glow 3s ease-in-out infinite; }
+@keyframes hl-glow { 50% { stroke-opacity: .55; } }
 .wheel .pointer { fill: var(--el); }
+.wheel .yy-light { fill: var(--w-paper); }
+.wheel .yy-ink { fill: none; stroke: var(--w-ink); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
+.wheel .yy-sun { fill: var(--w-ink); }
+.wheel .yy-moon { fill: var(--w-paper); }
+.wheel .yy-star { fill: var(--w-paper); }
+.wheel .yy-star.tw { animation: twinkle 3s ease-in-out infinite; animation-delay: var(--d, 0s); }
+#yyRays { transform-origin: 200px 152px; transform-box: view-box; animation: spin 60s linear infinite; }
 #dial { transform-origin: 200px 200px; transform-box: view-box; transition: transform 1.8s var(--ease); }
-#ticks { transform-origin: 200px 200px; transform-box: view-box; animation: spin 240s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
-.wheel .ghost { font-family: var(--f-sym); font-size: 170px; fill: var(--el); fill-opacity: .07; text-anchor: middle; dominant-baseline: central; }
-.wheel .c-line { stroke: var(--el); stroke-opacity: .75; stroke-width: 1.1; stroke-linecap: round; fill: none; stroke-dasharray: 1; stroke-dashoffset: 0; }
-.wheel .c-line.draw { animation: draw .9s var(--ease) both; animation-delay: var(--d); }
-@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-.wheel .star { fill: #fff8ea; transform-box: fill-box; transform-origin: center; }
-.wheel .star.pop { animation: pop .6s var(--ease) both, twinkle 3.2s ease-in-out infinite; animation-delay: var(--d), calc(var(--d) + .6s); }
-.wheel .star-glow { fill: var(--el); fill-opacity: .22; }
-@keyframes pop { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
-.wheel .label { font-family: var(--f-body); font-size: 8.5px; letter-spacing: 3px; fill: #fff8ea; fill-opacity: .6; text-transform: uppercase; }
 
 /* Almanac */
 .almanac {
@@ -645,14 +712,16 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .gem { width: 52px; height: 46px; }
 .season-icon { width: 48px; height: 48px; color: var(--season); }
 
-.foot {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px 24px;
-  flex-wrap: wrap;
-  font-size: 12px;
-  color: var(--muted);
-}
+/* Footer: a thin rule with stars, a handwritten send-off, birth details and the small QR. */
+.foot { display: grid; gap: 16px; font-size: 12px; color: var(--muted); }
+.foot-rule { display: flex; align-items: center; gap: 16px; color: var(--season); font-size: 11px; letter-spacing: .5em; }
+.foot-rule::before, .foot-rule::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--season) 50%, transparent)); }
+.foot-rule::after { transform: scaleX(-1); }
+.foot-main { display: flex; justify-content: space-between; align-items: center; gap: 16px 32px; flex-wrap: wrap; }
+.foot-text { display: grid; gap: 6px; min-width: 0; }
+.foot-wish { margin: 0; font-family: 'Dancing Script', var(--f-display); font-weight: 600; font-size: 1.75rem; line-height: 1.2; color: var(--paper); }
+.foot-meta { margin: 0; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--paper-dim); }
+.foot-note { font-size: 11px; color: var(--muted); opacity: .8; }
 .foot .runes { font-family: var(--f-rune); color: var(--gold); letter-spacing: .3em; overflow-wrap: anywhere; min-width: 0; }
 
 /* Photo, saving, QR */
@@ -687,8 +756,21 @@ a.btn { text-decoration: none; display: inline-block; color: var(--paper); }
 .id-text { display: grid; gap: 12px; min-width: 0; }
 .portrait { width: 132px; flex: none; aspect-ratio: 4 / 5; max-width: 40%; border-radius: 999px 999px 10px 10px; padding: 5px; background: var(--st-panel); box-shadow: 0 0 0 1px color-mix(in srgb, var(--season) 55%, transparent); }
 .portrait img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 999px 999px 7px 7px; }
-.foot-qr { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--muted); }
-.foot-qr canvas { width: 92px; height: 92px; display: block; }
+.foot-qr { display: flex; align-items: center; gap: 12px; font: inherit; font-size: 12px; line-height: 1.4; text-align: left; color: var(--muted); background: none; border: 0; padding: 0; cursor: zoom-in; }
+.foot-qr[hidden] { display: none; }
+.foot-qr small { font-size: 10.5px; opacity: .8; }
+.foot-qr canvas { width: 92px; height: 92px; display: block; transition: transform .25s var(--ease); }
+.foot-qr:hover canvas, .qr-zoom-btn:hover canvas { transform: scale(1.04); }
+.foot-qr:focus-visible, .qr-zoom-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+.qr-zoom-btn { display: block; width: 100%; max-width: 300px; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.qr-zoom-btn canvas { transition: transform .25s var(--ease); }
+/* Enlarged QR: tap anywhere (or Esc) to close. */
+.qr-zoom { border: 0; padding: 0; background: transparent; width: min(92vw, 560px); max-height: 94vh; overflow: visible; text-align: center; cursor: zoom-out; }
+.qr-zoom::backdrop { background: rgba(10, 14, 24, .74); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.qr-zoom img { display: block; width: 100%; max-height: 84vh; object-fit: contain; border-radius: 18px; box-shadow: 0 20px 60px rgba(0, 0, 0, .45); }
+.qr-zoom p { margin: 12px 0 0; font: 12.5px var(--f-body); color: rgba(255, 255, 255, .75); }
+.qr-zoom[open] { animation: qr-in .32s var(--ease); }
+@keyframes qr-in { from { opacity: 0; transform: scale(.86); } }
 .notice { position: relative; min-height: 100%; display: grid; place-items: center; text-align: center; padding: 40px 24px; }
 .notice p { font-family: var(--f-display); font-size: 1.7rem; font-style: italic; max-width: 24ch; margin: 0; color: var(--paper); text-wrap: balance; }
 
@@ -713,6 +795,12 @@ a.btn { text-decoration: none; display: inline-block; color: var(--paper); }
   .almanac { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cell:nth-child(3) { border-left: 0; }
   .cell:nth-child(n+3) { border-top: 1px solid color-mix(in srgb, var(--season) 18%, transparent); }
+  /* The letter takes the full width; photo + flower and the star note sit side by side under it. */
+  .letter-row { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .letter-row .letter-scene { grid-column: 1 / -1; }
+  .keepsake.left, .keepsake.right { grid-row: 2; }
+  .keepsake.left { grid-column: 1; }
+  .keepsake.right { grid-column: 2; }
 }
 /* Phone: one tight column — name and age, a smaller wheel, the letter, then a compact 2×2 almanac. */
 @container (max-width: 560px) {
@@ -721,10 +809,10 @@ a.btn { text-decoration: none; display: inline-block; color: var(--paper); }
   .coil { left: -6px; width: calc(100% + 12px); }
   .nf { font-size: 10.5px; }
   .meta { font-size: 10px; letter-spacing: .16em; padding-bottom: 10px; }
-  /* Name and age on the left, a small zodiac wheel on the right, so the letter starts near the top. */
-  .hero { grid-template-columns: minmax(0, 1fr) 132px; gap: 10px 12px; align-items: start; }
+  /* Name and age first, then the zodiac wheel large enough to show its pictures. */
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .hero-text { gap: 10px; }
-  .wheel-wrap { order: 0; max-width: 132px; margin-top: 26px; }
+  .wheel-wrap { order: 0; max-width: min(100%, 340px); }
   .greet { font-size: 1.05rem; }
   .name { font-size: clamp(2.1rem, 10.5cqi, 2.9rem); }
   .name-runes { font-size: 12px; letter-spacing: .25em; }
@@ -755,7 +843,17 @@ a.btn { text-decoration: none; display: inline-block; color: var(--paper); }
   .seal.small { width: 38px; height: 38px; font-size: 22px; }
   .gem { width: 40px; height: 36px; }
   .season-icon { width: 36px; height: 36px; }
-  .foot { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .letter-row { gap: 22px 14px; }
+  .polaroid { width: min(88%, 136px); padding: 7px 7px 0; }
+  .polaroid figcaption { font-size: 1.1rem; padding: 4px 2px 8px; }
+  .sprig { width: 108px; }
+  .letter-row.has-photo .sprig { width: 82px; margin: -70px -8px 0 0; }
+  .sky-chart { width: 128px; }
+  .hand-note { font-size: 1.35rem; }
+  .note-sub { font-size: .95rem; }
+  .foot-main { flex-direction: column; align-items: flex-start; gap: 14px; }
+  .foot-wish { font-size: 1.45rem; }
+  .foot-meta { font-size: 10px; letter-spacing: .12em; line-height: 1.6; }
 }
 
 /* Narrow screens: stack */
@@ -784,6 +882,11 @@ a.btn { text-decoration: none; display: inline-block; color: var(--paper); }
 <body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" data-keep>
+  <!-- Sign pictures as white ink on the wheel's dark ring: invert the brightness, then tint ink → paper. -->
+  <filter id="inkArt" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+    <feColorMatrix type="matrix" values="-.45 -.885 -.165 0 1.2  -.45 -.885 -.165 0 1.2  -.45 -.885 -.165 0 1.2  0 0 0 1 0"/>
+    <feColorMatrix type="matrix" values=".875 0 0 0 .078  .82 0 0 0 .102  .686 0 0 0 .173  0 0 0 1 0"/>
+  </filter>
   <filter id="rough">
     <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n"/>
     <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4"/>
@@ -877,7 +980,7 @@ a.btn { text-decoration: none; display: inline-block; color: var(--paper); }
             <span class="hint-row" id="siteHint"></span>
           </div>
           <div class="qr-box" id="qrBox" hidden>
-            <canvas id="qrCanvas" width="720" height="1000" role="img" aria-label="Mã QR dẫn tới trang thiệp"></canvas>
+            <button type="button" class="qr-zoom-btn" id="qrZoomBtn" aria-label="Phóng to mã QR"><canvas id="qrCanvas" width="720" height="1000" aria-hidden="true"></canvas></button>
             <code class="qr-link" id="qrLink"></code>
             <div class="btn-row">
               <button type="button" class="btn small" id="copyLink">Sao chép link</button>
@@ -926,6 +1029,17 @@ a.btn { text-decoration: none; display: inline-block; color: var(--paper); }
           </div>
         </section>
 
+        <!-- The letter in the middle; the recipient's photo and a birth-month flower on the left,
+             a small star chart and a handwritten note on the right. -->
+        <div class="letter-row" id="letterRow">
+        <aside class="keepsake left">
+          <figure class="polaroid" id="polaroid" hidden>
+            <img id="polaroidImg" alt="">
+            <figcaption id="polaroidCap"></figcaption>
+          </figure>
+          <svg class="sprig" id="sprig" viewBox="0 0 140 220" aria-hidden="true"></svg>
+          <p class="sprig-cap" id="sprigCap"></p>
+        </aside>
         <!-- The wish: a letter slid out of an envelope, held up by the year's animal and the zodiac constellation. -->
         <section class="letter-scene" id="letterScene" aria-label="Thư chúc mừng">
           <svg class="coil" id="coil" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
@@ -970,6 +1084,13 @@ a.btn { text-decoration: none; display: inline-block; color: var(--paper); }
           </div>
           <p class="open-hint" id="openHint">Chạm vào con dấu để mở thư</p>
         </section>
+        <aside class="keepsake right">
+          <svg class="sky-chart" id="skyChart" viewBox="0 0 160 160" aria-hidden="true"></svg>
+          <p class="chart-cap" id="chartCap"></p>
+          <p class="hand-note" id="handNote"></p>
+          <p class="note-sub" id="noteSub"></p>
+        </aside>
+        </div>
 
         <section class="almanac" aria-label="Lá số ngày sinh">
           <div class="cell">
@@ -999,9 +1120,16 @@ a.btn { text-decoration: none; display: inline-block; color: var(--paper); }
         </section>
 
         <footer class="foot">
-          <span class="runes" id="footRunes"></span>
-          <span id="footNote"></span>
-          <div class="foot-qr" id="footQr" hidden><canvas id="qrSmall" width="320" height="320" aria-hidden="true"></canvas><span>Quét để mở lại thiệp</span></div>
+          <div class="foot-rule" aria-hidden="true"><span>✦ ✧ ✦</span></div>
+          <div class="foot-main">
+            <div class="foot-text">
+              <p class="foot-wish" id="footWish"></p>
+              <p class="foot-meta" id="footMeta"></p>
+              <span class="runes" id="footRunes"></span>
+            </div>
+            <button type="button" class="foot-qr" id="footQr" hidden aria-label="Phóng to mã QR"><canvas id="qrSmall" width="320" height="320" aria-hidden="true"></canvas><span>Quét để mở lại thiệp<br><small>Nhấp để phóng to</small></span></button>
+          </div>
+          <span class="foot-note" id="footNote"></span>
         </footer>
       </article>
       <div class="notice" id="notice" hidden><p id="noticeText"></p></div>
@@ -1010,6 +1138,10 @@ a.btn { text-decoration: none; display: inline-block; color: var(--paper); }
   </main>
 </div>
 
+<dialog class="qr-zoom" id="qrZoom" aria-label="Mã QR phóng to">
+  <img id="qrZoomImg" alt="Mã QR dẫn tới trang thiệp">
+  <p>Chạm bất kỳ đâu để đóng</p>
+</dialog>
 
 <script type="application/json" id="cards-data" data-keep>{"cards":{}}</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" data-keep></script>
@@ -1293,60 +1425,86 @@ function arc(r1, r2, a1, a2) {
   const [x1, y1] = polar(r2, a1), [x2, y2] = polar(r2, a2), [x3, y3] = polar(r1, a2), [x4, y4] = polar(r1, a1);
   return `M${x1} ${y1} A${r2} ${r2} 0 0 1 ${x2} ${y2} L${x3} ${y3} A${r1} ${r1} 0 0 0 ${x4} ${y4} Z`;
 }
+// Rings (radius in the 400-unit wheel): name band 176–199 · pictures 112–176 · glyphs 84–112 · yin-yang < 84.
+const W_BAND = 176, W_ART = 112, W_GLYPH = 84;
 function buildWheel() {
-  let ticks = '';
-  for (let a = 0; a < 360; a += 3) {
-    const major = a % 30 === 0, mid = a % 15 === 0;
-    const [x1, y1] = polar(198, a), [x2, y2] = polar(major ? 186 : mid ? 191 : 194, a);
-    ticks += `<line class="tick${major ? ' major' : ''}" x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}"/>`;
-  }
-  let dial = `<path class="hl" id="hl" d="${arc(142, 180, -15, 15)}"/>`;
+  const n = (v) => v.toFixed(2);
+  let defs = '', art = '', lit = '', glyphs = '', names = '', divs = '';
   for (let i = 0; i < 12; i++) {
-    const a = i * 30 + 15;
-    const [x1, y1] = polar(142, a), [x2, y2] = polar(180, a);
-    dial += `<line class="divider" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
-    const [gx, gy] = polar(161, i * 30);
-    dial += `<text class="glyph" data-i="${i}" x="${gx}" y="${gy}" transform="rotate(${i * 30} ${gx} ${gy})">${SIGNS[i].g}︎</text>`;
+    const a = i * 30, s = SIGNS[i], src = `cung/${s.key}.webp`;
+    // Picture, clipped to its wedge and turned to face outwards.
+    const [cx, cy] = polar(145, a), sz = 80, x = n(cx - sz / 2), y = n(cy - sz / 2);
+    const img = (extra) => `<image href="${src}" xlink:href="${src}" x="${x}" y="${y}" width="${sz}" height="${sz}" preserveAspectRatio="xMidYMid meet" transform="rotate(${a} ${n(cx)} ${n(cy)})"${extra}/>`;
+    defs += `<clipPath id="wc${i}"><path d="${arc(W_ART, W_BAND, a - 15, a + 15)}"/></clipPath>`;
+    art += `<g clip-path="url(#wc${i})">${img(' filter="url(#inkArt)"')}</g>`;
+    lit += `<g class="wlit" data-i="${i}" clip-path="url(#wc${i})"><path d="${arc(W_ART, W_BAND, a - 15, a + 15)}"/>${img('')}</g>`;
+    // Name along the band, letters spaced to fit the arc.
+    const [x1, y1] = polar(183.5, a - 14), [x2, y2] = polar(183.5, a + 14);
+    const name = s.la.toLowerCase(), ls = Math.min(3, (86 - name.length * 6.9) / name.length);
+    defs += `<path id="wn${i}" d="M${n(x1)} ${n(y1)} A183.5 183.5 0 0 1 ${n(x2)} ${n(y2)}"/>`;
+    names += `<text class="wname" data-i="${i}" letter-spacing="${ls.toFixed(2)}"><textPath href="#wn${i}" xlink:href="#wn${i}" startOffset="50%" text-anchor="middle">${name}</textPath></text>`;
+    const [gx, gy] = polar((W_GLYPH + W_ART) / 2, a);
+    glyphs += `<text class="glyph" data-i="${i}" x="${n(gx)}" y="${n(gy)}" transform="rotate(${a} ${n(gx)} ${n(gy)})">${s.g}︎</text>`;
+    const [d1x, d1y] = polar(W_GLYPH, a + 15), [d2x, d2y] = polar(W_BAND, a + 15), [d3x, d3y] = polar(199, a + 15);
+    divs += `<line class="w-div" x1="${n(d1x)}" y1="${n(d1y)}" x2="${n(d2x)}" y2="${n(d2y)}"/><line class="w-div on-band" x1="${n(d2x)}" y1="${n(d2y)}" x2="${n(d3x)}" y2="${n(d3y)}"/>`;
   }
-  wheel.innerHTML = `
-    <circle class="dial-bg" cx="200" cy="200" r="199"/>
-    <g id="ticks"><circle class="ring faint" cx="200" cy="200" r="199"/>${ticks}</g>
-    <circle class="ring" cx="200" cy="200" r="180"/>
-    <g id="dial">${dial}</g>
-    <circle class="ring" cx="200" cy="200" r="142"/>
-    <circle class="ring dots" cx="200" cy="200" r="134"/>
-    <circle class="disc" cx="200" cy="200" r="126"/>
-    <path class="pointer" d="M200 -6 L194 -16 L206 -16 Z"/>
-    <text class="ghost" id="ghost" x="200" y="206"></text>
-    <g id="constellation"></g>
-    <text class="label" id="wheelLabel" x="200" y="306" text-anchor="middle"></text>`;
+  // Centre: a yin-yang of day and night — a black sun with turning rays and hills on the light side,
+  // a crescent moon and stars on the dark side.
+  let rays = '';
+  for (let k = 0; k < 24; k++) {
+    const [ax, ay] = [200 + Math.cos(k * Math.PI / 12) * 16, 152 + Math.sin(k * Math.PI / 12) * 16];
+    const L = k % 2 ? 22 : 26, [bx, by] = [200 + Math.cos(k * Math.PI / 12) * L, 152 + Math.sin(k * Math.PI / 12) * L];
+    rays += `M${n(ax)} ${n(ay)}L${n(bx)} ${n(by)}`;
+  }
+  const stars = [[232, 196, 1.3], [250, 176, .9], [226, 222, 1], [256, 214, 1.4], [178, 266, .9], [222, 270, 1.1], [244, 236, .8], [216, 180, .8]]
+    .map(([x, y, r], k) => `<circle class="yy-star${k % 2 ? ' tw' : ''}" style="--d:${(k * .4).toFixed(1)}s" cx="${x}" cy="${y}" r="${r}"/>`).join('');
+  const yinyang = `<circle class="w-dark" cx="200" cy="200" r="${W_GLYPH}"/>`
+    + `<path class="yy-light" d="M200 116 A84 84 0 0 0 200 284 A42 42 0 0 1 200 200 A42 42 0 0 0 200 116 Z"/>`
+    + `<g id="yyRays"><path class="yy-ink" d="${rays}"/></g><circle class="yy-sun" cx="200" cy="152" r="13"/>`
+    + `<path class="yy-ink" d="M126 226 L137 210 L144 218 L154 202 L163 214 M131 236 h18 M140 242 h12 M150 178 q5 -4 10 0 q4 -3 8 0 M226 134 q4 -3 8 0 q4 -3 8 0"/>`
+    + `<path class="yy-moon" d="M206 233 A15 15 0 1 0 206 263 A20 20 0 0 1 206 233 Z"/>` + stars;
+  wheel.innerHTML = `<defs>${defs}</defs>
+    <circle class="w-band" cx="200" cy="200" r="199"/>
+    <g id="dial">
+      <circle class="w-dark" cx="200" cy="200" r="${W_BAND}"/>
+      ${art}${lit}
+      <path class="hl-g" id="hlg" d="${arc(W_GLYPH, W_ART, -15, 15)}"/>
+      ${divs}${glyphs}${names}
+      <circle class="w-line" cx="200" cy="200" r="${W_ART}"/><circle class="w-line" cx="200" cy="200" r="${W_GLYPH}"/>
+      <circle class="w-edge" cx="200" cy="200" r="${W_BAND}"/>
+      <path class="hl" id="hl" d="${arc(W_GLYPH, 199, -15, 15)}"/>
+    </g>
+    ${yinyang}
+    <path class="pointer" d="M200 -6 L194 -16 L206 -16 Z"/>`;
 }
-let dialRot = 0, currentSign = -1;
+let dialRot = 0, currentSign = -1, wheelTimer = 0, wheelDone = null;
 function setWheel(i, animate) {
   const sign = SIGNS[i];
   let t = -i * 30;
   while (t - dialRot > 180) t -= 360;
   while (t - dialRot < -180) t += 360;
+  const turned = t !== dialRot;
   dialRot = t;
   $('#dial').style.transform = `rotate(${t}deg)`;
-  $('#hl').setAttribute('d', arc(142, 180, i * 30 - 15, i * 30 + 15));
-  wheel.querySelectorAll('.glyph').forEach((g) => g.classList.toggle('on', +g.dataset.i === i));
-  $('#ghost').textContent = sign.g + '︎';
-  $('#wheelLabel').textContent = sign.la;
+  const setHl = () => {
+    $('#hl').setAttribute('d', arc(W_GLYPH, 199, i * 30 - 15, i * 30 + 15));
+    $('#hlg').setAttribute('d', arc(W_GLYPH, W_ART, i * 30 - 15, i * 30 + 15));
+  };
+  clearTimeout(wheelTimer);
+  if (wheelDone) $('#dial').removeEventListener('transitionend', wheelDone);
+  if (turned && !reduce) {
+    wheel.classList.add('turning');
+    const done = (e) => {
+      if (e && (e.target !== e.currentTarget || e.propertyName !== 'transform')) return; // ignore children's colour fades
+      clearTimeout(wheelTimer); $('#dial').removeEventListener('transitionend', done); wheelDone = null; setHl(); wheel.classList.remove('turning'); };
+    wheelDone = done;
+    $('#dial').addEventListener('transitionend', done);
+    wheelTimer = setTimeout(done, 2400);
+  } else { setHl(); wheel.classList.remove('turning'); }
+  wheel.querySelectorAll('[data-i]').forEach((g) => g.classList.toggle('on', +g.dataset.i === i));
   wheel.setAttribute('aria-label', `Vòng hoàng đạo, đang chỉ cung ${sign.vi}`);
-
-  const S = 2.05, tx = (p) => C + (p[0] - 50) * S, ty = (p) => C + (p[1] - 50) * S - 6;
-  let html = '';
-  sign.e.forEach(([a, b], k) => {
-    const pa = sign.p[a], pb = sign.p[b];
-    html += `<line class="c-line${animate ? ' draw' : ''}" pathLength="1" style="--d:${(0.5 + k * 0.12).toFixed(2)}s" x1="${tx(pa)}" y1="${ty(pa)}" x2="${tx(pb)}" y2="${ty(pb)}"/>`;
-  });
-  sign.p.forEach((p, k) => {
-    const r = k === 0 ? 3.6 : 1.6 + ((k * 37) % 10) / 6;
-    if (k === 0) html += `<circle class="star-glow" cx="${tx(p)}" cy="${ty(p)}" r="11"/>`;
-    html += `<circle class="star${animate ? ' pop' : ''}" style="--d:${(0.35 + k * 0.09).toFixed(2)}s" cx="${tx(p)}" cy="${ty(p)}" r="${r.toFixed(2)}"/>`;
-  });
-  $('#constellation').innerHTML = html;
+  // Replay the light-up: the coloured picture fades in again once the wheel has turned.
+  if (animate) wheel.querySelectorAll('.wlit.on').forEach((g) => { g.classList.remove('on'); void g.getBoundingClientRect(); g.classList.add('on'); });
 }
 
 /* ═════════ Sky canvas ═════════ */
@@ -1725,7 +1883,7 @@ function render(opts = {}) {
   app.style.setProperty('--gem', mon.color);
   setSeason(sk);
   setTreeSeason(sk, opts.animate);
-  setBackground(sk);
+  setBackground(m, sk);
 
   const signChanged = si !== last.sign;
   setWheel(si, signChanged || opts.animate);
@@ -1744,6 +1902,7 @@ function render(opts = {}) {
   ['#sealHero', '#sealCell'].forEach((s) => { const e = $(s); e.textContent = cc.chi.han; e.title = sealTitle; e.setAttribute('aria-label', sealTitle); e.setAttribute('role', 'img'); });
   $('#signLine').textContent = sign.line;
   renderLetter(sign, cc, name, CHI.indexOf(cc.chi));
+  renderKeepsake(name, d, m, sign, si, age.age, `mỗi vòng, một điều ước mới`);
   if (opts.animate) playLetter();
 
   $('#aGlyph').textContent = sign.g + '︎';
@@ -1761,7 +1920,8 @@ function render(opts = {}) {
   $('#aSeason').textContent = season.vi;
   $('#aSeasonD').innerHTML = `${esc(season.line)}<br>Cây của mùa: <b>${season.tree}</b>`;
 
-  $('#footNote').textContent = 'Khung thiệp: tên người nhận bằng tiếng Việt xen 15 thứ chữ, có 8 cổ ngữ';
+  $('#footWish').textContent = `Hẹn ${name} ở vòng quanh Mặt Trời tiếp theo`;
+  $('#footMeta').textContent = [v.from && `Thương gửi từ ${v.from}`, `${dd} · ${mm} · ${y}`, sign.vi, `năm ${cc.can} ${cc.chi.vi}`].filter(Boolean).join('  ·  ');
   renderNameFrame(name);
   if (viewMode === 'edit') scheduleQR();
 }
@@ -2060,6 +2220,129 @@ function renderLetter(sign, cc, name, chiIndex) {
 }
 // Picture file per earthly branch (Tý … Hợi) in linhvat/. null = use the drawn animal.
 const PET_FILES = ['ty', 'suu', 'dan', null, 'thin', 'ti', 'ngo', 'mui', 'than', 'dau', 'tuat', 'hoi'];
+
+/* ═════════ Ảnh riêng theo tên người nhận ═════════
+   Bỏ hình vào thư mục anh/ rồi thêm một dòng bên dưới: 'tên viết thường không dấu': 'anh/tên-file'.
+   Hai người trùng tên thì thêm ngày/tháng sinh vào sau tên, ví dụ 'lan anh 3/12'.
+   Link và mã QR không đổi: trang tự tìm ảnh theo tên (và ngày sinh) có sẵn trong link. */
+const PHOTOS = {
+  // 'nhat lam 14/2': 'anh/nhat-lam.jpg',
+  // 'minh dan 14/2': 'anh/minh-dan.jpg',
+  // 'bao hien 8/2': 'anh/bao-hien.jpg',
+  // 'quang minh 15/12': 'anh/quang-minh.jpg',
+  // 'kim khanh 11/12': 'anh/kim-khanh.jpg',
+  // 'thai ha 1/2': 'anh/thai-ha.jpg',
+  // 'cam nhi 19/01': 'anh/cam-nhi.jpg',
+  // 'ngoc thanh 5/12': 'anh/ngoc-thanh.jpg',
+  // 'phuong anh 20/9': 'anh/phuong-anh.jpg',
+  
+};
+function photoFor(name, d, m) {
+  const k = plain(name).toLowerCase().replace(/\s+/g, ' ').trim();
+  return PHOTOS[`${k} ${d}/${m}`] || PHOTOS[k] || '';
+}
+
+/* Birth-month flower, drawn like an old botanical plate: ink outline over a soft wash.
+   [shape, petal colour, centre colour] for Jan … Dec (see MONTHS[].flower). */
+const FLOWERS = [
+  ['ruffle', '#e06a7a', '#a93a52'], ['five', '#8a5cc2', '#f2d36b'], ['narcissus', '#f4d35e', '#e8902c'],
+  ['daisy', '#fbf7ee', '#e8b830'], ['bell', '#fbfaf4', '#dfe8c8'], ['rose', '#e2708a', '#b8455f'],
+  ['spike', '#5a7fd6', '#efeaff'], ['spike', '#ec6f86', '#fff0d0'], ['daisy', '#a48ad8', '#f0c23a'],
+  ['ruffle', '#f2a020', '#c9620c'], ['daisy', '#f5c542', '#b97a16'], ['narcissus', '#fbf8ee', '#f2b51e'],
+];
+function sprigSVG(m) {
+  const [kind, pc, cc] = FLOWERS[m - 1];
+  const ink = 'stroke="#4a3b2e" stroke-opacity=".6" stroke-width=".7"';
+  const f = (n) => n.toFixed(1);
+  const ring = (n, draw, off = 0) => Array.from({ length: n }, (_, i) => draw(off + i * 360 / n)).join('');
+  const leaf = (x, y, a, s) => `<path d="M0 0 C${f(6 * s)} ${f(-6 * s)} ${f(18 * s)} ${f(-6 * s)} ${f(25 * s)} 0 C${f(18 * s)} ${f(6 * s)} ${f(6 * s)} ${f(6 * s)} 0 0 Z M1 0 L${f(22 * s)} 0" transform="translate(${x} ${y}) rotate(${a})" fill="#93a87c" fill-opacity=".9" ${ink}/>`;
+  const fivePetal = (r) => ring(5, (a) => `<ellipse cy="${f(-r * .5)}" rx="${f(r * .4)}" ry="${f(r * .52)}" transform="rotate(${a})"/>`);
+  const flower = (x, y, r, tilt = 0) => {
+    let g = '';
+    if (kind === 'daisy') g = `<g fill="${pc}" ${ink}>${ring(15, (a) => `<ellipse cy="${f(-r * .56)}" rx="${f(r * .15)}" ry="${f(r * .46)}" transform="rotate(${a})"/>`)}</g><circle r="${f(r * .26)}" fill="${cc}" ${ink}/>`;
+    else if (kind === 'five') g = `<g fill="${pc}" ${ink}>${fivePetal(r)}</g><circle r="${f(r * .16)}" fill="${cc}" ${ink}/>`;
+    else if (kind === 'narcissus') g = `<g fill="${pc}" ${ink}>${ring(6, (a) => `<path d="M0 0 Q${f(r * .42)} ${f(-r * .5)} 0 ${f(-r)} Q${f(-r * .42)} ${f(-r * .5)} 0 0Z" transform="rotate(${a})"/>`)}</g><circle r="${f(r * .34)}" fill="${cc}" ${ink}/><circle r="${f(r * .18)}" fill="none" ${ink}/>`;
+    else if (kind === 'ruffle') g = `<g fill="${pc}" ${ink} stroke-dasharray="1.6 .9">${ring(9, (a) => `<circle cy="${f(-r * .5)}" r="${f(r * .42)}" transform="rotate(${a})"/>`)}</g><g fill="${cc}" fill-opacity=".85" ${ink}>${ring(6, (a) => `<circle cy="${f(-r * .26)}" r="${f(r * .28)}" transform="rotate(${a})"/>`, 30)}</g>`;
+    else if (kind === 'rose') g = `<circle r="${f(r * .86)}" fill="${pc}" ${ink}/><path d="M${f(-r * .55)} 0 A${f(r * .55)} ${f(r * .55)} 0 1 1 0 ${f(r * .55)} A${f(r * .36)} ${f(r * .36)} 0 1 1 ${f(r * .22)} ${f(-r * .12)} A${f(r * .18)} ${f(r * .18)} 0 1 0 ${f(-r * .1)} ${f(r * .1)}" fill="none" stroke="${cc}" stroke-width="1.3" stroke-linecap="round"/>`;
+    else if (kind === 'bell') {
+      // lily of the valley: an arching stalk with little bells hanging straight down from it
+      const P1 = [r * 1.3, -r * .9], P2 = [r * 2.7, r * .5];
+      g = `<path d="M0 0 Q${f(P1[0])} ${f(P1[1])} ${f(P2[0])} ${f(P2[1])}" fill="none" stroke="#6d7f55" stroke-width="1"/>`;
+      for (let i = 0; i < 4; i++) {
+        const t = .22 + i * .24, u = 1 - t, s = r * (.62 - i * .07);
+        const bx = 2 * u * t * P1[0] + t * t * P2[0], by = 2 * u * t * P1[1] + t * t * P2[1], y0 = by + s * .7, w = s * .55;
+        g += `<g transform="rotate(${-tilt} ${f(bx)} ${f(by)})"><path d="M${f(bx)} ${f(by)} q${f(s * .2)} ${f(s * .35)} 0 ${f(s * .7)}" fill="none" stroke="#6d7f55" stroke-width=".8"/>`
+          + `<path d="M${f(bx - w)} ${f(y0 + s * 1.05)} C${f(bx - w * 1.1)} ${f(y0 + s * .05)} ${f(bx + w * 1.1)} ${f(y0 + s * .05)} ${f(bx + w)} ${f(y0 + s * 1.05)} q${f(-w / 3)} ${f(-s * .22)} ${f(-w * 2 / 3)} 0 q${f(-w / 3)} ${f(-s * .22)} ${f(-w * 2 / 3)} 0 q${f(-w / 3)} ${f(-s * .22)} ${f(-w * 2 / 3)} 0Z" fill="${pc}" ${ink}/></g>`;
+      }
+    } else {
+      // spike: florets stacked up a stalk, smaller towards the top, buds at the tip
+      r *= .72;
+      g = `<path d="M0 ${f(r * .6)} L0 ${f(-r * 4.4)}" stroke="#6d7f55" stroke-width="1.1"/>`;
+      for (let i = 0; i < 5; i++) {
+        const s = r * (1 - i * .14), sx = (i % 2 ? 1 : -1) * r * .22;
+        g += `<g transform="translate(${f(sx)} ${f(-i * r * .95)})"><g fill="${pc}" ${ink}>${fivePetal(s * .9)}</g><circle r="${f(s * .14)}" fill="${cc}" ${ink}/></g>`;
+      }
+      g += `<ellipse cx="0" cy="${f(-r * 4.9)}" rx="${f(r * .18)}" ry="${f(r * .4)}" fill="${pc}" ${ink}/>`;
+    }
+    return `<g transform="translate(${x} ${y}) rotate(${tilt})">${g}</g>`;
+  };
+  const stem = 'fill="none" stroke="#6d7f55" stroke-width="1.5" stroke-linecap="round"';
+  const tall = kind === 'spike';
+  return `<path d="M66 216 C72 172 52 134 62 96 S74 46 68 ${tall ? 70 : 28}" ${stem}/>`
+    + `<path d="M62 124 C80 112 92 98 98 ${tall ? 92 : 74}" ${stem} stroke-width="1.2"/>`
+    + `<path d="M61 152 C46 142 36 128 32 ${tall ? 124 : 108}" ${stem} stroke-width="1.2"/>`
+    + leaf(64, 186, -150, 1.15) + leaf(66, 168, -28, 1.05) + leaf(61, 136, -162, .9) + leaf(64, 82, -24, .78) + leaf(60, 108, -150, .7)
+    + flower(98, tall ? 92 : 74, kind === 'bell' ? 13 : 12, kind === 'bell' ? -10 : 12)
+    + flower(32, tall ? 124 : 108, kind === 'bell' ? 11 : 10, kind === 'bell' ? -105 : -14)
+    + flower(68, tall ? 70 : 28, kind === 'bell' ? 15 : 16, kind === 'bell' ? -35 : 0);
+}
+
+/* A small celestial chart of the sign: graticule, ticks, faint background stars and the constellation. */
+function skyChartSVG(sign, seed) {
+  const c = 80, R = 72;
+  let s = seed % 233280;
+  const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  let bg = '';
+  for (let i = 0; i < 38; i++) {
+    const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * R * .94;
+    bg += `<circle class="bgs" cx="${(c + Math.cos(a) * r).toFixed(1)}" cy="${(c + Math.sin(a) * r).toFixed(1)}" r="${(.35 + rnd() * .65).toFixed(2)}"/>`;
+  }
+  let ticks = '';
+  for (let i = 0; i < 72; i++) {
+    const a = i * Math.PI / 36, r1 = R, r2 = R + (i % 6 ? 2.5 : 5);
+    ticks += `M${(c + Math.cos(a) * r1).toFixed(1)} ${(c + Math.sin(a) * r1).toFixed(1)}L${(c + Math.cos(a) * r2).toFixed(1)} ${(c + Math.sin(a) * r2).toFixed(1)}`;
+  }
+  const pts = sign.p.map(([x, y]) => [36 + x * .88, 36 + y * .88]);
+  return `<g class="grat"><circle cx="${c}" cy="${c}" r="${R}"/><circle cx="${c}" cy="${c}" r="${R * .5}"/>`
+    + `<ellipse cx="${c}" cy="${c}" rx="${R * .5}" ry="${R}"/><ellipse cx="${c}" cy="${c}" rx="${R}" ry="${R * .36}"/>`
+    + `<path d="M${c - R} ${c}H${c + R}M${c} ${c - R}V${c + R}${ticks}"/></g>`
+    + `<circle class="grat dots" cx="${c}" cy="${c}" r="${R + 9}"/>${bg}`
+    + sign.e.map(([a, b]) => `<line class="cl" x1="${pts[a][0].toFixed(1)}" y1="${pts[a][1].toFixed(1)}" x2="${pts[b][0].toFixed(1)}" y2="${pts[b][1].toFixed(1)}"/>`).join('')
+    + pts.map((p, i) => (i === 0 ? `<circle class="glint" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="6"/>` : '')
+      + `<circle class="cs${i % 2 ? ' tw' : ''}" style="--d:${(i * .45).toFixed(2)}s" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i === 0 ? 2.6 : 1.7}"/>`).join('')
+    + `<text x="${c}" y="${c - R - 14}" text-anchor="middle">N</text>`;
+}
+
+let photoSrc = '';
+function renderKeepsake(name, d, m, sign, si, ageNum, meta) {
+  const mon = MONTHS[m - 1];
+  $('#sprig').innerHTML = sprigSVG(m);
+  $('#sprigCap').innerHTML = `Hoa ${esc(mon.vi.toLowerCase())}<br><i>${esc(mon.flower)}</i>`;
+  $('#skyChart').innerHTML = skyChartSVG(sign, si * 97 + d * 13 + m);
+  $('#chartCap').textContent = `Chòm ${sign.vi} · ${sign.la}`;
+  $('#handNote').textContent = `Vòng thứ ${ageNum} quanh Mặt Trời`;
+  $('#noteSub').textContent = meta;
+  // The recipient's own photo, looked up by name (and birthday) — nothing extra travels in the link.
+  const row = $('#letterRow'), fig = $('#polaroid'), img = $('#polaroidImg'), src = photoFor(name, d, m);
+  img.alt = `Ảnh của ${name}`;
+  $('#polaroidCap').textContent = name;
+  if (src === photoSrc) return;
+  photoSrc = src;
+  if (!src) { fig.hidden = true; row.classList.remove('has-photo'); img.removeAttribute('src'); return; }
+  img.onload = () => { fig.hidden = false; row.classList.add('has-photo'); };
+  img.onerror = () => { fig.hidden = true; row.classList.remove('has-photo'); };
+  img.src = src;
+}
 let letterTimer = 0;
 // In the editor the letter stays open so the wish can be read while typing. For the recipient (and the
 // "Xem như người nhận" preview, or "Phát lại hiệu ứng") it stays sealed until they tap the seal or the envelope.
@@ -2093,19 +2376,53 @@ function burst() {
   }
 }
 
-/* Season scene behind the card (mua/<season>.webp). Falls back to the drawn sky and tree if missing. */
-let bgSeason = '';
-function setBackground(sk) {
-  if (sk === bgSeason) return;
-  bgSeason = sk;
-  const el = $('#bgImg'), src = `mua/${sk}.webp`, img = new Image();
-  img.onload = () => {
-    if (bgSeason !== sk) return;
-    const swap = () => { el.style.backgroundImage = `url("${src}")`; el.style.opacity = '1'; document.body.classList.add('has-bg'); };
+/* One painted scene per birth month (mua/thang-01.webp … thang-12.webp), grouped by season:
+   Xuân 1–3, Hạ 4–6, Thu 7–9, Đông 10–12. Falls back to mua/<season>.webp, then to the drawn sky and tree.
+   pos  = which part of the picture stays in view
+   veil = extra wash over a light picture so the dark text stays clear (0 … .4)
+   dark = for dark pictures (night, deep forest): light text on a dark wash; a/b = wash colours, acc = accent */
+const BG_MONTHS = [
+  { pos: 'center 55%', veil: .14 },                                                  // 1  làng hoa anh đào bên suối
+  { pos: '35% 55%', veil: .16 },                                                     // 2  đường hoa ven hồ lúc hoàng hôn
+  { pos: 'center 55%', veil: .12 },                                                  // 3  hàng anh đào trong phố
+  { pos: 'center 50%', dark: { a: '#0f2422', b: '#132220', acc: '#f4abc9' } },       // 4  hồ tử đằng lung linh
+  { pos: 'center 40%', veil: .14 },                                                  // 5  tán lá xanh, trời xanh
+  { pos: 'center 45%', dark: { a: '#0c2116', b: '#10231a', acc: '#ead27e' } },       // 6  rừng xanh nắng xuyên lá
+  { pos: 'center 40%', veil: .04 },                                                  // 7  trời thu màu nước
+  { pos: 'center 50%', veil: .22 },                                                  // 8  cầu gỗ lá phong
+  { pos: 'center 55%', veil: .2 },                                                   // 9  đường lá thu lúc hoàng hôn
+  { pos: 'center 45%', veil: .14 },                                                  // 10 hồ tuyết ráng hồng
+  { pos: 'center 45%', veil: .18 },                                                  // 11 hồ băng dưới trăng non
+  { pos: 'center 40%', dark: { a: '#0b1530', b: '#0f1a33', acc: '#a9d6f6' } },       // 12 rừng tuyết cực quang
+];
+let bgKey = '';
+function setBackground(m, sk) {
+  const key = `${m}|${sk}`;
+  if (key === bgKey) return;
+  bgKey = key;
+  const el = $('#bgImg'), app = $('#app'), cfg = BG_MONTHS[m - 1] || {};
+  const tone = (on, c) => {
+    app.dataset.tone = on && c.dark ? 'dark' : 'light';
+    app.style.setProperty('--veil', on && !c.dark ? c.veil ?? .12 : 0);
+    ['--sky-a', '--sky-b', '--season'].forEach((p) => app.style.removeProperty(p));
+    if (on && c.dark) { app.style.setProperty('--sky-a', c.dark.a); app.style.setProperty('--sky-b', c.dark.b); app.style.setProperty('--season', c.dark.acc); }
+  };
+  const show = (src, c) => {
+    const swap = () => {
+      if (bgKey !== key) return;
+      el.style.backgroundImage = `url("${src}")`; el.style.backgroundPosition = c.pos || 'center 35%';
+      el.style.opacity = '1'; document.body.classList.add('has-bg'); tone(true, c);
+    };
     if (el.style.backgroundImage) { el.style.opacity = '0'; setTimeout(swap, 450); } else swap();
   };
-  img.onerror = () => { if (bgSeason !== sk) return; el.style.opacity = '0'; el.style.backgroundImage = ''; document.body.classList.remove('has-bg'); };
-  img.src = src;
+  const tryLoad = (srcs) => {
+    if (!srcs.length) { el.style.opacity = '0'; el.style.backgroundImage = ''; document.body.classList.remove('has-bg'); tone(false, {}); return; }
+    const [src, c] = srcs[0], img = new Image();
+    img.onload = () => { if (bgKey === key) show(src, c); };
+    img.onerror = () => { if (bgKey === key) tryLoad(srcs.slice(1)); };
+    img.src = src;
+  };
+  tryLoad([[`mua/thang-${String(m).padStart(2, '0')}.webp`, cfg], [`mua/${sk}.webp`, {}]]);
 }
 
 /* ═════════ Editor and recipient views ═════════ */
@@ -2435,7 +2752,23 @@ async function drawSmallQR(url, c) {
   ctx.clearRect(0, 0, 320, 320);
   ctx.fillStyle = th.panel; rrect(ctx, 0, 0, 320, 320, 28); ctx.fill();
   drawQRCode(ctx, m, 24, 24, 272, th, info);
+  smallQR = { m, th, info };
   $('#footQr').hidden = false;
+}
+let smallQR = null;
+// Tap a QR (the one in the editor, or the small one at the card's foot) to see it large.
+function zoomQR(src) {
+  const dlg = $('#qrZoom');
+  $('#qrZoomImg').src = src;
+  if (!dlg.open) dlg.showModal();
+}
+function zoomSmallQR() {
+  if (!smallQR) return;
+  const S = 760, big = document.createElement('canvas'), ctx = big.getContext('2d');
+  big.width = big.height = S;
+  ctx.fillStyle = smallQR.th.panel; rrect(ctx, 0, 0, S, S, 56); ctx.fill();
+  drawQRCode(ctx, smallQR.m, 52, 52, S - 104, smallQR.th, smallQR.info);
+  zoomQR(big.toDataURL('image/png'));
 }
 let qrTimer = 0, qrRun = 0;
 function scheduleQR() { clearTimeout(qrTimer); qrTimer = setTimeout(updateQRBox, 350); }
@@ -2492,6 +2825,9 @@ function setupAdmin() {
       say('Đã tải mã QR.');
     }, 'image/png');
   });
+  $('#qrZoomBtn').addEventListener('click', () => zoomQR($('#qrCanvas').toDataURL('image/png')));
+  $('#footQr').addEventListener('click', zoomSmallQR);
+  $('#qrZoom').addEventListener('click', () => $('#qrZoom').close());
   $('#wax').addEventListener('click', openLetter);
   $('#envelope').addEventListener('click', () => { if (!$('#letterScene').classList.contains('open')) openLetter(); });
   window.addEventListener('hashchange', applyMode);
@@ -2528,7 +2864,7 @@ function init() {
 
   $('#viewBtn').addEventListener('click', enterPreview);
   $('#backBtn').addEventListener('click', exitSolo);
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && viewMode === 'preview') exitSolo(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && viewMode === 'preview' && !$('#qrZoom').open) exitSolo(); });
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && viewMode === 'preview') exitSolo(); });
   setupAdmin();
   document.addEventListener('visibilitychange', () => {
